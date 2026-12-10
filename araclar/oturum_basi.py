@@ -86,7 +86,25 @@ def ozet(bugun: dt.date) -> list[str]:
         if kart:
             satirlar += ["Son oturum: " + kart[0]] + kart[1:8]
 
+    durum = kok / ".sablon-durum.json"
+    if durum.exists():
+        import json
+
+        try:
+            v = json.loads(durum.read_text(encoding="utf-8"))
+            if v.get("degisecek") and d_surum(v.get("kaynak", "")) > d_surum(v.get("kurulu", "")):
+                satirlar.append(
+                    f"Şablonun yeni sürümü var: {v.get('kurulu')} -> {v.get('kaynak')} "
+                    f"({v.get('kontrol_tarihi')} tarihli kontrol). Uygulamak kullanıcının kararıdır: /guncelle"
+                )
+        except (ValueError, OSError):
+            pass
+
     return satirlar
+
+
+def d_surum(s: str) -> tuple[int, ...]:
+    return tuple(int("".join(c for c in x if c.isdigit()) or 0) for x in str(s).split("."))
 
 
 def main() -> int:

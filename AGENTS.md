@@ -21,6 +21,7 @@ Aşağıdaki işlemler geri alınamaz veya dışarıya dönüktür. Ajan bunlard
 - Bir süre kaydını `yapildi` veya bir dosyayı `kapali` olarak işaretlemek
 - Bir emsal notunu `dogrulandi` durumuna, o oturumda kaynak metinle karşılaştırmadan çekmek
 - Git'e göndermek (push) veya deponun görünürlüğünü değiştirmek
+- Şablon güncellemesini uygulamak (`araclar/guncelle.py uygula`); kontrol etmek onay gerektirmez
 
 Okuma, arama, not ve taslak yazma onay gerektirmez.
 
@@ -56,7 +57,7 @@ Depo büyüdükçe her şeyi okumak hem pahalı hem hataya açıktır. Ajan az o
 | `50-takip/` | Süreler, duruşmalar, işlem günlüğü, son oturum, açık konular, haftalık raporlar |
 | `60-buro/` | Büro profili, tercihler, kontrol listeleri ve politikalar |
 | `docs/` | Bu deponun kullanımına ilişkin belgeler |
-| `araclar/` | Denetim ve oturum başı betikleri |
+| `araclar/` | Denetim, oturum başı ve güncelleme betikleri |
 
 ## Adlandırma
 
@@ -95,6 +96,7 @@ Her iş akışının adımları `.claude/skills/<ad>/SKILL.md` dosyasındadır. 
 | Haftalık gözden geçirme | `haftalik-ozet` |
 | Dosya kapatma | `dosya-kapat` |
 | Depo bakımı | `bakim` |
+| Şablon güncelleme | `guncelle` |
 
 Her iş akışında geçerli ortak kurallar:
 

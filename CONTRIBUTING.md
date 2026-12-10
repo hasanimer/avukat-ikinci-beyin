@@ -24,4 +24,10 @@ Bu depo Türk avukatların ortak kullanabileceği bir çalışma düzenidir. Kat
 python3 araclar/denetle.py
 ```
 
+Yönetilen bir dosyayı değiştirdiyseniz manifesti de yenileyin:
+
+```bash
+python3 araclar/guncelle.py manifest
+```
+
 Betik hata vermemelidir. Uyarılar (örneğin örnek notların doğrulanmamış olması) beklenen bir durumdur.

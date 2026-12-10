@@ -49,6 +49,7 @@ Claude Code kullananlar için aynı işlerin hazır komutları `.claude/skills/`
 | `/haftalik-ozet` | Haftalık gözden geçirme raporu |
 | `/dosya-kapat` | Kapanış kontrolü, öğrenilenlerin bilgi bölümüne aktarımı |
 | `/bakim` | Deponun sağlık raporu |
+| `/guncelle` | Şablonun yeni sürümünü kontrol eder, onayınızla uygular |
 
 Başka bir ajan kullanıyorsanız aynı adımları `AGENTS.md` üzerinden uygular.
 
@@ -69,6 +70,16 @@ python3 araclar/denetle.py
 
 Betik eksik zorunlu alanları, anonim bölümlerdeki kimlik ve telefon numaralarını, kopuk bağlantıları, dizinde olmayan notları ve son günü geçmiş açık süreleri raporlar. GitHub'da her gönderimde kendiliğinden çalışır.
 
+## Güncelleme
+
+Şablonun yeni sürümünü kendi kopyanıza alabilirsiniz. `.sablon.json` dosyasına kaynak deponun adresini yazın, sonra ajanınıza "şablonu güncelle" deyin veya:
+
+```bash
+python3 araclar/guncelle.py kontrol
+```
+
+Güncelleme yalnızca onayınızla uygulanır, müvekkil verisine ve sizin değiştirdiğiniz dosyalara dokunmaz. Ayrıntı: `docs/guncelleme.md`.
+
 ## Oturum başı kancası
 
 Depo, Claude Code için bir `SessionStart` kancası içerir (`.claude/settings.json`). Her oturum açıldığında `araclar/oturum_basi.py` çalışır ve yaklaşan süreleri, duruşmaları ve son oturum kartını ajana verir. Betik yalnızca okur, ağa çıkmaz ve harici bağımlılığı yoktur. Claude Code, depoyu ilk açtığınızda kancaya güvenip güvenmediğinizi sorar; istemiyorsanız `.claude/settings.json` dosyasını silebilirsiniz, depo kancasız da çalışır.
@@ -83,8 +94,8 @@ Depo, Claude Code için bir `SessionStart` kancası içerir (`.claude/settings.j
 40-sablonlar/     notlar/  dilekceler/  sozlesmeler/
 50-takip/         sureler.md  durusmalar.md  gunluk.md  son-oturum.md  acik-konular.md
 60-buro/          Büro profili, tercihler, kontrol listeleri, politikalar
-docs/             Kaynak bağlama, gizlilik, dış içerik güvenliği, yedekleme, otomasyon
-araclar/          denetle.py  oturum_basi.py
+docs/             Kaynak bağlama, gizlilik, dış içerik güvenliği, yedekleme, güncelleme
+araclar/          denetle.py  oturum_basi.py  guncelle.py
 ana-sayfa.md      Obsidian için canlı tablolar (Dataview)
 AGENTS.md         Ajanın uyacağı kurallar
 ```

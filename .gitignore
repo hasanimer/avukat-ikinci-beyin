@@ -15,6 +15,10 @@
 
 50-takip/haftalik/
 
+# Güncelleme aracının yerel dosyaları
+.sablon-yedek/
+.sablon-durum.json
+
 # Sistem ve araç dosyaları
 .DS_Store
 .obsidian/workspace*.json
