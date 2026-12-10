@@ -51,6 +51,7 @@ Claude Code kullananlar için aynı işlerin hazır komutları `.claude/skills/`
 | `/dosya-kapat` | Kapanış kontrolü, öğrenilenlerin bilgi bölümüne aktarımı |
 | `/bakim` | Deponun sağlık raporu |
 | `/guncelle` | Şablonun yeni sürümünü kontrol eder, onayınızla uygular |
+| `/yazim-kilavuzu` | Metni TDK Yazım Kılavuzu'na göre denetler; resmî yazı biçimi |
 
 Başka bir ajan kullanıyorsanız aynı adımları `AGENTS.md` üzerinden uygular.
 
@@ -70,6 +71,22 @@ python3 araclar/denetle.py
 ```
 
 Betik eksik zorunlu alanları, anonim bölümlerdeki kimlik ve telefon numaralarını, kopuk bağlantıları, dizinde olmayan notları ve son günü geçmiş açık süreleri raporlar. GitHub'da her gönderimde kendiliğinden çalışır.
+
+## UDF ve UYAP
+
+UYAP belgeleri `.udf` biçimindedir. Depo, gelen UDF dosyalarının metnini ajanın okuyabilmesi için küçük bir betik içerir (`araclar/udf_metin.py`) ve Adalet Bakanlığının tarayıcıda çalışan UYAP Doküman Editörünü (https://udf.adalet.gov.tr/) nasıl kullanacağınızı anlatır: `docs/udf.md`. Ajan taslak yazar; imzalamak ve UYAP'a yüklemek avukatın işidir.
+
+## Yazım kılavuzu
+
+Depo, Türkçe metinleri TDK Yazım Kılavuzu'na göre yazan ve denetleyen [`yazim-kilavuzu`](https://github.com/hasanimer/yazim-kilavuzu-skill) skill'ini içerir (`.claude/skills/yazim-kilavuzu/`). Ajan dilekçe ve sözleşme taslaklarını teslim etmeden önce bu skill'le son okumadan geçirir; kamu kurumlarına yazılan yazılarda Resmî Yazışma Yönetmeliği'nin biçim kurallarını uygular.
+
+TDK'nın metinleri ve 81.141 maddelik dizini telif nedeniyle depoda bulunmaz. Bir kez şu komutla kendi bilgisayarınıza, doğrudan kaynak sitelerden indirilir (yaklaşık 4 MB; `/kurulum` da bunu sorar):
+
+```bash
+python3 .claude/skills/yazim-kilavuzu/scripts/kur.py
+```
+
+İndirilen içerik `.gitignore` ile depo dışında tutulur.
 
 ## Güncelleme
 
@@ -95,8 +112,8 @@ Depo, Claude Code için bir `SessionStart` kancası içerir (`.claude/settings.j
 40-sablonlar/     notlar/  dilekceler/  sozlesmeler/
 50-takip/         sureler.md  durusmalar.md  gunluk.md  son-oturum.md  acik-konular.md
 60-buro/          Büro profili, tercihler, kontrol listeleri, politikalar
-docs/             Kaynak bağlama, gizlilik, dış içerik güvenliği, yedekleme, güncelleme
-araclar/          denetle.py  oturum_basi.py  guncelle.py  kanun_dizini.py
+docs/             Kaynak bağlama, gizlilik, dış içerik güvenliği, yedekleme, güncelleme, UDF
+araclar/          denetle.py  oturum_basi.py  guncelle.py  kanun_dizini.py  udf_metin.py
 ana-sayfa.md      Obsidian için canlı tablolar (Dataview)
 AGENTS.md         Ajanın uyacağı kurallar
 ```
@@ -121,4 +138,4 @@ Bu depo bir çalışma düzenidir, hukuki görüş değildir. Şablonlar iskelet
 
 ## Lisans
 
-MIT
+MIT. `.claude/skills/yazim-kilavuzu/` altındaki skill kendi [LICENSE](.claude/skills/yazim-kilavuzu/LICENSE) dosyasını taşır; içindeki Vikipedi uyarlaması CC BY-SA 4.0 lisanslıdır ve skill'in kurulumla indirdiği TDK içeriğinin hakları sahiplerine aittir.

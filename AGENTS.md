@@ -35,6 +35,14 @@ Depo büyüdükçe her şeyi okumak hem pahalı hem hataya açıktır. Ajan az o
 4. Özet kartı ham belgenin yerini tutmaz: alıntı ve tarih her zaman ham belgeden doğrulanır.
 5. `30-bilgi/mevzuat/kanun-baglantilari.md` yaklaşık dokuz yüz satırlık bir başvuru tablosudur; baştan sona okuma, kanun numarasıyla veya adından bir sözcükle ara. Bağlantı kanunun yerini gösterir; madde metni ve yürürlük durumu yine kaynaktan doğrulanır.
 
+## UDF belgeleri
+
+UYAP belgeleri çoğunlukla `.udf` biçimindedir (ayrıntı: `docs/udf.md`).
+
+- **Okuma:** Bir `.udf` dosyasının metnini `python3 araclar/udf_metin.py <dosya>` ile al. Çıktıda biçim ve imza bilgisi yoktur; imza durumu veya kesin metin gerektiğinde kullanıcıdan belgeyi UYAP Doküman Editöründe (https://udf.adalet.gov.tr/) açmasını iste. Betik okuyamazsa içeriği tahmin etme, kullanıcıya bildir.
+- **Yazma:** Taslaklar Markdown olarak yazılır. Kullanıcı UDF isterse ve bağlı bir dönüştürme aracı varsa onu kullan; üretilen dosya imzasız taslaktır ve `taslaklar/` altına kaydedilir.
+- **Sınır:** Belge imzalamak, editörde kullanıcı adına işlem yapmak ve UYAP'a yüklemek ajanın işi değildir.
+
 ## Süreklilik ve öğrenme
 
 - **Oturum başı:** Claude Code'da bir kanca (`araclar/oturum_basi.py`) yaklaşan süreleri ve son oturum kartını bağlama ekler. Başka ajanlarda oturumun başında `50-takip/son-oturum.md` dosyasının en üstteki kartını ve `50-takip/sureler.md` dosyasını oku.
@@ -58,7 +66,7 @@ Depo büyüdükçe her şeyi okumak hem pahalı hem hataya açıktır. Ajan az o
 | `50-takip/` | Süreler, duruşmalar, işlem günlüğü, son oturum, açık konular, haftalık raporlar |
 | `60-buro/` | Büro profili, tercihler, kontrol listeleri ve politikalar |
 | `docs/` | Bu deponun kullanımına ilişkin belgeler |
-| `araclar/` | Denetim, oturum başı ve güncelleme betikleri |
+| `araclar/` | Denetim, oturum başı, güncelleme, kanun dizini ve UDF okuma betikleri |
 
 ## Adlandırma
 
@@ -98,6 +106,7 @@ Her iş akışının adımları `.claude/skills/<ad>/SKILL.md` dosyasındadır. 
 | Dosya kapatma | `dosya-kapat` |
 | Depo bakımı | `bakim` |
 | Şablon güncelleme | `guncelle` |
+| Türkçe yazım denetimi, resmî yazı biçimi | `yazim-kilavuzu` |
 
 Her iş akışında geçerli ortak kurallar:
 
@@ -107,4 +116,4 @@ Her iş akışında geçerli ortak kurallar:
 
 ## Yazım
 
-Türkçe metinlerde TDK yazım kuralları uygulanır. Dilekçelerde mahkeme ve kurum adları resmî yazılışlarıyla, tarihler `12.03.2026` biçiminde, karar künyeleri `Yargıtay 3. HD, E. 2023/1234, K. 2024/567, T. 12.03.2024` biçiminde yazılır.
+Türkçe metinlerde TDK yazım kuralları uygulanır. Depo bunun için `yazim-kilavuzu` skill'ini içerir (`.claude/skills/yazim-kilavuzu/SKILL.md`): bir kelimenin yazılışında, bitişik/ayrı yazımda, kesme işaretinde, büyük harfte veya noktalamada emin değilsen tahmin etme, skill'deki kural dosyasına ve dizine bak. Dilekçe, sözleşme ve müvekkil yazısı taslakları teslim edilmeden önce bu skill'le son okumadan geçer; kamu kurumlarına yazılan yazılarda skill'in resmî yazışma bölümü (Resmî Yazışma Yönetmeliği) uygulanır. Skill'in TDK metinleri depoda bulunmaz; `kurulum` iş akışı bunları kullanıcının onayıyla kaynak sitelerden indirir. Dilekçelerde mahkeme ve kurum adları resmî yazılışlarıyla, tarihler `12.03.2026` biçiminde, karar künyeleri `Yargıtay 3. HD, E. 2023/1234, K. 2024/567, T. 12.03.2024` biçiminde yazılır.

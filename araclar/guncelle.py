@@ -295,8 +295,24 @@ def uygula(args) -> int:
     return 0
 
 
+def git_dosyalari() -> set[str] | None:
+    """Git'in izlediği veya yok saymadığı dosyalar; git yoksa None."""
+    try:
+        c = subprocess.run(
+            ["git", "-C", str(KOK), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+            check=True, capture_output=True, timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return {p for p in c.stdout.decode("utf-8").split("\0") if p}
+
+
 def manifest(args) -> int:
-    veri = {"surum": surum_oku(KOK), "dosyalar": yonetilenler(KOK)}
+    dosyalar = yonetilenler(KOK)
+    izlenen = git_dosyalari()
+    if izlenen is not None:  # kurulumla inen, depoya girmeyen içerik manifeste yazılmaz
+        dosyalar = {y: h for y, h in dosyalar.items() if y in izlenen}
+    veri = {"surum": surum_oku(KOK), "dosyalar": dosyalar}
     metin = json.dumps(veri, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
     hedef = KOK / MANIFEST
     if args.kontrol:

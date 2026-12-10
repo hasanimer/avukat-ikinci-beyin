@@ -14,7 +14,7 @@ description: Bir dosya için dilekçe, ihtarname veya sözleşme taslağı hazı
    - Her karar atfı `dogrulama: dogrulandi` olan bir emsal notuna dayanır. Doğrulanmamış kararı metne koyma; taslağın başındaki listeye yaz.
    - Her madde atfı bir mevzuat notuna veya bağlı kaynaktan o an yapılan kontrole dayanır.
    - Alıntılar yalnızca emsal notunun "Alıntı" bölümünden birebir alınır.
-   - Türkçe yazım için TDK kurallarına uy.
+   - Türkçe yazım için TDK kurallarına uy; taslağı kaydetmeden önce `yazim-kilavuzu` skill'iyle son okumadan geçir (yalnızca yazım ve noktalama; içeriğe dokunma).
 6. Taslağı `taslaklar/YYYY-AA-GG-belge-adi.md` olarak kaydet. En başa şu bloğu koy:
 
    ```
@@ -26,4 +26,6 @@ description: Bir dosya için dilekçe, ihtarname veya sözleşme taslağı hazı
 7. `yapilacaklar.md` dosyasına "taslağı gözden geçir" maddesi ekle; `50-takip/gunluk.md` dosyasına satır yaz.
 8. Kullanıcıya taslağın yolunu, dayandığı emsalleri ve zayıf gördüğün noktaları bildir.
 
-Taslağı hiçbir yere gönderme, hiçbir sisteme yükleme.
+Kullanıcı UDF isterse `docs/udf.md` içindeki yolu izle: bağlı bir dönüştürme aracı varsa imzasız UDF taslağı üret, yoksa metni UYAP Doküman Editörüne (https://udf.adalet.gov.tr/) nasıl aktaracağını söyle.
+
+Taslağı hiçbir yere gönderme, hiçbir sisteme yükleme, imzalama.

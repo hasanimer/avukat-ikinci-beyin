@@ -2,6 +2,15 @@
 
 Her sürüm bir başlıktır; en yeni en üstte. `araclar/guncelle.py kontrol` kurulu sürümden yeni olan başlıkları gösterir.
 
+## 0.7.0
+- UDF: `docs/udf.md` (UYAP Doküman Editörü web sürümü, udf.adalet.gov.tr) ve `araclar/udf_metin.py` (UDF dosyasının düz metnini çıkarır).
+- Gelen belge ve taslak akışları UDF'yi tanır.
+
+## 0.6.0
+- `yazim-kilavuzu` skill'i eklendi (kaynak: hasanimer/yazim-kilavuzu-skill, e8ad8d9). TDK metinleri depoda yok; `scripts/kur.py` ile indirilir.
+- Taslaklar teslimden önce yazım denetiminden geçer; `/kurulum` TDK içeriğinin indirilmesini sorar.
+- Güncelleme manifesti artık yalnızca git'in izlediği dosyaları içerir.
+
 ## 0.5.0
 - Kanun bağlantıları: UYAP Mevzuat sitesindeki 917 kanun kaydının bağlantıları (`30-bilgi/mevzuat/kanun-baglantilari.md`).
 - `araclar/kanun_dizini.py`: sayfayı bir dökümden yeniden üretir.
