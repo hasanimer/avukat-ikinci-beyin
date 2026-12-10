@@ -2,6 +2,10 @@
 
 Her sürüm bir başlıktır; en yeni en üstte. `araclar/guncelle.py kontrol` kurulu sürümden yeni olan başlıkları gösterir.
 
+## 0.5.0
+- Kanun bağlantıları: UYAP Mevzuat sitesindeki 917 kanun kaydının bağlantıları (`30-bilgi/mevzuat/kanun-baglantilari.md`).
+- `araclar/kanun_dizini.py`: sayfayı bir dökümden yeniden üretir.
+
 ## 0.4.0
 - Onaylı şablon güncellemesi: `araclar/guncelle.py` ve `/guncelle` komutu.
 - Sürüm dosyası (`VERSION`), sürüm notları ve güncelleme manifesti.

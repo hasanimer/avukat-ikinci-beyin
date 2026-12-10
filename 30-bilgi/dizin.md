@@ -15,4 +15,5 @@ Ajan bir soruya cevap ararken **önce bu sayfayı** okur, sonra yalnızca ilgili
 ## Mevzuat
 | Not | Kanun ve madde | Kontrol |
 |---|---|---|
+| [[kanun-baglantilari]] | UYAP Mevzuat sitesindeki tüm kanun kayıtlarının bağlantıları (başvuru tablosu; okuma, ara) | bkz. sayfa başı |
 | [[_ornek-mevzuat-notu]] | Örnek | - |

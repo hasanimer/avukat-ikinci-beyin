@@ -8,6 +8,7 @@ Hiçbir veri özel bir biçime kilitlenmez. Araç değişse de notlarınız sizd
 
 - **Dosya ve müvekkil düzeni:** Her iş için aynı yapıda klasör: özet, kronoloji, yapılacaklar, görüşme ve duruşma notları, belgeler, taslaklar.
 - **Emsal ve mevzuat notları:** Her karar ve madde için künyesi doğrulanmış tek bir not; bunları birleştiren konu sayfaları ve hepsinin tek satırlık dizini.
+- **Kanun bağlantıları:** Adalet Bakanlığı UYAP Mevzuat sitesindeki 917 kanun kaydının bağlantıları, kanun numarasına göre sıralı tek bir tabloda (`30-bilgi/mevzuat/kanun-baglantilari.md`).
 - **Şablonlar:** 14 dilekçe iskeleti (dava, cevap, cevaba cevap, beyan, delil listesi, bilirkişi raporuna itiraz, ıslah, ihtiyati tedbir, süre uzatımı, istinaf, temyiz, ihtarname, şikâyet, idari iptal davası), 6 sözleşme iskeleti ve 11 not şablonu.
 - **Süre ve duruşma takibi:** Dayanağı ve doğrulama tarihi yazılı süre tablosu, duruşma listesi, haftalık rapor.
 - **Büro düzeni:** İş alma ve dosya kapanış kontrol listeleri, yapay zekâ kullanım politikası ve saklama-imha iskeletleri.
@@ -95,7 +96,7 @@ Depo, Claude Code için bir `SessionStart` kancası içerir (`.claude/settings.j
 50-takip/         sureler.md  durusmalar.md  gunluk.md  son-oturum.md  acik-konular.md
 60-buro/          Büro profili, tercihler, kontrol listeleri, politikalar
 docs/             Kaynak bağlama, gizlilik, dış içerik güvenliği, yedekleme, güncelleme
-araclar/          denetle.py  oturum_basi.py  guncelle.py
+araclar/          denetle.py  oturum_basi.py  guncelle.py  kanun_dizini.py
 ana-sayfa.md      Obsidian için canlı tablolar (Dataview)
 AGENTS.md         Ajanın uyacağı kurallar
 ```

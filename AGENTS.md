@@ -33,6 +33,7 @@ Depo büyüdükçe her şeyi okumak hem pahalı hem hataya açıktır. Ajan az o
 2. Dosya sorularında önce `dosya.md` ve `kronoloji.md` dosyalarını oku; diğer notları gerektikçe aç.
 3. Uzun bir belge (yaklaşık on sayfadan uzun karar, bilirkişi raporu, sözleşme) için `notlar/` altında bir **belge özeti kartı** olup olmadığına bak. Varsa onu oku; kesin bilgi veya alıntı gerektiğinde ham belgede ilgili yeri **arayarak** doğrula. Yoksa belgeyi bir kez oku ve `40-sablonlar/notlar/belge-ozeti.md` şablonuyla kartı yaz.
 4. Özet kartı ham belgenin yerini tutmaz: alıntı ve tarih her zaman ham belgeden doğrulanır.
+5. `30-bilgi/mevzuat/kanun-baglantilari.md` yaklaşık dokuz yüz satırlık bir başvuru tablosudur; baştan sona okuma, kanun numarasıyla veya adından bir sözcükle ara. Bağlantı kanunun yerini gösterir; madde metni ve yürürlük durumu yine kaynaktan doğrulanır.
 
 ## Süreklilik ve öğrenme
 

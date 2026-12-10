@@ -55,6 +55,8 @@ YONETILEN_DOSYALAR = (
     "60-buro/README.md",
     "60-buro/is-alma-kontrol-listesi.md",
     "60-buro/dosya-kapanis-kontrol-listesi.md",
+    # Şablonla gelen başvuru verisi (sizin notunuz değildir)
+    "30-bilgi/mevzuat/kanun-baglantilari.md",
 )
 # İkinci emniyet: bu klasörlerde README dışında hiçbir şeye yazılmaz.
 KORUNAN = ("00-gelen/", "10-dosyalar/", "20-muvekkiller/", "30-bilgi/", "50-takip/")
@@ -77,6 +79,8 @@ def yonetilen_mi(yol: str) -> bool:
 def guvenli_mi(yol: str) -> bool:
     if yol.startswith("/") or ".." in Path(yol).parts:
         return False
+    if yol in YONETILEN_DOSYALAR:
+        return True
     if yol.startswith(KORUNAN) and Path(yol).name != "README.md":
         return False
     if yol.startswith("60-buro/") and yol not in YONETILEN_DOSYALAR:
