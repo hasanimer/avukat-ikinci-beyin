@@ -2,6 +2,7 @@
 tur: dosya
 dosya_no: 2026-001
 durum: acik
+gizlilik: standart
 is_turu: dava
 mahkeme: "[İl] [No]. Sulh Hukuk Mahkemesi"
 esas_no: "2026/000"

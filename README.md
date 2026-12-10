@@ -7,9 +7,11 @@ Hiçbir veri özel bir biçime kilitlenmez. Araç değişse de notlarınız sizd
 ## Ne işe yarar?
 
 - **Dosya ve müvekkil düzeni:** Her iş için aynı yapıda klasör: özet, kronoloji, yapılacaklar, görüşme ve duruşma notları, belgeler, taslaklar.
-- **Emsal ve mevzuat notları:** Her karar ve madde için künyesi doğrulanmış tek bir not; bunları birleştiren konu sayfaları.
-- **Dilekçe ve sözleşme şablonları:** Dava, cevap, istinaf, ihtarname ve temel sözleşme iskeletleri.
-- **Süre ve duruşma takibi:** Dayanağı ve doğrulama tarihi yazılı süre tablosu, duruşma listesi.
+- **Emsal ve mevzuat notları:** Her karar ve madde için künyesi doğrulanmış tek bir not; bunları birleştiren konu sayfaları ve hepsinin tek satırlık dizini.
+- **Şablonlar:** 14 dilekçe iskeleti (dava, cevap, cevaba cevap, beyan, delil listesi, bilirkişi raporuna itiraz, ıslah, ihtiyati tedbir, süre uzatımı, istinaf, temyiz, ihtarname, şikâyet, idari iptal davası), 6 sözleşme iskeleti ve 11 not şablonu.
+- **Süre ve duruşma takibi:** Dayanağı ve doğrulama tarihi yazılı süre tablosu, duruşma listesi, haftalık rapor.
+- **Büro düzeni:** İş alma ve dosya kapanış kontrol listeleri, yapay zekâ kullanım politikası ve saklama-imha iskeletleri.
+- **Otomatik denetim:** Eksik alanları, anonim bölümlere sızan kimlik ve telefon numaralarını, kopuk bağlantıları ve geçmiş süreleri yakalayan bir betik.
 
 ## Kurulum
 
@@ -17,7 +19,8 @@ Hiçbir veri özel bir biçime kilitlenmez. Araç değişse de notlarınız sizd
 2. Kopyayı bilgisayarınıza indirin.
 3. Klasörü ajanınızla açın. Claude Code `CLAUDE.md` üzerinden, diğer ajanlar doğrudan `AGENTS.md` üzerinden kuralları okur.
 4. İsterseniz aynı klasörü Obsidian'da kasa (vault) olarak açın.
-5. Emsal ve mevzuat araması için ajanınıza bir hukuk kaynağı bağlayın (örneğin bir içtihat/mevzuat MCP sunucusu). Kaynak bağlı değilse ajan künyeleri doğrulayamaz ve notları `dogrulanmadi` olarak işaretler.
+5. Emsal ve mevzuat araması için ajanınıza bir hukuk kaynağı bağlayın (bkz. `docs/kaynak-baglama.md`). Kaynak bağlı değilse ajan künyeleri doğrulayamaz ve notları `dogrulanmadi` olarak işaretler.
+6. `60-buro/yapay-zeka-kullanim-politikasi.md` iskeletini büronuza göre doldurun.
 
 ## Günlük kullanım
 
@@ -29,7 +32,38 @@ Ajanınıza düz Türkçe yazmanız yeterli:
 - "2026-014 için cevap dilekçesi taslağı hazırla."
 - "Bu hafta dolacak sürelerim neler?"
 
-Claude Code kullananlar için aynı işlerin hazır komutları `.claude/skills/` altındadır: `/yeni-dosya`, `/emsal-kaydet`, `/sure-kontrol`, `/bakim`.
+Claude Code kullananlar için aynı işlerin hazır komutları `.claude/skills/` altındadır:
+
+| Komut | Ne yapar |
+|---|---|
+| `/yeni-dosya` | Dosya klasörünü kurar, müvekkil notunu bağlar |
+| `/cikar-catismasi` | Yeni iş öncesi depodaki kayıtlarda ad taraması |
+| `/gelen-isle` | Gelen belgeyi dosyaya işler, süre başlatan belgeyi yakalar |
+| `/konu-arastir` | Meseleyi araştırır, konu sayfası yazar |
+| `/emsal-kaydet` | Kararı künyesini doğrulayarak kaydeder |
+| `/dilekce-taslak` | Yalnızca doğrulanmış notlara dayanan taslak hazırlar |
+| `/dosya-ozet` | Dosya durumu ve müvekkil bilgilendirme taslağı |
+| `/sure-kontrol` | Yaklaşan ve geçmiş süreler, duruşmalar |
+| `/haftalik-ozet` | Haftalık gözden geçirme raporu |
+| `/dosya-kapat` | Kapanış kontrolü, öğrenilenlerin bilgi bölümüne aktarımı |
+| `/bakim` | Deponun sağlık raporu |
+
+Başka bir ajan kullanıyorsanız aynı adımları `AGENTS.md` üzerinden uygular.
+
+## Ajanın uyduğu kurallar
+
+- **Uydurma yok:** Karar künyesi, madde ve süre hafızadan yazılmaz; doğrulanamayan her şey işaretlenir.
+- **Onay kapısı:** Gönderme, silme, süreyi "yapıldı" işaretleme gibi geri alınamaz işlerden önce ajan durur ve onay ister.
+- **Bağlam bütçesi:** Ajan önce dizini ve özet kartlarını okur, uzun belgeyi baştan sona okumak yerine içinde arar.
+- **Gizlilik düzeyleri:** Her dosya `standart`, `hassas` veya `yerel` olarak işaretlenir; `yerel` dosyalar bulut modellerine verilmez (bkz. `docs/gizlilik-duzeyleri.md`).
+
+## Denetim
+
+```bash
+python3 araclar/denetle.py
+```
+
+Betik eksik zorunlu alanları, anonim bölümlerdeki kimlik ve telefon numaralarını, kopuk bağlantıları, dizinde olmayan notları ve son günü geçmiş açık süreleri raporlar. GitHub'da her gönderimde kendiliğinden çalışır.
 
 ## Klasör yapısı
 
@@ -37,9 +71,13 @@ Claude Code kullananlar için aynı işlerin hazır komutları `.claude/skills/`
 00-gelen/         Sınıflandırılmamış notlar ve belgeler
 10-dosyalar/      Her dava/iş için bir klasör
 20-muvekkiller/   Müvekkil notları
-30-bilgi/         emsal/  mevzuat/  konular/
+30-bilgi/         dizin.md  emsal/  mevzuat/  konular/
 40-sablonlar/     notlar/  dilekceler/  sozlesmeler/
-50-takip/         sureler.md  durusmalar.md  gunluk.md
+50-takip/         sureler.md  durusmalar.md  gunluk.md  haftalik/
+60-buro/          Kontrol listeleri ve büro politikaları
+docs/             Kaynak bağlama, gizlilik düzeyleri, otomasyon
+araclar/          denetle.py
+ana-sayfa.md      Obsidian için canlı tablolar (Dataview)
 AGENTS.md         Ajanın uyacağı kurallar
 ```
 

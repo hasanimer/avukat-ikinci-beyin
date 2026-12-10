@@ -2,6 +2,7 @@
 tur: dosya
 dosya_no: [YYYY-NNN]
 durum: acik
+gizlilik: standart
 is_turu: [dava | icra | danismanlik | sozlesme | arabuluculuk]
 mahkeme: "[Mahkeme veya merci]"
 esas_no: "[YYYY/NNN]"

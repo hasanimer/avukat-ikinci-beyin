@@ -1,0 +1,28 @@
+---
+name: dilekce-taslak
+description: Bir dosya için dilekçe, ihtarname veya sözleşme taslağı hazırlar; yalnızca doğrulanmış emsal ve mevzuat notlarına dayanır. Kullanıcı "dilekçe yaz", "cevap dilekçesi hazırla", "taslak hazırla", "istinaf yaz", "ihtarname çek", "sözleşme taslağı" dediğinde kullan.
+---
+
+# Taslak hazırlama
+
+1. Dosyanın `dosya.md`, `kronoloji.md`, son duruşma notu ve cevap verilecek belgeyi (karşı taraf dilekçesi, karar) oku.
+2. `40-sablonlar/` altından uygun şablonu seç. Büronun kendi şablonu varsa onu tercih et. Uygun şablon yoksa en yakın iskeleti uyarlayıp bunu belirt.
+3. İlgili konu sayfalarını `30-bilgi/konular/` altında bul. Konu sayfası yoksa önce `konu-arastir` iş akışını öner.
+4. Yazarken:
+   - Her vakıa cümlesi kronolojideki bir satıra dayanır. Kronolojide olmayan olguyu yazma; kullanıcıya sor.
+   - Her karar atfı `dogrulama: dogrulandi` olan bir emsal notuna dayanır. Doğrulanmamış kararı metne koyma; taslağın başındaki listeye yaz.
+   - Her madde atfı bir mevzuat notuna veya bağlı kaynaktan o an yapılan kontrole dayanır.
+   - Alıntılar yalnızca emsal notunun "Alıntı" bölümünden birebir alınır.
+   - Türkçe yazım için TDK kurallarına uy.
+5. Taslağı `taslaklar/YYYY-AA-GG-belge-adi.md` olarak kaydet. En başa şu bloğu koy:
+
+   ```
+   > TASLAK. Avukat onayı olmadan kullanılamaz.
+   > Doğrulanmayanlar: [liste veya "yok"]
+   > Açık sorular: [liste veya "yok"]
+   > Süre: [bu belgenin son günü ve dayanağı, biliniyorsa]
+   ```
+6. `yapilacaklar.md` dosyasına "taslağı gözden geçir" maddesi ekle; `50-takip/gunluk.md` dosyasına satır yaz.
+7. Kullanıcıya taslağın yolunu, dayandığı emsalleri ve zayıf gördüğün noktaları bildir.
+
+Taslağı hiçbir yere gönderme, hiçbir sisteme yükleme.

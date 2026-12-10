@@ -1,14 +1,40 @@
 # Avukat İkinci Beyni: Çalışma Kuralları
 
-Bu dosya, bu depoda çalışan her yapay zekâ ajanının (Claude Code, Codex, Cursor, Gemini CLI vb.) uyacağı kuralları içerir. Depo, bir Türk avukatının dosyalarını, hukuki bilgisini, şablonlarını ve sürelerini düz Markdown dosyalarında tutar.
+Bu dosya, bu depoda çalışan her yapay zekâ ajanının (Claude Code, Codex, Cursor, Gemini CLI, yerel modeller vb.) uyacağı kuralları içerir. Depo, bir Türk avukatının dosyalarını, hukuki bilgisini, şablonlarını ve sürelerini düz Markdown dosyalarında tutar.
 
 ## Temel ilkeler
 
-1. **Uydurma yok.** Karar künyesi (daire, esas, karar, tarih), madde numarası, süre veya alıntı asla hafızadan yazılmaz. Ya kullanıcının verdiği metinden ya da bir kaynak aracından (Legaluga, De Jure, mevzuat.gov.tr, UYAP Emsal vb.) alınır. Doğrulanamayan bilgi `dogrulama: dogrulanmadi` olarak işaretlenir ve metinde açıkça belirtilir.
+1. **Uydurma yok.** Karar künyesi (daire, esas, karar, tarih), madde numarası, süre veya alıntı asla hafızadan yazılmaz. Ya kullanıcının verdiği metinden ya da bir kaynak aracından alınır (bkz. `docs/kaynak-baglama.md`). Doğrulanamayan bilgi `dogrulama: dogrulanmadi` olarak işaretlenir ve metinde açıkça belirtilir.
 2. **Ham kaynak değişmez.** `belgeler/` klasörlerindeki dosyalar (tebligat, karar, sözleşme, yazışma) yalnızca okunur; düzeltilmez, yeniden adlandırılmaz, silinmez. Özet ve yorum ayrı notlara yazılır.
 3. **Süre avukatın sorumluluğundadır.** Ajan süre hesaplayabilir, ama her süre kaydı dayanak maddeyi, başlangıç olayını ve doğrulama tarihini taşır. Doğrulanmamış bir süre kesinmiş gibi sunulmaz.
-4. **Gizlilik.** Müvekkil verisi yalnızca `00-gelen/`, `10-dosyalar/`, `20-muvekkiller/` ve `50-takip/` altında durur. `30-bilgi/` ve `40-sablonlar/` altına müvekkil adı, TC kimlik no, adres veya dosyayı tanıtacak ayrıntı yazılmaz; oradaki notlar anonimdir.
-5. **Taslak, nihai metin değildir.** Ajanın yazdığı her dilekçe ve sözleşme `taslaklar/` altına `taslak` durumuyla kaydedilir. Avukat okuyup onaylamadan hiçbir şey gönderilmez, dosyalanmaz.
+4. **Gizlilik.** Müvekkil verisi yalnızca `00-gelen/`, `10-dosyalar/`, `20-muvekkiller/` ve `50-takip/` altında durur. `30-bilgi/`, `40-sablonlar/` ve `60-buro/` altına müvekkil adı, kimlik numarası, adres veya dosyayı tanıtacak ayrıntı yazılmaz; oradaki notlar anonimdir.
+5. **Taslak, nihai metin değildir.** Ajanın yazdığı her dilekçe ve sözleşme `taslaklar/` altına kaydedilir. Avukat okuyup onaylamadan hiçbir şey gönderilmez, dosyalanmaz.
+6. **Her iddia kaynağını gösterir.** Ajan depodan bir bilgi aktarırken hangi nota dayandığını yoluyla belirtir (örnek: `30-bilgi/emsal/...md`). Dayanağı olmayan bilgiyi "depoda yok" diye söyler.
+
+## Onay kapısı
+
+Aşağıdaki işlemler geri alınamaz veya dışarıya dönüktür. Ajan bunlardan önce durur, ne yapacağını tek cümleyle söyler ve açık onay bekler:
+
+- Depo dışına bir şey göndermek: e-posta, mesaj, UYAP veya başka bir sisteme yükleme, paylaşım bağlantısı
+- Herhangi bir notu veya belgeyi silmek, `belgeler/` altında bir dosyayı taşımak
+- Bir süre kaydını `yapildi` veya bir dosyayı `kapali` olarak işaretlemek
+- Bir emsal notunu `dogrulandi` durumuna, o oturumda kaynak metinle karşılaştırmadan çekmek
+- Git'e göndermek (push) veya deponun görünürlüğünü değiştirmek
+
+Okuma, arama, not ve taslak yazma onay gerektirmez.
+
+## Bağlam bütçesi
+
+Depo büyüdükçe her şeyi okumak hem pahalı hem hataya açıktır. Ajan az okuyup doğru okur:
+
+1. Bilgi sorularında önce `30-bilgi/dizin.md` dosyasını oku; yalnızca ilgili notları aç.
+2. Dosya sorularında önce `dosya.md` ve `kronoloji.md` dosyalarını oku; diğer notları gerektikçe aç.
+3. Uzun bir belge (yaklaşık on sayfadan uzun karar, bilirkişi raporu, sözleşme) için `notlar/` altında bir **belge özeti kartı** olup olmadığına bak. Varsa onu oku; kesin bilgi veya alıntı gerektiğinde ham belgede ilgili yeri **arayarak** doğrula. Yoksa belgeyi bir kez oku ve `40-sablonlar/notlar/belge-ozeti.md` şablonuyla kartı yaz.
+4. Özet kartı ham belgenin yerini tutmaz: alıntı ve tarih her zaman ham belgeden doğrulanır.
+
+## Gizlilik düzeyleri
+
+`dosya.md` ön bilgisindeki `gizlilik` alanı (`standart`, `hassas`, `yerel`) ajanın o dosyada nasıl davranacağını belirler; alan yoksa `standart` sayılır. `yerel` düzeyindeki bir dosyada, bulut modeliyle çalışan ajan `belgeler/`, `notlar/` ve `taslaklar/` içeriğini açmaz. Ayrıntı: `docs/gizlilik-duzeyleri.md`.
 
 ## Klasör yapısı
 
@@ -17,11 +43,12 @@ Bu dosya, bu depoda çalışan her yapay zekâ ajanının (Claude Code, Codex, C
 | `00-gelen/` | Henüz sınıflandırılmamış her şey: hızlı notlar, taranmış belgeler, bağlantılar |
 | `10-dosyalar/` | Her dava veya iş için bir klasör |
 | `20-muvekkiller/` | Her müvekkil için bir not |
-| `30-bilgi/emsal/` | Karar notları (her karar bir dosya) |
-| `30-bilgi/mevzuat/` | Madde ve mevzuat notları |
-| `30-bilgi/konular/` | Konu sayfaları: bir hukuki meselede emsal ve mevzuatı birleştiren özetler |
-| `40-sablonlar/` | Not, dilekçe ve sözleşme şablonları |
-| `50-takip/` | Süreler, duruşmalar ve işlem günlüğü |
+| `30-bilgi/` | `dizin.md`, `emsal/`, `mevzuat/`, `konular/` |
+| `40-sablonlar/` | `notlar/`, `dilekceler/`, `sozlesmeler/` |
+| `50-takip/` | Süreler, duruşmalar, işlem günlüğü, haftalık raporlar |
+| `60-buro/` | Kontrol listeleri ve büro politikaları |
+| `docs/` | Bu deponun kullanımına ilişkin belgeler |
+| `araclar/` | Denetim betiği |
 
 ## Adlandırma
 
@@ -29,48 +56,42 @@ Bu dosya, bu depoda çalışan her yapay zekâ ajanının (Claude Code, Codex, C
 - Tarihli not: `YYYY-AA-GG-konu.md` (örnek: `2026-03-12-durusma.md`).
 - Emsal notu: `mahkeme-daire-esasyili-esasno-e-kararyili-kararno-k.md` (örnek: `yargitay-3hd-2023-1234-e-2024-567-k.md`).
 - Dosya ve klasör adlarında küçük harf, tire ve Türkçe karakter içermeyen yazım kullanılır. Metnin içinde Türkçe karakterler ve TDK yazım kuralları geçerlidir.
-- Notlar arası bağlantılar `[[not-adi]]` biçiminde yazılır.
+- Notlar arası bağlantılar çift köşeli parantezle, hedef notun dosya adıyla yazılır.
 
 ## Ön bilgi (frontmatter)
 
-Her notun başında YAML ön bilgisi bulunur. Alan adları sabittir; şablonlar `40-sablonlar/notlar/` altındadır.
+Her notun başında YAML ön bilgisi bulunur. Alan adları sabittir; şablonlar `40-sablonlar/notlar/` altındadır. Zorunlu alanları `araclar/denetle.py` denetler.
 
-- Dosya: `tur: dosya`, `dosya_no`, `durum` (`acik`, `beklemede`, `kapali`), `is_turu`, `mahkeme`, `esas_no`, `muvekkil`, `karsi_taraf`, `acilis`, `sonraki_islem`, `sonraki_islem_tarihi`
-- Emsal: `tur: emsal`, `mahkeme`, `daire`, `esas_no`, `karar_no`, `karar_tarihi`, `konu`, `kaynak`, `dogrulama` (`dogrulandi`, `dogrulanmadi`), `dogrulama_tarihi`
-- Mevzuat: `tur: mevzuat`, `kanun`, `kanun_no`, `madde`, `kaynak`, `kontrol_tarihi`
-- Konu: `tur: konu`, `alan`, `guncelleme`
+- `dosya`: `dosya_no`, `durum` (`acik`, `beklemede`, `kapali`), `is_turu`, `muvekkil`, `acilis`; isteğe bağlı `gizlilik`, `mahkeme`, `esas_no`, `karsi_taraf`, `sonraki_islem`, `sonraki_islem_tarihi`, `kapanis`
+- `emsal`: `mahkeme`, `esas_no`, `karar_no`, `karar_tarihi`, `kaynak`, `dogrulama` (`dogrulandi`, `dogrulanmadi`); `dogrulandi` ise `dogrulama_tarihi`
+- `mevzuat`: `kanun`, `madde`, `kaynak`; isteğe bağlı `kontrol_tarihi`
+- `konu`: `alan`, `guncelleme`
+- `muvekkil`: `ad`
+- `gorusme`, `durusma`, `arastirma`, `belge-ozeti`, `kapanis`: `dosya_no` ve ilgili tarih alanı
 
 ## İş akışları
 
-### Yeni dosya açma
-1. `10-dosyalar/` altında sıradaki numarayla klasör aç; `40-sablonlar/notlar/dosya.md` şablonundan `dosya.md` oluştur.
-2. `kronoloji.md`, `yapilacaklar.md`, `notlar/`, `belgeler/`, `taslaklar/` alt yapısını kur.
-3. Müvekkil notu yoksa `20-muvekkiller/` altında oluştur ve dosyayı bağla.
-4. Bilinen süre ve duruşmaları `50-takip/` tablolarına ekle.
-5. `50-takip/gunluk.md` dosyasına bir satır yaz.
+Her iş akışının adımları `.claude/skills/<ad>/SKILL.md` dosyasındadır. Claude Code bunları komut olarak tanır; diğer ajanlar ilgili dosyayı okuyup aynı adımları uygular.
 
-### Belge işleme
-1. Belgeyi ilgili dosyanın `belgeler/` klasörüne koy (adını değiştirme).
-2. Belgeden çıkan olayları tarihleriyle `kronoloji.md` dosyasına, her satırda kaynak belgeyi göstererek ekle.
-3. Belge bir süre başlatıyorsa (tebliğ, karar, ihtar) `50-takip/sureler.md` dosyasına kayıt aç ve kullanıcıyı uyar.
+| İş | Dosya |
+|---|---|
+| Yeni dosya açma | `yeni-dosya` |
+| Gelen belgeyi işleme | `gelen-isle` |
+| Çıkar çatışması taraması | `cikar-catismasi` |
+| Hukuki araştırma, konu sayfası | `konu-arastir` |
+| Emsal kaydetme | `emsal-kaydet` |
+| Dilekçe ve sözleşme taslağı | `dilekce-taslak` |
+| Dosya durumu, müvekkil bilgilendirmesi | `dosya-ozet` |
+| Süre ve duruşma kontrolü | `sure-kontrol` |
+| Haftalık gözden geçirme | `haftalik-ozet` |
+| Dosya kapatma | `dosya-kapat` |
+| Depo bakımı | `bakim` |
 
-### Emsal kaydetme
-1. Kararı bir kaynak aracından getir veya kullanıcının verdiği metni kullan.
-2. Künyeyi doğrula; doğrulanamıyorsa `dogrulama: dogrulanmadi` yaz.
-3. `40-sablonlar/notlar/emsal.md` şablonuyla notu oluştur: olay özeti, hukuki mesele, sonuç, birebir alıntı (kaynak metinden), kendi değerlendirmen.
-4. İlgili konu sayfasına bağlantı ekle; konu sayfası yoksa oluştur.
+Her iş akışında geçerli ortak kurallar:
 
-### Dilekçe veya sözleşme taslağı
-1. Dosyanın `dosya.md`, `kronoloji.md` ve ilgili konu sayfalarını oku.
-2. `40-sablonlar/` altındaki uygun şablonu temel al.
-3. Atıf yapılan her karar ve madde `30-bilgi/` altında doğrulanmış bir nota dayanmalıdır; dayanmıyorsa önce o notu oluştur.
-4. Taslağı `taslaklar/YYYY-AA-GG-belge-adi.md` olarak kaydet; doğrulanmamış her noktayı taslağın başında listele.
-
-### Süre kontrolü
-`50-takip/sureler.md` ve `durusmalar.md` dosyalarını oku; bugüne göre geçmiş, 3 gün içinde ve 14 gün içinde dolacak kayıtları ayrı ayrı bildir. Doğrulanmamış kayıtları ayrıca listele.
-
-### Bakım
-Ayda bir: bağlantısı kopuk notları, hiçbir yerden bağlanmayan emsal notlarını, `dogrulanmadi` durumundaki kayıtları, `kontrol_tarihi` bir yıldan eski mevzuat notlarını ve `00-gelen/` içinde bekleyenleri raporla. Kullanıcı onaylamadan hiçbir notu silme.
+- Yeni bir emsal, mevzuat veya konu notu eklendiğinde `30-bilgi/dizin.md` güncellenir.
+- Önemli her işlem `50-takip/gunluk.md` dosyasına tek satırla yazılır (en yeni en üstte).
+- Bir belge süre başlatıyorsa `50-takip/sureler.md` dosyasına kayıt açılır ve kullanıcı ayrıca uyarılır.
 
 ## Yazım
 
