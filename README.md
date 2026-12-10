@@ -72,6 +72,14 @@ python3 araclar/denetle.py
 
 Betik eksik zorunlu alanları, anonim bölümlerdeki kimlik ve telefon numaralarını, kopuk bağlantıları, dizinde olmayan notları ve son günü geçmiş açık süreleri raporlar. GitHub'da her gönderimde kendiliğinden çalışır.
 
+## İsteğe bağlı eklentiler
+
+Şablonun parçası olmayan, ayrı kurulan üç eklentiyi ajan tanır (`docs/ek-kaynaklar.md`):
+
+- **[Karar derlemeleri](https://github.com/hasanimer/karar-derlemeleri):** Av. Hakan Dimdik'in 75 emsal karar derlemesi, yaklaşık 233 bin karar alıntısı. Araştırmada başlangıç noktasıdır; oradan bulunan karar resmî kaynaktan doğrulanmadan dilekçeye girmez.
+- **[Kira hukuku](https://github.com/hasanimer/kira-hukuku-skill):** Kira tespiti, tahliye, uyarlama ve kira alacağı dosyaları için yaklaşık 1.700 kararlık havuz, süre ve hesap betikleri, taslak iskeletleri.
+- **[Avukat vergi](https://github.com/hasanimer/avukat-vergi-skill):** Avukatın kendi makbuz, stopaj, KDV, vekâlet ücreti tarifesi ve beyan hesapları.
+
 ## UDF ve UYAP
 
 UYAP belgeleri `.udf` biçimindedir. Depo, gelen UDF dosyalarının metnini ajanın okuyabilmesi için küçük bir betik içerir (`araclar/udf_metin.py`) ve Adalet Bakanlığının tarayıcıda çalışan UYAP Doküman Editörünü (https://udf.adalet.gov.tr/) nasıl kullanacağınızı anlatır: `docs/udf.md`. Ajan taslak yazar; imzalamak ve UYAP'a yüklemek avukatın işidir.
@@ -112,7 +120,7 @@ Depo, Claude Code için bir `SessionStart` kancası içerir (`.claude/settings.j
 40-sablonlar/     notlar/  dilekceler/  sozlesmeler/
 50-takip/         sureler.md  durusmalar.md  gunluk.md  son-oturum.md  acik-konular.md
 60-buro/          Büro profili, tercihler, kontrol listeleri, politikalar
-docs/             Kaynak bağlama, gizlilik, dış içerik güvenliği, yedekleme, güncelleme, UDF
+docs/             Kaynak bağlama, ek kaynaklar, gizlilik, dış içerik güvenliği, yedekleme, güncelleme, UDF
 araclar/          denetle.py  oturum_basi.py  guncelle.py  kanun_dizini.py  udf_metin.py
 ana-sayfa.md      Obsidian için canlı tablolar (Dataview)
 AGENTS.md         Ajanın uyacağı kurallar

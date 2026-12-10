@@ -16,6 +16,7 @@ Kısa tut: soruları tek tek değil, en çok dörder dörder sor. Cevaplanmayan�
 5. **Yedekleme.** Müvekkil klasörlerinin git ile yedeklenmediğini açıkça söyle. `docs/yedekleme.md` dosyasındaki yollardan hangisini kullanacağını sor ve profile yaz.
 6. **Yapay zekâ politikası.** `60-buro/yapay-zeka-kullanim-politikasi.md` iskeletindeki araç tablosunu kullanıcının söylediği araçlarla doldur; bilmediğin koşulları (veri saklama, eğitimde kullanım) uydurma, boş bırak ve kullanıcının sağlayıcıdan kontrol etmesini söyle.
 7. **Yazım kılavuzu.** `.claude/skills/yazim-kilavuzu/references/14-dizin.tsv` yoksa TDK metinleri henüz indirilmemiştir. Kullanıcıya şunu söyle: betik TDK, Resmî Gazete, Dil Derneği ve Marmara Üniversitesi sitelerinden yaklaşık 4 MB içerik indirir, bu içerik depoya girmez. Onay verirse `python3 .claude/skills/yazim-kilavuzu/scripts/kur.py` çalıştır (yalnızca TDK için `--yalniz-tdk`). Onay vermezse geç; skill yalnızca hızlı kontrol listesiyle çalışır.
-8. **Örnekleri kaldır.** Kullanıcı onaylarsa `_ornek-` ile başlayan dosya ve klasörleri, takip tablolarındaki "(örnek)" satırlarını ve `30-bilgi/dizin.md` içindeki örnek satırları sil. Onay olmadan silme.
-9. **Sına.** `python3 araclar/denetle.py` çalıştır ve sonucu bildir.
-10. **Bitir.** `50-takip/gunluk.md` ve `50-takip/son-oturum.md` dosyalarına kurulum kaydı yaz. Kullanıcıya ilk gerçek iş için `/yeni-dosya` komutunu öner.
+8. **İsteğe bağlı kaynaklar.** `docs/ek-kaynaklar.md` içindeki üç eklentiyi (karar derlemeleri, avukat vergi, kira hukuku alan paketi) tek cümleyle tanıt ve kurmak isteyip istemediğini sor. İsterse kurulum komutunu göster; indirme ve kurulumu kullanıcı onayıyla yap. İstemezse geç.
+9. **Örnekleri kaldır.** Kullanıcı onaylarsa `_ornek-` ile başlayan dosya ve klasörleri, takip tablolarındaki "(örnek)" satırlarını ve `30-bilgi/dizin.md` içindeki örnek satırları sil. Onay olmadan silme.
+10. **Sına.** `python3 araclar/denetle.py` çalıştır ve sonucu bildir.
+11. **Bitir.** `50-takip/gunluk.md` ve `50-takip/son-oturum.md` dosyalarına kurulum kaydı yaz. Kullanıcıya ilk gerçek iş için `/yeni-dosya` komutunu öner.

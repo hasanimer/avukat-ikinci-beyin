@@ -2,6 +2,11 @@
 
 Her sürüm bir başlıktır; en yeni en üstte. `araclar/guncelle.py kontrol` kurulu sürümden yeni olan başlıkları gösterir.
 
+## 0.8.0
+- İsteğe bağlı eklentiler: karar derlemeleri, avukat vergi skill'i ve kira hukuku alan paketi tanınır (`docs/ek-kaynaklar.md`); içerikleri depoya kopyalanmaz.
+- Emsal notuna `derleme` alanı ve "Eksikler" bölümü; derlemeden gelen karar resmî kaynaktan doğrulanana kadar `dogrulanmadi` kalır.
+- `/konu-arastir`, `/emsal-kaydet` ve `/kurulum` bu kaynakları tanır.
+
 ## 0.7.0
 - UDF: `docs/udf.md` (UYAP Doküman Editörü web sürümü, udf.adalet.gov.tr) ve `araclar/udf_metin.py` (UDF dosyasının düz metnini çıkarır).
 - Gelen belge ve taslak akışları UDF'yi tanır.

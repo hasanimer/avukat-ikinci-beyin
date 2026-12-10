@@ -15,6 +15,12 @@
 
 50-takip/haftalik/
 
+# Ayrı kurulan eklentiler yanlışlıkla depoya girmesin
+.claude/skills/avukat-vergi/
+.claude/skills/karar-derlemeleri/
+.claude/skills/kira-tespit-asistani/
+karar-derlemeleri/
+
 # Güncelleme aracının yerel dosyaları
 .sablon-yedek/
 .sablon-durum.json

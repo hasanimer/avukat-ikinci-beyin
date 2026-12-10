@@ -35,6 +35,14 @@ Depo büyüdükçe her şeyi okumak hem pahalı hem hataya açıktır. Ajan az o
 4. Özet kartı ham belgenin yerini tutmaz: alıntı ve tarih her zaman ham belgeden doğrulanır.
 5. `30-bilgi/mevzuat/kanun-baglantilari.md` yaklaşık dokuz yüz satırlık bir başvuru tablosudur; baştan sona okuma, kanun numarasıyla veya adından bir sözcükle ara. Bağlantı kanunun yerini gösterir; madde metni ve yürürlük durumu yine kaynaktan doğrulanır.
 
+## İsteğe bağlı kaynaklar
+
+Kullanıcı aşağıdakileri ayrıca kurmuş olabilir (kurulum ve ayrıntı: `docs/ek-kaynaklar.md`). Kurulu değilse yokmuş gibi çalış; kendiliğinden kurma.
+
+- **Karar derlemeleri** (`karar-derlemeleri` skill'i veya kasanın yanındaki `../karar-derlemeleri` klasörü): Araştırmada başlangıç noktası olarak kullan. Oradaki metinler kararın tamamı değil, seçilmiş alıntılardır ve künyelerin çoğunda esas numarası ile tarih yoktur: eksik bilgiyi tamamlama, künyeyi düzeltme. Derlemeden gelen karar için açılan emsal notu, tam metin resmî kaynaktan doğrulanana kadar `dogrulanmadi` kalır. Notun `derleme` alanına derleyeni yaz (Av. Hakan Dimdik ve derlemenin adı). Derleme metinlerini `30-bilgi/` altına toplu kopyalama; yalnızca ilgili kısa alıntıyı al.
+- **Alan paketleri** (örneğin kira hukuku için `kira-tespit-asistani` skill'i): O alandaki dosyalarda araştırma ve taslak için kullan. Paketin bulduğu kararlar kasaya `emsal-kaydet` akışıyla ve kasanın doğrulama kuralıyla girer; paketin süre hesapları takvim adayıdır ve `50-takip/sureler.md` dosyasına `dogrulanmadi` olarak yazılır; paketin taslakları da `taslaklar/` altına kaydedilir.
+- **Avukat vergi** (`avukat-vergi` skill'i): Makbuz, stopaj, KDV, tevkifat, vekâlet ücreti tarifesi ve beyan hesapları için kullan. Skill kurulu değilse bu tutarları hafızadan hesaplama; kurulmasını öner. Hangi yılın parametresini kullandığını her zaman söyle.
+
 ## UDF belgeleri
 
 UYAP belgeleri çoğunlukla `.udf` biçimindedir (ayrıntı: `docs/udf.md`).
@@ -81,7 +89,7 @@ UYAP belgeleri çoğunlukla `.udf` biçimindedir (ayrıntı: `docs/udf.md`).
 Her notun başında YAML ön bilgisi bulunur. Alan adları sabittir; şablonlar `40-sablonlar/notlar/` altındadır. Zorunlu alanları `araclar/denetle.py` denetler.
 
 - `dosya`: `dosya_no`, `durum` (`acik`, `beklemede`, `kapali`), `is_turu`, `muvekkil`, `acilis`; isteğe bağlı `gizlilik`, `mahkeme`, `esas_no`, `karsi_taraf`, `sonraki_islem`, `sonraki_islem_tarihi`, `kapanis`
-- `emsal`: `mahkeme`, `esas_no`, `karar_no`, `karar_tarihi`, `kaynak`, `dogrulama` (`dogrulandi`, `dogrulanmadi`); `dogrulandi` ise `dogrulama_tarihi`
+- `emsal`: `mahkeme`, `esas_no`, `karar_no`, `karar_tarihi`, `kaynak`, `dogrulama` (`dogrulandi`, `dogrulanmadi`); `dogrulandi` ise `dogrulama_tarihi`; karar bir derlemeden bulunduysa `derleme`. Kaynakta esas numarası veya tarih yoksa alan `bilinmiyor` yazılır, tahmin edilmez
 - `mevzuat`: `kanun`, `madde`, `kaynak`; isteğe bağlı `kontrol_tarihi`
 - `konu`: `alan`, `guncelleme`
 - `muvekkil`: `ad`
