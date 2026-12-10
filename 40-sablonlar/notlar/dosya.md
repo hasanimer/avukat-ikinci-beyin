@@ -1,0 +1,40 @@
+---
+tur: dosya
+dosya_no: [YYYY-NNN]
+durum: acik
+is_turu: [dava | icra | danismanlik | sozlesme | arabuluculuk]
+mahkeme: "[Mahkeme veya merci]"
+esas_no: "[YYYY/NNN]"
+muvekkil: "[[muvekkil-notu]]"
+karsi_taraf: "[Ad]"
+acilis: [YYYY-AA-GG]
+sonraki_islem: "[Ne yapılacak]"
+sonraki_islem_tarihi: [YYYY-AA-GG]
+---
+
+# [YYYY-NNN] [Kısa ad]
+
+## Özet
+[Üç dört cümle: kim, ne istiyor, neden.]
+
+## Taraflar
+| Sıfat | Ad | Vekil |
+|---|---|---|
+| | | |
+
+## Talepler
+-
+
+## Hukuki çerçeve
+- Konu sayfası: [[ ]]
+
+## Strateji ve riskler
+-
+
+## Deliller
+| Delil | Nerede | Durum |
+|---|---|---|
+| | | |
+
+## Bağlantılar
+[[kronoloji]] · [[yapilacaklar]] · `notlar/` · `taslaklar/`

@@ -1,0 +1,21 @@
+# Müvekkil verisi şablon deposuna girmez.
+# Kendi ÖZEL kopyanızda dosyalarınızı da sürümlemek isterseniz
+# aşağıdaki bölümü silebilirsiniz (README > Gizlilik).
+
+00-gelen/*
+!00-gelen/README.md
+
+10-dosyalar/*
+!10-dosyalar/README.md
+!10-dosyalar/_ornek-*/
+
+20-muvekkiller/*
+!20-muvekkiller/README.md
+!20-muvekkiller/_ornek-*.md
+
+# Sistem ve araç dosyaları
+.DS_Store
+.obsidian/workspace*.json
+.obsidian/cache
+.claude/settings.local.json
+*.tmp
