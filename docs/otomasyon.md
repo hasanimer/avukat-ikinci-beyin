@@ -19,4 +19,5 @@ Birkaç yüz nota kadar `30-bilgi/dizin.md` yeterlidir. Daha büyük depolarda y
 
 ## Esin kaynakları
 - Ham kaynak, ajanın bakımını yaptığı notlar ve şema dosyası ayrımı: Andrej Karpathy'nin "LLM Wiki" notu.
+- Oturum başı kancası, son oturum ve açık konular notları, düzeltmelerden büyüyen tercihler dosyası, tanışma kurulumu, dış içerik güvenliği ve yedekleme rehberi: AvenoxBeyin.
 - Bütçeli ve kaynak gösteren hafıza, uzun belge için özet kartı, geri alınamaz işlerden önce onay ve yalnızca yerel çalışma düzeyi: OpenHuman.

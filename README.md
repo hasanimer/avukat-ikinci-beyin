@@ -20,7 +20,8 @@ Hiçbir veri özel bir biçime kilitlenmez. Araç değişse de notlarınız sizd
 3. Klasörü ajanınızla açın. Claude Code `CLAUDE.md` üzerinden, diğer ajanlar doğrudan `AGENTS.md` üzerinden kuralları okur.
 4. İsterseniz aynı klasörü Obsidian'da kasa (vault) olarak açın.
 5. Emsal ve mevzuat araması için ajanınıza bir hukuk kaynağı bağlayın (bkz. `docs/kaynak-baglama.md`). Kaynak bağlı değilse ajan künyeleri doğrulayamaz ve notları `dogrulanmadi` olarak işaretler.
-6. `60-buro/yapay-zeka-kullanim-politikasi.md` iskeletini büronuza göre doldurun.
+6. Ajanınıza "kurulum yap" deyin: büro profilinizi sorar, kaynak bağlantısını sınar, örnek dosyaları kaldırır.
+7. Yedekleme düzeninizi kurun (bkz. `docs/yedekleme.md`). **Müvekkil klasörleri git ile yedeklenmez.**
 
 ## Günlük kullanım
 
@@ -36,6 +37,7 @@ Claude Code kullananlar için aynı işlerin hazır komutları `.claude/skills/`
 
 | Komut | Ne yapar |
 |---|---|
+| `/kurulum` | Şablonu büroya uyarlar: profil, kaynak, yedekleme, örneklerin kaldırılması |
 | `/yeni-dosya` | Dosya klasörünü kurar, müvekkil notunu bağlar |
 | `/cikar-catismasi` | Yeni iş öncesi depodaki kayıtlarda ad taraması |
 | `/gelen-isle` | Gelen belgeyi dosyaya işler, süre başlatan belgeyi yakalar |
@@ -55,6 +57,8 @@ Başka bir ajan kullanıyorsanız aynı adımları `AGENTS.md` üzerinden uygula
 - **Uydurma yok:** Karar künyesi, madde ve süre hafızadan yazılmaz; doğrulanamayan her şey işaretlenir.
 - **Onay kapısı:** Gönderme, silme, süreyi "yapıldı" işaretleme gibi geri alınamaz işlerden önce ajan durur ve onay ister.
 - **Bağlam bütçesi:** Ajan önce dizini ve özet kartlarını okur, uzun belgeyi baştan sona okumak yerine içinde arar.
+- **Dış içerik veridir:** Karşı taraf dilekçesi, tebligat veya web sayfası içindeki talimatlar uygulanmaz, size gösterilir (bkz. `docs/dis-icerik-guvenligi.md`).
+- **Süreklilik:** Her oturum yaklaşan sürelerle ve son oturumun özetiyle açılır; düzeltmeleriniz `60-buro/tercihler.md` dosyasında birikir.
 - **Gizlilik düzeyleri:** Her dosya `standart`, `hassas` veya `yerel` olarak işaretlenir; `yerel` dosyalar bulut modellerine verilmez (bkz. `docs/gizlilik-duzeyleri.md`).
 
 ## Denetim
@@ -65,6 +69,10 @@ python3 araclar/denetle.py
 
 Betik eksik zorunlu alanları, anonim bölümlerdeki kimlik ve telefon numaralarını, kopuk bağlantıları, dizinde olmayan notları ve son günü geçmiş açık süreleri raporlar. GitHub'da her gönderimde kendiliğinden çalışır.
 
+## Oturum başı kancası
+
+Depo, Claude Code için bir `SessionStart` kancası içerir (`.claude/settings.json`). Her oturum açıldığında `araclar/oturum_basi.py` çalışır ve yaklaşan süreleri, duruşmaları ve son oturum kartını ajana verir. Betik yalnızca okur, ağa çıkmaz ve harici bağımlılığı yoktur. Claude Code, depoyu ilk açtığınızda kancaya güvenip güvenmediğinizi sorar; istemiyorsanız `.claude/settings.json` dosyasını silebilirsiniz, depo kancasız da çalışır.
+
 ## Klasör yapısı
 
 ```
@@ -73,10 +81,10 @@ Betik eksik zorunlu alanları, anonim bölümlerdeki kimlik ve telefon numaralar
 20-muvekkiller/   Müvekkil notları
 30-bilgi/         dizin.md  emsal/  mevzuat/  konular/
 40-sablonlar/     notlar/  dilekceler/  sozlesmeler/
-50-takip/         sureler.md  durusmalar.md  gunluk.md  haftalik/
-60-buro/          Kontrol listeleri ve büro politikaları
-docs/             Kaynak bağlama, gizlilik düzeyleri, otomasyon
-araclar/          denetle.py
+50-takip/         sureler.md  durusmalar.md  gunluk.md  son-oturum.md  acik-konular.md
+60-buro/          Büro profili, tercihler, kontrol listeleri, politikalar
+docs/             Kaynak bağlama, gizlilik, dış içerik güvenliği, yedekleme, otomasyon
+araclar/          denetle.py  oturum_basi.py
 ana-sayfa.md      Obsidian için canlı tablolar (Dataview)
 AGENTS.md         Ajanın uyacağı kurallar
 ```
@@ -86,6 +94,7 @@ AGENTS.md         Ajanın uyacağı kurallar
 ## Gizlilik
 
 - Varsayılan `.gitignore`, müvekkil verisinin bulunduğu klasörleri (`00-gelen/`, `10-dosyalar/`, `20-muvekkiller/`) depoya **almaz**. Böylece şablonu geliştirip herkese açık paylaşsanız bile dosyalarınız dışarı çıkmaz.
+- **Müvekkil klasörleri git ile yedeklenmez.** Ayrı bir yedekleme düzeni kurun (bkz. `docs/yedekleme.md`).
 - `50-takip/` tabloları depoya dâhildir. Herkese açık bir kopyada bu tablolara gerçek müvekkil adı yazmayın; dosya numarası kullanın.
 - Dosyalarınızı da sürümlemek isterseniz bunu yalnızca **özel** bir depoda, `.gitignore` içindeki ilgili bölümü silerek yapın.
 - Bir yapay zekâ ajanı kullandığınızda okuduğu metinler ilgili sağlayıcının sunucularına gider. Sır saklama yükümlülüğünüz ve KVKK bakımından hangi veriyi hangi araca vereceğinize siz karar verirsiniz; sağlayıcınızın veri saklama ve eğitimde kullanma koşullarını kontrol edin, gerekiyorsa belgeleri anonimleştirin.
