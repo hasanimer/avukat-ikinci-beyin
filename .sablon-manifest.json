@@ -1,7 +1,7 @@
 {
  "dosyalar": {
   ".claude/settings.json": "6c24690739cc5df71ed82d7c3912d523839df72c1ade18dd986fa602f4974609",
-  ".claude/skills/bakim/SKILL.md": "4d1b4c350651c412872efe9b4719d025069391b7425448be224b4ebb3c1ffbe1",
+  ".claude/skills/bakim/SKILL.md": "26f4981b2edc8c9e87138de3ff1d5ce0ecfdb51cf2e5fd60f4591cc7cafe00ec",
   ".claude/skills/cikar-catismasi/SKILL.md": "4a570e2dca2a024362b97052d0d6ce0f757e97fcf149029529cacf93e5759ebb",
   ".claude/skills/dilekce-taslak/SKILL.md": "accdff413a3e6affd2325dc62c75105e615988a02ffa0c6d5ac2ce2d60d0cc70",
   ".claude/skills/dosya-kapat/SKILL.md": "61a980219a2d53e88129e978e910fb25a6348dd99ad1005235621fbe7125576b",
@@ -58,7 +58,7 @@
   "40-sablonlar/notlar/durusma.md": "1ab372d0be4de0ae192608a945698cf2f2d6ab0fc1f64a45bcc5f850cdffd7b4",
   "40-sablonlar/notlar/emsal.md": "860dae18658d573e41e8b70dd89d01fe6828560190f4fa59c52e6e7db102491c",
   "40-sablonlar/notlar/gorusme.md": "f82b09152811f8c255094e02f6724f50dc210ca7044cdb90a8d3e8a55f06447a",
-  "40-sablonlar/notlar/konu.md": "fef0a001fbd4785b966d610ea5aa627f502c89d6129b8a95026f3678995a762b",
+  "40-sablonlar/notlar/konu.md": "06a8afbb167e27bed7a0072356277e50e1907b5e28664efa9642ec79e83d1df2",
   "40-sablonlar/notlar/kronoloji.md": "23ba3775eca624753ea2ca37a83b17ef596155a94b4f7a95423bb9e7cd134622",
   "40-sablonlar/notlar/mevzuat.md": "7fd376dd6c4a1155732ecd2facc71d5d99dd51284819f3d323b36ed36bb1482f",
   "40-sablonlar/notlar/muvekkil-bilgilendirme.md": "d80eac4ef976337f27affa625023f9ec20df5c71ec26f04132ba73dd9150a0e9",
@@ -73,16 +73,16 @@
   "60-buro/README.md": "23c1ba3721b3dd769da594262c48092b12a68cc4a63c4f0756c10a51552701f2",
   "60-buro/dosya-kapanis-kontrol-listesi.md": "09191214bec3ed9baf6e8fd9f7ca3ca1e80330d81987f83d265ffe42167e3cb4",
   "60-buro/is-alma-kontrol-listesi.md": "43a6c5599a1e528dca503dd5f121ffe8c701c898bf40d6beb19e246ebc6c8241",
-  "AGENTS.md": "6092b88d780b4f91da0125a3bd1935dcd507287db51bab92da7e3af726700574",
+  "AGENTS.md": "9d50350bdf08bf7c96f5e6f27e31e4adcfcff8f5ff966b6988a34e4f24f82816",
   "CLAUDE.md": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49",
   "CONTRIBUTING.md": "175de95ea942d1ef68fb82619695fca39bd847f2347c2c96a3cb802a283af106",
   "LICENSE": "c4d24b4a8804c3672b7cab3b4a07493fb9f9e752d2d0d2517a7e6f0efa158ffa",
   "README.md": "542d64ca5e91d016f937ef7d00e8bf716d2d8d6f81256ea9f2f845d7387cf3a4",
-  "SURUM-NOTLARI.md": "7453e1d53cabd535794062be79f774a8777d53de2908bba5cd3175437c541bb8",
-  "VERSION": "f4d439e0b523208a09d13862c16820cc3028fd94417310ce1d53a31d14d6a2c4",
+  "SURUM-NOTLARI.md": "a1ff0ec8810c159ec7ee1dc8bd7867fbd1a9e7c3ee21a790b83ccfc57ec482ae",
+  "VERSION": "795d6bc79574d2aec03ad9cfec404bb95083c9dd210e6521e0d4199772d28d44",
   "ana-sayfa.md": "8121fc8adf1632db8a7af55757b35647cd42c31878d0cc358b6f450e28afe588",
   "araclar/ara.py": "c64256cde86d5f4f6049f8ae47ca063e914a608181c5c758eb4ee150c7c4ae33",
-  "araclar/denetle.py": "5e484477f5b1f469659c3d87a4a41d584f19f2ca6ab3eed74c1ecb09bb8b937d",
+  "araclar/denetle.py": "27d7dc74af1cc2948f3a6e5c5c9764c1bad1909d7ecd61a9bc0b1ed0165050b5",
   "araclar/guncelle.py": "5f87a1bb1a91ca39e0ce8855d5c18d63cb77a258a68fd6ba5d43da420a320b58",
   "araclar/kanun_dizini.py": "3866f5c73f0f3362caa5f0655980da792574bf707de1bd65e425e40e5063df0c",
   "araclar/oturum_basi.py": "20dfbbe6ef5b02d2622e3826d9f34638a126e5e626e05f6fe353fc7c503a8d87",
@@ -97,10 +97,10 @@
   "docs/udf.md": "a5a2a625da3490e5cb34a6332e414ba375052e8958eea7e18116da7d5f5d36f0",
   "docs/yedekleme.md": "7c5a953ec4452efe52976183789459852feaadd7c850e04ce33f72b857bac24b",
   "testler/test_araclar.py": "7e9db86e683f499c93376ade79b577b3a56d70a93e0e5a5782e2dfb4edd04436",
-  "testler/test_denetim.py": "5931e376cd30824d216366a58c2dba77f4e1135d02e497df5be59b0486227ab7",
+  "testler/test_denetim.py": "d99a19f476f7db03ec143904286ba5ddf909fdd2906579d17220d069dce12b37",
   "testler/test_guncelleme.py": "cec74d317799d8eb1d1fcada3bb57c3f440f7cdb858d3be46bf04e2fec25ae67",
   "testler/test_sablon.py": "ca423ffef9f82f701a77035ea8f27dfaa34688ffd95fa8c8f50b70bfa0fca4a2",
   "testler/yardimci.py": "a15dcf59c012a1bb2f60848ef39c52b829b36533c42a55f4b862b3d4c07e4690"
  },
- "surum": "0.10.1"
+ "surum": "0.11.0"
 }

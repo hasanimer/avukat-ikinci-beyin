@@ -2,6 +2,7 @@
 tur: konu
 alan: "[Hukuk alanı]"
 guncelleme: [YYYY-AA-GG]
+kaynak_kontrolu: ""  # yalnızca adres listesi taşıyan notta: adreslerin son açılıp kontrol edildiği gün (YYYY-AA-GG)
 ---
 
 # [Konu]

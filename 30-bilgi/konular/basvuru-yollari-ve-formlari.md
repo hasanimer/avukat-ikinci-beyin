@@ -2,6 +2,7 @@
 tur: konu
 alan: "Başvuru usulü"
 guncelleme: 2026-12-11
+kaynak_kontrolu: 2026-12-11
 ---
 
 # Kurumlara başvuru yolları ve formları: nereden bakılır

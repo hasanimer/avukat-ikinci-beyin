@@ -69,6 +69,11 @@ SURE_DURUMLARI = ("acik", "yapildi", "kacti", "dustu")
 DURUSMA_DURUMLARI = ("planli", "yapildi", "ertelendi", "iptal")
 SURE_SUTUNLARI = ("Dosya", "İşlem", "Son gün", "Dayanak", "Doğrulama", "Durum")
 DURUSMA_SUTUNLARI = ("Tarih", "Dosya", "Durum")
+# Kaynak adresleri taşıyan konu notlarının (kaynak_kontrolu alanı) yeniden kontrol aralığı
+KAYNAK_KONTROL_GUN = 30
+# Duruşma tablosundaki Mahkeme hücresi: yer adıyla başlar, kurum türüyle biter
+# ("Bakırköy 8. Asliye Ceza Mahkemesi", "Silivri Asliye Ceza Mahkemesi", "İnegöl Sulh Ceza Hâkimliği")
+_MAHKEME_SONU = ("mahkemesi", "hakimligi", "dairesi")
 
 hatalar: list[str] = []
 uyarilar: list[str] = []
@@ -210,7 +215,7 @@ def sablon_turleri() -> set[str]:
     return turler
 
 
-def onbilgi_denetle(p: Path, metin: str, turler: set[str] | None = None) -> None:
+def onbilgi_denetle(p: Path, metin: str, turler: set[str] | None = None, bugun: dt.date | None = None) -> None:
     yol = goreli(p)
     parcalar = p.relative_to(KOK).parts
     if parcalar[0] in ONBILGI_HARIC or p.name in ("README.md", "AGENTS.md", "CLAUDE.md"):
@@ -266,6 +271,17 @@ def onbilgi_denetle(p: Path, metin: str, turler: set[str] | None = None) -> None
         hatalar.append(f"{yol}: 'dogrulandi' ama dogrulama_tarihi boş")
     if tur == "emsal" and alanlar.get("dogrulama") == "dogrulanmadi":
         uyarilar.append(f"{yol}: doğrulanmamış emsal")
+    kontrol_ham = alanlar.get("kaynak_kontrolu")
+    if tur == "konu" and kontrol_ham is not None and not bos_deger(kontrol_ham) and not ornek:
+        kontrol = tarih_bul(kontrol_ham)
+        bugun = bugun or dt.date.today()
+        if kontrol is None:
+            uyarilar.append(f"{yol}: kaynak_kontrolu okunamadı ('{kirp(kontrol_ham, 30)}'); YYYY-AA-GG yazın")
+        elif (bugun - kontrol).days > KAYNAK_KONTROL_GUN:
+            uyarilar.append(
+                f"{yol}: kaynak adresleri {KAYNAK_KONTROL_GUN} günden uzun süredir kontrol edilmedi "
+                f"(son: {kontrol:%d.%m.%Y}); /bakim ile yeniden kontrol edin"
+            )
 
 
 # ------------------------------------------------------------ kişisel veri
@@ -563,6 +579,26 @@ def durum_coz(deger: str, gecerli: tuple[str, ...]) -> tuple[str, bool]:
     return d, d in gecerli
 
 
+def mahkeme_bicimi(deger: str | None) -> str | None:
+    """Mahkeme hücresi 'Yer [N.] Tür Mahkemesi' biçiminde değilse sorunu döndürür.
+
+    Sütun hiç yoksa (eski tablo) denetlenmez. Biçim, izinli hakim listeleriyle
+    eşleştirmede adliyeyi ve mahkemeyi tahminsiz bulmak içindir.
+    """
+    if deger is None:
+        return None
+    if hucre_bos(deger):
+        return "mahkeme yazılmamış"
+    d = sade(deger).rstrip(".")
+    kelimeler = d.split()
+    if len(kelimeler) < 3 or not kelimeler[0][0].isalpha() or not d.endswith(_MAHKEME_SONU):
+        return (
+            f"mahkeme adı '{kirp(deger, 40)}' tam yazılmamış; "
+            "yer, numara ve türle yazın: 'Bakırköy 8. Asliye Ceza Mahkemesi'"
+        )
+    return None
+
+
 def eksik_sutunlar(t: Tablo, beklenen: tuple[str, ...]) -> list[str]:
     if not t.basliklar:
         return []
@@ -650,6 +686,9 @@ def sure_denetle(bugun: dt.date) -> None:
                 )
             elif durum != "planli":
                 continue
+            mahkeme_sorunu = mahkeme_bicimi(satir.get("Mahkeme"))
+            if mahkeme_sorunu:
+                uyarilar.append(f"duruşma: {dosya}: {mahkeme_sorunu} (satır {satir['_satir']})")
             ham = satir.get("Tarih", "")
             gun = tarih_bul(ham)
             if gun is None:
@@ -698,7 +737,7 @@ def main() -> int:
     turler = sablon_turleri()
     for p in dosyalar:
         if p in metinler:
-            onbilgi_denetle(p, metinler[p], turler)
+            onbilgi_denetle(p, metinler[p], turler, bugun)
             gizlilik_denetle(p, metinler[p], adlar)
     for p in metin_dosyalari():
         try:

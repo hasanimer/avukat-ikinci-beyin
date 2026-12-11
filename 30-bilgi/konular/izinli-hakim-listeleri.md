@@ -2,6 +2,7 @@
 tur: konu
 alan: "Duruşma takibi"
 guncelleme: 2026-12-11
+kaynak_kontrolu: 2026-12-11
 ---
 
 # İzinli ve mazeretli hakim listeleri: nereden bakılır
@@ -37,7 +38,7 @@ Başka adliyeler (Bakırköy, Gaziosmanpaşa, Büyükçekmece, Küçükçekmece,
 - **Ne zaman bakılır:** `/sure-kontrol` önümüzdeki günlerdeki duruşmaları listelerken ya da avukat bir duruşmanın yapılıp yapılmayacağını sorduğunda.
 - **Sıra:** Önce adliyenin resmî sayfası, sonra baronun listesi. Ankara'da baronun ek listesine ayrıca bakılır; resmî listede olmayan mahkeme orada çıkabilir.
 - **Okuma yolu:** HTML sayfalarda (Trafilatura kuruluysa) `trafilatura -u "<adres>" --markdown`; İstanbul Barosu sayfası boş döner, onun yerine JSON uçlarını okuyun. Ankara Batı'nın PDF'i için önce Ankara Barosu sayfasından, İzmir'in PDF'i için İzmir Adliyesi sayfasından güncel bağlantıyı alın; bu iki sayfa düz indirmede boş görünür, tarayıcıda açın. PDF adresleri her yeni listede değişir, eski bir PDF bağlantısını yeniden kullanmayın.
-- **Eşleştirme:** Listelerde mahkeme adları farklı yazılır ("8. ASLİYE CEZA MAHKEMESİ", "8. Asliye Ceza Mahkemesi Hâkimi", "Gölbaşı 4. AH - Hâkim", "½ Hakimi", "Üye", "Başkanı"). Mahkemeyi numarası ve türüyle karşılaştırın; adliyeyi duruşma kaydındaki yer adından çıkarın. Emin değilseniz "olası eşleşme" deyin.
+- **Eşleştirme:** Listelerde mahkeme adları farklı yazılır ("8. ASLİYE CEZA MAHKEMESİ", "8. Asliye Ceza Mahkemesi Hâkimi", "Gölbaşı 4. AH - Hâkim", "½ Hakimi", "Üye", "Başkanı"). Mahkemeyi numarası ve türüyle karşılaştırın; adliyeyi duruşma kaydındaki yer adından çıkarın (`50-takip/durusmalar.md` Mahkeme hücresi `Yer N. Tür Mahkemesi` biçimindedir). Emin değilseniz "olası eşleşme" deyin.
 - **Tarih:** Her bulgunun yanında kaynağı ve listenin tarihini verin. Liste eskiyse (birkaç günden eski) ya da "muhtemel göreve başlama" tarihi geçmişse bunu ayrıca söyleyin; eski liste güncel durum gibi sunulmaz.
 - **Sebep türleri:** Yıllık izin, mazeret izni, rapor, doğum öncesi ve sonrası izin, askerlik izni, ücretsiz izin, "müstemir yetkili hâkimin bulunmaması", münhal. Münhal ya da müstemir hâkim yoksa kayıtta tarih bulunmayabilir.
 - **Kayıt:** Duruşma satırının durumunu bu listeye göre değiştirmeyin; onay kapısı geçerlidir. Gerekirse dosyanın `yapilacaklar.md` dosyasına "mahkeme kalemine duruşmanın yapılıp yapılmayacağını sor" maddesi eklenir. Hakim adı takip tablolarına ve notlara yazılmaz; mahkeme ve izin bilgisi yeter.

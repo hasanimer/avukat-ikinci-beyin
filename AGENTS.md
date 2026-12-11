@@ -137,7 +137,7 @@ Zorunlu alanları ve takip tablolarını `araclar/denetle.py` denetler. Kullanı
 - `dosya`: `dosya_no`, `durum` (`acik`, `beklemede`, `kapali`), `is_turu`, `muvekkil`, `acilis`; isteğe bağlı `gizlilik`, `mahkeme`, `esas_no`, `karsi_taraf`, `sonraki_islem`, `sonraki_islem_tarihi`, `kapanis`, `imha_tarihi`
 - `emsal`: `mahkeme`, `esas_no`, `karar_no`, `karar_tarihi`, `kaynak`, `dogrulama` (`dogrulandi`, `dogrulanmadi`); `dogrulandi` ise `dogrulama_tarihi`; isteğe bağlı `daire`, `konu`, `yon` (kararın kimin lehine olduğu, serbest metin: "kiraya veren lehine", "karma"); karar bir derlemeden bulunduysa `derleme`. Kaynakta esas numarası, karar numarası veya tarih yoksa alan `bilinmiyor` yazılır, tahmin edilmez
 - `mevzuat`: `kanun`, `madde`, `kaynak`; isteğe bağlı `kanun_no`, `kontrol_tarihi`
-- `konu`: `alan`, `guncelleme`
+- `konu`: `alan`, `guncelleme`; isteğe bağlı `kaynak_kontrolu` (nota yazılı adreslerin son açılıp kontrol edildiği gün; 30 günden eskiyse denetim uyarır)
 - `muvekkil`: `ad`; isteğe bağlı `kisi_turu`, `ilk_temas`, `vekaletname`
 - `gorusme`, `durusma`, `arastirma`: `dosya_no`, `tarih`
 - `belge-ozeti`: `dosya_no`, `belge`

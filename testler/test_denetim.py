@@ -154,6 +154,60 @@ class DurumDegerleri(Kasa):
         self.assertNotIn("2026-033", o)
 
 
+class MahkemeBicimi(Kasa):
+    """Planlı duruşmada Mahkeme hücresi 'Yer N. Tür Mahkemesi' biçiminde olmalı (uyarı)."""
+
+    def test_tam_yazim_uyarisiz(self) -> None:
+        self.durusmalar(
+            "| 03.02.2026 | 10.00 | 2026-041 | Bakırköy 8. Asliye Ceza Mahkemesi | Ön inceleme | - | planli |",
+            "| 04.02.2026 | 10.00 | 2026-042 | Silivri Asliye Ceza Mahkemesi | Tahkikat | - | planli |",
+            "| 05.02.2026 | 10.00 | 2026-043 | İnegöl Sulh Ceza Hâkimliği | Tahkikat | - | planli |",
+            "| 06.02.2026 | 10.00 | 2026-044 | İSTANBUL BAM 3. HUKUK DAİRESİ | Duruşma | - | planlı |",
+        )
+        c = self.denetle()
+        self.assertEqual(c.returncode, 0, c.stdout)
+        self.assertNotIn("mahkeme", c.stdout.lower().replace("mahkemesi", ""))
+
+    def test_eksik_yazim_uyari_hata_degil(self) -> None:
+        self.durusmalar(
+            "| 03.02.2026 | 10.00 | 2026-051 | 8. Asliye Ceza Mahkemesi | Ön inceleme | - | planli |",
+            "| 04.02.2026 | 10.00 | 2026-052 | Gölbaşı 4. AH | Tahkikat | - | planli |",
+            "| 05.02.2026 | 10.00 | 2026-053 | - | Tahkikat | - | planli |",
+            "| 06.02.2026 | 10.00 | 2026-054 | Bakırköy 8. AC | Karar | - | yapildi |",
+        )
+        c = self.denetle()
+        self.assertEqual(c.returncode, 0, c.stdout)
+        self.assertIn("duruşma: 2026-051: mahkeme adı '8. Asliye Ceza Mahkemesi' tam yazılmamış", c.stdout)
+        self.assertIn("duruşma: 2026-052: mahkeme adı 'Gölbaşı 4. AH' tam yazılmamış", c.stdout)
+        self.assertIn("duruşma: 2026-053: mahkeme yazılmamış", c.stdout)
+        self.assertNotIn("2026-054", c.stdout, "yapılmış duruşmanın mahkeme hücresi denetlenmez")
+
+
+class KaynakKontrolu(Kasa):
+    """Konu notundaki kaynak_kontrolu 30 günden eskiyse uyarı; boşsa ya da alan yoksa sessiz."""
+
+    def kaynak_notu(self, deger: str | None) -> str:
+        alan = "" if deger is None else f"kaynak_kontrolu: {deger}\n"
+        self.yaz("30-bilgi/konular/k.md", f"---\ntur: konu\nalan: x\nguncelleme: 2026-01-01\n{alan}---\nMetin\n")
+        self.ekle("30-bilgi/dizin.md", "\n[[k]]\n")
+        return self.denetle().stdout
+
+    def test_yakin_tarih_uyarisiz(self) -> None:
+        self.assertNotIn("k.md: kaynak", self.kaynak_notu("2026-01-05"))
+
+    def test_eski_tarih_uyari(self) -> None:
+        o = self.kaynak_notu("2025-12-01")
+        self.assertIn("k.md: kaynak adresleri 30 günden uzun süredir kontrol edilmedi (son: 01.12.2025)", o)
+        self.assertIn("Hata yok.", o)
+
+    def test_bos_ve_eksik_sessiz(self) -> None:
+        self.assertNotIn("kaynak_kontrolu", self.kaynak_notu('""'))
+        self.assertNotIn("kaynak_kontrolu", self.kaynak_notu(None))
+
+    def test_okunamayan_tarih_uyari(self) -> None:
+        self.assertIn("k.md: kaynak_kontrolu okunamadı ('geçen ay')", self.kaynak_notu("geçen ay"))
+
+
 class TarihBicimleri(Kasa):
     """#77: son gün yaygın biçimlerde okunur; okunamayan dolu değer uyarı verir."""
 

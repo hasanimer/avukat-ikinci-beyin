@@ -2,6 +2,11 @@
 
 Her sürüm bir başlıktır; en yeni en üstte. `araclar/guncelle.py kontrol` kurulu sürümden yeni olan başlıkları gösterir.
 
+## 0.11.0
+- **Kaynak adreslerinin tazeliği.** Konu notuna isteğe bağlı `kaynak_kontrolu` alanı: notta yazılı adreslerin son açılıp kontrol edildiği gün. 30 günden eskiyse `denetle.py` uyarır; `/bakim` bu notlardaki adresleri açıp kontrol eder ve tarihi ancak adresleri açtıktan sonra yeniler. Konu şablonuna alan eklendi.
+- **Mahkeme adının biçimi.** `50-takip/durusmalar.md` Mahkeme hücresi yer, numara ve türle, kısaltmasız yazılır (`Bakırköy 8. Asliye Ceza Mahkemesi`). Planlı duruşmada bu biçimde olmayan ya da boş hücreyi `denetle.py` uyarır; izinli hakim listeleriyle eşleştirme bu biçime dayanır.
+- **Elle yapılacak:** Güncelleme `30-bilgi/` ve `50-takip/` içindeki dosyalarınıza dokunmaz. `50-takip/durusmalar.md` başındaki "Mahkeme" açıklamasını şablondan kopyalayın; adres listesi taşıyan konu notlarınıza `kaynak_kontrolu` alanını ekleyin. Sonra `python3 araclar/denetle.py` ile planlı duruşmalardaki mahkeme adlarını sınayın.
+
 ## 0.10.1
 - **İzinli hakim listeleri:** `30-bilgi/konular/izinli-hakim-listeleri.md` notu, izinli ve mazeretli hakim listelerinin nerede yayımlandığını, nasıl okunacağını ve bulgunun nasıl kullanılacağını gösterir (İstanbul, Ankara, İzmir, Diyarbakır, Samsun, İnegöl). Adresler 11.12.2026'da kontrol edildi.
 - `/sure-kontrol`, 3 gün içindeki duruşmalarda ya da istendiğinde bu nota bakar; bulguyu kaynağı ve liste tarihiyle verir, duruşma kaydını değiştirmez.
