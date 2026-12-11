@@ -10,10 +10,33 @@ permissions:
 jobs:
   denetle:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.12"]
+    env:
+      # Şablonun kaynak deposunda depo değişkeni olarak 1 verilir (Settings > Variables):
+      # manifest ve 50-takip başlık testleri açılır. Büro kopyalarında tanımsız kalır.
+      SABLON_BAKIM: ${{ vars.SABLON_BAKIM }}
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Depoyu denetle
+        run: python3 araclar/denetle.py
+      - name: Testler
+        run: python3 -m unittest discover -s testler
+
+  windows:
+    # Yalnızca denetim betiği: yol ayırıcısı ve konsol kodlaması farkları burada yakalanır.
+    # Test paketi Windows'ta sınanmadı; bu yüzden burada çalıştırılmaz.
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Depoyu denetle
-        run: python3 araclar/denetle.py
+        run: python araclar/denetle.py

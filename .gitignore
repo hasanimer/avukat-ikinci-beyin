@@ -15,10 +15,23 @@
 
 50-takip/haftalik/
 
+# Maskeleme anahtarları asla depoya girmez (asıl kişisel verileri içerir).
+# Git desenleri büyük/küçük harfe duyarlıdır; bu yüzden harfler köşeli parantezle yazıldı.
+# Yakalanan: anahtar.json, Anahtar.json, tebligat_anahtar.json, anahtar-2026.json,
+# anahtar (1).json, anahtar.json.bak, maskeli_anahtar/, Maskeli-Anahtar/ ...
+# Aynı adları araclar/denetle.py de denetler.
+[Aa][Nn][Aa][Hh][Tt][Aa][Rr].[Jj][Ss][Oo][Nn]*
+[Aa][Nn][Aa][Hh][Tt][Aa][Rr][-_. (]*.[Jj][Ss][Oo][Nn]*
+*[-_. ][Aa][Nn][Aa][Hh][Tt][Aa][Rr].[Jj][Ss][Oo][Nn]*
+*[-_. ][Aa][Nn][Aa][Hh][Tt][Aa][Rr][-_. (]*.[Jj][Ss][Oo][Nn]*
+[Mm][Aa][Ss][Kk][Ee][Ll][Ii][Aa][Nn][Aa][Hh][Tt][Aa][Rr]*/
+[Mm][Aa][Ss][Kk][Ee][Ll][Ii][-_. ][Aa][Nn][Aa][Hh][Tt][Aa][Rr]*/
+
 # Ayrı kurulan eklentiler yanlışlıkla depoya girmesin
 .claude/skills/avukat-vergi/
 .claude/skills/karar-derlemeleri/
 .claude/skills/kira-tespit-asistani/
+.claude/skills/kvkk-standart-sozlesme-saglayici/
 karar-derlemeleri/
 
 # Güncelleme aracının yerel dosyaları
@@ -27,6 +40,8 @@ karar-derlemeleri/
 
 # Sistem ve araç dosyaları
 .DS_Store
+__pycache__/
+*.py[cod]
 .obsidian/workspace*.json
 .obsidian/cache
 .claude/settings.local.json

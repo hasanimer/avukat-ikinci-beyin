@@ -6,6 +6,7 @@ esas_no: "0000/0000"
 karar_no: "0000/0000"
 karar_tarihi: 2000-01-01
 konu: "İhtiyaç nedeniyle tahliye"
+yon: "[Kimin lehine]"
 kaynak: "[Kararın alındığı kaynak ve bağlantı]"
 dogrulama: dogrulanmadi
 dogrulama_tarihi:

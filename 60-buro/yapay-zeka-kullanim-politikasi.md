@@ -7,6 +7,12 @@
 |---|---|---|---|---|
 | [Araç] | [Bireysel / kurumsal] | [Ülke / yerel] | [Evet / hayır / kapatıldı] | [ ] |
 
+Yurt dışındaki sağlayıcılar için aktarım dayanağınızı (KVKK m. 9) ayrıca belgeleyin. Sağlayıcıya standart sözleşme bilgi talebi yazmak ve yanıtları kayda geçirmek için isteğe bağlı bir skill vardır: `docs/ek-kaynaklar.md`, 4. bölüm.
+
+| Araç | Sağlayıcının sözleşme tarafı | Aktarım dayanağı | Belge / yazışma | Son kontrol |
+|---|---|---|---|---|
+| [Araç] | [ ] | [ ] | [ ] | [ ] |
+
 ## 2. Gizlilik düzeyleri
 Her dosyanın `gizlilik` alanı şu üç değerden birini alır (ayrıntı: `docs/gizlilik-duzeyleri.md`):
 
@@ -19,8 +25,8 @@ Her dosyanın `gizlilik` alanı şu üç değerden birini alır (ayrıntı: `doc
 ## 3. Araca verilmeyecek veriler
 [Örneğin: kimlik numaraları, sağlık verisi, çocuklara ilişkin bilgiler, müvekkilin açıkça yasakladığı belgeler.]
 
-## 4. Anonimleştirme
-[Hangi durumda, kim, nasıl.]
+## 4. Maskeleme ve anonimleştirme
+[Hangi dosyalarda belge yapay zekâ aracına verilmeden önce maskelenir, hangi araçla, raporu kim kontrol eder, anahtar dosyası nerede tutulur. Kasadaki düzen: `docs/maskeleme.md`.]
 
 ## 5. Çıktının denetimi
 - Her karar künyesi ve madde atfı kaynağından doğrulanır.

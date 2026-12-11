@@ -4,7 +4,7 @@ belge: beyan-dilekcesi
 not: "Genel amaçlı beyan iskeleti. Ara kararla süre verildiyse tebliğ/tefhim tarihini ve son günü yazın."
 ---
 
-**[İL] [NO.] [MAHKEME ADI]'NE**
+**[İL] [NO.] [MAHKEME ADI]NE**
 
 **DOSYA NO:** [YYYY/NNN] E.
 

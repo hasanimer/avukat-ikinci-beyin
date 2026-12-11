@@ -2,7 +2,7 @@
 
 ## Önce şunu bilin
 
-Varsayılan `.gitignore`, müvekkil verisinin bulunduğu klasörleri (`00-gelen/`, `10-dosyalar/`, `20-muvekkiller/`, `50-takip/haftalik/`) depo dışında tutar. Yani **git bu klasörleri yedeklemez**. Depoyu GitHub'a göndermiş olmanız dosyalarınızın yedeklendiği anlamına gelmez.
+Varsayılan `.gitignore`, müvekkil verisinin bulunduğu klasörleri (`00-gelen/`, `10-dosyalar/`, `20-muvekkiller/`) ve haftalık ile bakım raporlarını (`50-takip/haftalik/`) depo dışında tutar. Yani **git bu klasörleri yedeklemez**. Depoyu GitHub'a göndermiş olmanız dosyalarınızın yedeklendiği anlamına gelmez.
 
 Aynı diskteki ikinci bir klasör de disk arızasına karşı yedek değildir.
 

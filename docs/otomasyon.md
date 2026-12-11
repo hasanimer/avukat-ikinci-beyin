@@ -12,10 +12,10 @@ Haftada bir `/haftalik-ozet`.
 Duruşma çıkışı aklınıza gelen not veya çektiğiniz belge fotoğrafı doğrudan `00-gelen/` klasörüne düşsün: eşitlenen bir klasör, kendinize e-posta veya ajanınızın mesajlaşma kanalı. Sonra `/gelen-isle`.
 
 ## Depo büyüdüğünde arama
-Birkaç yüz nota kadar `30-bilgi/dizin.md` yeterlidir. Daha büyük depolarda yerel bir arama aracı (örneğin Markdown için tam metin ve anlam araması yapan bir araç) ekleyebilirsiniz; notlar düz dosya olduğu için hiçbir şeyi taşımanız gerekmez.
+Birkaç yüz nota kadar `30-bilgi/dizin.md` yeterlidir. Kasanın tamamında ad veya ifade aramak için `araclar/ara.py` vardır; gizlilik düzeylerine göre dışlanan yolları açmaz (`docs/gizlilik-duzeyleri.md`). Daha büyük depolarda yerel bir arama aracı (örneğin Markdown için tam metin ve anlam araması yapan bir araç) ekleyebilirsiniz; notlar düz dosya olduğu için hiçbir şeyi taşımanız gerekmez.
 
 ## Otomatik denetim
-`araclar/denetle.py` her değişiklikten önce çalıştırılabilir; GitHub'da `.github/workflows/denetim.yml` bunu her gönderimde yapar.
+`araclar/denetle.py` her değişiklikten önce çalıştırılabilir; GitHub'da `.github/workflows/denetim.yml` bunu her gönderimde yapar. Zamanlanmış görevde çalışan ajan soru soramaz: onay gerektiren hiçbir işi yapmaz, raporuna yazar.
 
 ## Esin kaynakları
 - Ham kaynak, ajanın bakımını yaptığı notlar ve şema dosyası ayrımı: Andrej Karpathy'nin "LLM Wiki" notu.

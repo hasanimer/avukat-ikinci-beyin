@@ -1,0 +1,15 @@
+# Metin dosyaları her işletim sisteminde LF satır sonuyla tutulur. Güncelleme aracı
+# özetleri buna göre karşılaştırır (docs/guncelleme.md, "Satır sonları").
+* text=auto eol=lf
+
+# Bayt bayt korunması gereken belgeler: satır sonu dönüşümü uygulanmaz.
+*.udf binary
+*.pdf binary
+*.docx binary
+*.xlsx binary
+*.zip binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.tif binary
+*.tiff binary

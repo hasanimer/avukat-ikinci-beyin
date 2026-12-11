@@ -4,7 +4,7 @@ belge: sure-uzatim-talebi
 not: "İskelettir. Kesin sürelerin uzatılıp uzatılamayacağını ve talebin süre dolmadan yapılması gerekip gerekmediğini HMK'dan doğrulayın."
 ---
 
-**[İL] [NO.] [MAHKEME ADI]'NE**
+**[İL] [NO.] [MAHKEME ADI]NE**
 
 **DOSYA NO:** [YYYY/NNN] E.
 

@@ -1,6 +1,6 @@
 # Kronoloji: 2026-001 (KURGUSAL ÖRNEK)
 
-Her satır bir olaydır ve kaynağını gösterir. Kaynağı olmayan bilgi "müvekkil beyanı" olarak işaretlenir.
+Her satır bir olaydır ve kaynağını gösterir. Kaynağı belge olmayan bilgi kimden geldiğiyle işaretlenir: "müvekkil beyanı" veya "avukat beyanı (belge yok)".
 
 | Tarih | Olay | Kaynak |
 |---|---|---|

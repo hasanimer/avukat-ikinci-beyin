@@ -5,7 +5,20 @@ Kullanım:
     python3 araclar/denetle.py            # depoyu denetle
     python3 araclar/denetle.py --bugun 2026-03-01   # süre kontrolünü verilen tarihe göre yap
 
-Hata bulursa 1, yalnızca uyarı varsa 0 ile çıkar. Harici bağımlılığı yoktur.
+Neye bakar:
+  - Ön bilgi: zorunlu alanlar, geçerli değerler, yer tutucu bırakılmış alanlar.
+  - Anonim bölümler (30-bilgi, 40-sablonlar, 60-buro, docs): T.C. kimlik no, cep
+    telefonu, IBAN ve kasadaki müvekkil / karşı taraf adları HATA sayılır. Aynı
+    tarama 50-takip için UYARI üretir (o klasör git'te izlenir). Ad ve adres gibi
+    serbest metni yakalamaz; yalnızca bu desenleri arar.
+  - Maskeleme anahtarı: anahtar benzeri dosya ve klasörler (büyük/küçük harf fark etmez).
+  - Bağlantılar ve 30-bilgi/dizin.md.
+  - 50-takip/sureler.md ve durusmalar.md: okunamayan satır, tanımsız durum, geçmiş
+    süre. Doğrulanmış ve günü geçmiş açık süre HATA, doğrulanmamış aday UYARI olur.
+
+Hata bulursa 1, yalnızca uyarı varsa 0 ile çıkar. Yalnızca okur; hiçbir dosyayı
+değiştirmez, ağa çıkmaz. Harici bağımlılığı yoktur. Tablo ve tarih ayrıştırma
+işlevlerini araclar/oturum_basi.py de buradan kullanır.
 """
 from __future__ import annotations
 
@@ -14,13 +27,24 @@ import datetime as dt
 import re
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 KOK = Path(__file__).resolve().parent.parent
 
 # Müvekkil verisi bulunmaması gereken, herkese açık paylaşılabilen bölümler
 ANONIM_BOLUMLER = ("30-bilgi", "40-sablonlar", "60-buro", "docs")
+# Müvekkil verisi yazılabilen ama git'te izlenen bölüm: kişisel veri deseni uyarı olur
+IZLENEN_BOLUMLER = ("50-takip",)
 # Ön bilgi denetimi yapılmayan yerler (şablonlar yer tutucu içerir)
 ONBILGI_HARIC = ("40-sablonlar", ".claude", "docs", "araclar", ".git", ".github")
+# Hiç taranmayan klasörler
+ATLA = (".git", "node_modules", ".sablon-yedek", "__pycache__")
+# Not olmayan, betikle üretilen veri sayfaları (ön bilgi aranmaz)
+VERI_SAYFALARI = ("30-bilgi/mevzuat/kanun-baglantilari.md",)
+# Anonim bölümlerde .md dışında taranan metin dosyaları
+METIN_UZANTILARI = (".txt", ".csv", ".tsv", ".json", ".yml", ".yaml")
+# Bu klasörlerdeki notların türü sabittir; ön bilgisiz not hata sayılır
+BILGI_TURLERI = {"30-bilgi/emsal": "emsal", "30-bilgi/mevzuat": "mevzuat", "30-bilgi/konular": "konu"}
 
 ZORUNLU = {
     "dosya": ["dosya_no", "durum", "is_turu", "muvekkil", "acilis"],
@@ -33,41 +57,137 @@ ZORUNLU = {
     "arastirma": ["dosya_no", "tarih"],
     "belge-ozeti": ["dosya_no", "belge"],
     "kapanis": ["dosya_no", "kapanis"],
+    "kontrol-listesi": ["dosya_no", "tarih"],
 }
 GECERLI = {
     "durum": {"acik", "beklemede", "kapali"},
     "dogrulama": {"dogrulandi", "dogrulanmadi"},
     "gizlilik": {"standart", "hassas", "yerel"},
 }
+# Takip tablolarındaki durum değerleri (sade() ile sadeleştirilmiş hâlleri)
+SURE_DURUMLARI = ("acik", "yapildi", "kacti", "dustu")
+DURUSMA_DURUMLARI = ("planli", "yapildi", "ertelendi", "iptal")
+SURE_SUTUNLARI = ("Dosya", "İşlem", "Son gün", "Dayanak", "Doğrulama", "Durum")
+DURUSMA_SUTUNLARI = ("Tarih", "Dosya", "Durum")
 
 hatalar: list[str] = []
 uyarilar: list[str] = []
 
 
+# ---------------------------------------------------------------- yardımcılar
+
 def goreli(p: Path) -> str:
-    return str(p.relative_to(KOK))
+    """Depo köküne göre yol; her işletim sisteminde '/' ayırıcısıyla."""
+    return p.relative_to(KOK).as_posix()
+
+
+def bolum(p: Path) -> str:
+    return p.relative_to(KOK).parts[0]
+
+
+def atlanir(p: Path) -> bool:
+    return any(parca in ATLA for parca in p.relative_to(KOK).parts)
 
 
 def md_dosyalari() -> list[Path]:
-    return sorted(
-        p for p in KOK.rglob("*.md") if ".git" not in p.parts and "node_modules" not in p.parts
-    )
+    return sorted(p for p in KOK.rglob("*.md") if p.is_file() and not atlanir(p))
+
+
+def oku(p: Path) -> str:
+    """UTF-8 metni okur; BOM'u atar, satır sonlarını tekleştirir. UTF-8 değilse hata fırlatır."""
+    metin = p.read_bytes().decode("utf-8")
+    return metin.lstrip("﻿").replace("\r\n", "\n").replace("\r", "\n")
+
+
+_KATLA = str.maketrans({"ı": "i", "ç": "c", "ş": "s", "ğ": "g", "ö": "o", "ü": "u", "â": "a", "î": "i", "û": "u"})
+
+
+def katla(s: str) -> str:
+    """Türkçe harfe ve büyük/küçük harfe duyarsız karşılaştırma için; uzunluğu korur."""
+    return s.replace("İ", "i").replace("I", "i").lower().translate(_KATLA)
+
+
+def sade(s: str) -> str:
+    """Tablo hücresini karşılaştırmaya hazırlar: boşluk ve ters tırnak atılır, harfler katlanır."""
+    return katla((s or "").strip().strip("`").strip()).replace("̇", "")
+
+
+def dogrulanmis(deger: str) -> bool:
+    """'Doğrulama' hücresi 'dogrulandi' ile başlıyorsa doğrulanmış sayılır."""
+    return sade(deger).startswith("dogrulandi")
+
+
+def ornek_mi(satir: dict[str, str]) -> bool:
+    """Şablonla gelen '(örnek)' işaretli tablo satırı gerçek kayıt sayılmaz."""
+    return "(ornek)" in sade(satir.get("Dosya", ""))
+
+
+def yer_tutucu(deger: str) -> bool:
+    """'[hesaplanacak]', '[YYYY/NNN]' gibi doldurulmamış şablon değeri ('[[bağlantı]]' değil)."""
+    d = (deger or "").strip().strip("`").strip()
+    return d.startswith("[") and not d.startswith("[[")
+
+
+def bos_deger(deger: str | None) -> bool:
+    """Ön bilgi değeri boş, null ya da yer tutucu mu?"""
+    d = (deger or "").strip()
+    if d.lower() in ("", "null", "~", ">", "|", ">-", "|-", ">+", "|+", "-", "[]", "{}"):
+        return True
+    return bool(re.fullmatch(r"\[[^\[\]]*\]", d)) and not re.fullmatch(r"\[\s*\w+(\s*,\s*\w+)+\s*\]", d)
+
+
+def kirp(s: str, n: int = 80) -> str:
+    s = " ".join(s.split())
+    return s if len(s) <= n else s[: n - 1] + "…"
+
+
+# ------------------------------------------------------------------- ön bilgi
+
+def _deger_temizle(deger: str) -> str:
+    d = deger.strip()
+    if d[:1] in ('"', "'"):
+        kapanis = d.find(d[0], 1)
+        if kapanis != -1:
+            return d[1:kapanis]
+        return d.strip('"').strip("'")
+    # Tırnaksız değerde ' #' sonrası YAML açıklamasıdır
+    d = re.split(r"\s+#", d, maxsplit=1)[0] if not d.startswith("#") else ""
+    return d.strip()
 
 
 def onbilgi_oku(metin: str) -> dict[str, str] | None:
     """Basit YAML ön bilgisi okur: yalnızca tek satırlık anahtar: değer çiftleri."""
+    metin = metin.lstrip("﻿").replace("\r\n", "\n")
     if not metin.startswith("---\n"):
         return None
-    son = metin.find("\n---", 4)
+    son = metin.find("\n---", 3)
     if son == -1:
         return None
     alanlar: dict[str, str] = {}
     for satir in metin[4:son].splitlines():
-        if ":" not in satir or satir.startswith((" ", "#", "-")):
+        if ":" not in satir or satir.startswith((" ", "\t", "#", "-")):
             continue
         anahtar, _, deger = satir.partition(":")
-        alanlar[anahtar.strip()] = deger.strip().strip('"').strip("'")
+        alanlar[anahtar.strip()] = _deger_temizle(deger)
     return alanlar
+
+
+def onbilgi_dosyadan(p: Path) -> dict[str, str] | None:
+    """Dosyanın yalnızca ön bilgisini okur; gövdeyi belleğe almaz ('yerel' dosyalar için)."""
+    satirlar: list[str] = []
+    try:
+        with p.open(encoding="utf-8-sig", errors="replace", newline=None) as f:
+            ilk = f.readline()
+            if ilk.rstrip("\n") != "---":
+                return None
+            satirlar.append(ilk)
+            for i, satir in enumerate(f):
+                satirlar.append(satir)
+                if satir.startswith("---") or i > 200:
+                    break
+    except OSError:
+        return None
+    return onbilgi_oku("".join(satirlar))
 
 
 def tc_gecerli(s: str) -> bool:
@@ -80,61 +200,250 @@ def tc_gecerli(s: str) -> bool:
     return sum(r[:10]) % 10 == r[10]
 
 
-def onbilgi_denetle(p: Path, metin: str) -> None:
+def sablon_turleri() -> set[str]:
+    """40-sablonlar altındaki şablonların 'tur' değerleri de geçerli tür sayılır."""
+    turler = set(ZORUNLU) | {"sablon"}
+    for p in (KOK / "40-sablonlar").rglob("*.md") if (KOK / "40-sablonlar").is_dir() else ():
+        alanlar = onbilgi_dosyadan(p)
+        if alanlar and alanlar.get("tur"):
+            turler.add(alanlar["tur"])
+    return turler
+
+
+def onbilgi_denetle(p: Path, metin: str, turler: set[str] | None = None) -> None:
     yol = goreli(p)
-    if yol.split("/")[0] in ONBILGI_HARIC or p.name in ("README.md", "AGENTS.md", "CLAUDE.md"):
+    parcalar = p.relative_to(KOK).parts
+    if parcalar[0] in ONBILGI_HARIC or p.name in ("README.md", "AGENTS.md", "CLAUDE.md"):
         return
+    if yol in VERI_SAYFALARI:
+        return
+    klasor = "/".join(parcalar[:2])
+    beklenen_tur = BILGI_TURLERI.get(klasor)
+    ornek = any(parca.startswith("_ornek-") for parca in parcalar)
     alanlar = onbilgi_oku(metin)
     if alanlar is None:
-        # Takip tabloları, dizin ve ana sayfa ön bilgisiz olabilir
-        if yol.split("/")[0] in ("10-dosyalar", "20-muvekkiller") and p.parent.name not in (
-            "belgeler",
-            "taslaklar",
-        ) and p.name not in ("kronoloji.md", "yapilacaklar.md"):
+        if beklenen_tur:
+            hatalar.append(f"{yol}: ön bilgi yok ya da okunamıyor (bu klasörde 'tur: {beklenen_tur}' zorunlu)")
+        # Takip tabloları, dizin ve ana sayfa ön bilgisiz olabilir. Ham belgeler, maskeli
+        # kopyalar (belgeler/maskeli/) ve taslaklar da not değildir; ön bilgi eklenmez.
+        elif (
+            parcalar[0] in ("10-dosyalar", "20-muvekkiller")
+            and not ({"belgeler", "taslaklar"} & set(parcalar[:-1]))
+            and p.name not in ("kronoloji.md", "yapilacaklar.md")
+        ):
             uyarilar.append(f"{yol}: ön bilgi yok")
         return
-    tur = alanlar.get("tur", "")
-    if not tur:
-        uyarilar.append(f"{yol}: 'tur' alanı yok")
+    tur_ham = alanlar.get("tur", "")
+    if bos_deger(tur_ham):
+        if beklenen_tur:
+            hatalar.append(f"{yol}: 'tur' alanı yok (bu klasörde 'tur: {beklenen_tur}' zorunlu)")
+        else:
+            uyarilar.append(f"{yol}: 'tur' alanı yok")
         return
+    tur = sade(tur_ham)
+    if tur != tur_ham:
+        hatalar.append(f"{yol}: tur = '{tur_ham}' küçük harfle ve Türkçe harfsiz yazılmalı: {tur}")
+    if beklenen_tur and tur != beklenen_tur:
+        hatalar.append(f"{yol}: tur = '{tur_ham}' bu klasöre uymuyor; beklenen: {beklenen_tur}")
+        tur = beklenen_tur
+    elif tur not in (turler if turler is not None else sablon_turleri()):
+        uyarilar.append(f"{yol}: bilinmeyen tur '{tur_ham}' (zorunlu alanlar denetlenemedi)")
     for alan in ZORUNLU.get(tur, []):
-        if not alanlar.get(alan):
-            hatalar.append(f"{yol}: zorunlu alan boş veya eksik: {alan}")
+        deger = alanlar.get(alan)
+        if not deger or bos_deger(deger):
+            if deger and yer_tutucu(deger) and ornek:
+                continue  # _ornek- notları biçim gösterir, yer tutucu taşıyabilir
+            ek = f" (yer tutucu: {kirp(deger, 30)})" if deger and yer_tutucu(deger) else ""
+            hatalar.append(f"{yol}: zorunlu alan boş veya eksik: {alan}{ek}")
     for alan, degerler in GECERLI.items():
-        if alanlar.get(alan) and alanlar[alan] not in degerler:
+        if alanlar.get(alan) and not bos_deger(alanlar[alan]) and alanlar[alan] not in degerler:
             hatalar.append(
                 f"{yol}: {alan} = '{alanlar[alan]}' geçersiz; beklenen: {', '.join(sorted(degerler))}"
             )
-    if tur == "emsal" and alanlar.get("dogrulama") == "dogrulandi" and not alanlar.get(
-        "dogrulama_tarihi"
+    if tur == "emsal" and alanlar.get("dogrulama") == "dogrulandi" and bos_deger(
+        alanlar.get("dogrulama_tarihi")
     ):
         hatalar.append(f"{yol}: 'dogrulandi' ama dogrulama_tarihi boş")
     if tur == "emsal" and alanlar.get("dogrulama") == "dogrulanmadi":
         uyarilar.append(f"{yol}: doğrulanmamış emsal")
 
 
-def gizlilik_denetle(p: Path, metin: str) -> None:
-    yol = goreli(p)
-    if yol.split("/")[0] not in ANONIM_BOLUMLER:
-        return
-    for m in re.finditer(r"(?<!\d)\d{11}(?!\d)", metin):
-        if tc_gecerli(m.group()):
-            hatalar.append(f"{yol}: geçerli bir T.C. kimlik numarası içeriyor (anonim bölüm)")
+# ------------------------------------------------------------ kişisel veri
+
+_AYRAC = r"[  .\-]"
+_TC_ADAY = re.compile(rf"(?<![\d.,/\-])\d(?:{_AYRAC}?\d){{10}}(?!{_AYRAC}?\d)(?![,/]\d)")
+_TC_BITISIK = re.compile(r"(?<!\d)\d{11}(?!\d)")
+_TELEFON_ONEKLI = re.compile(
+    rf"(?<![\d.,/\-+])(?:(?:\+|00) ?90{_AYRAC}?\(?0?|\(?0){_AYRAC}?\(?5\d{{2}}\)?"
+    rf"{_AYRAC}?\d{{3}}{_AYRAC}?\d{{2}}{_AYRAC}?\d{{2}}(?!{_AYRAC}?\d)"
+)
+_TELEFON_YALIN = re.compile(
+    rf"(?<![\d.,/\-+(])\(?5\d{{2}}(?:\){_AYRAC}?|{_AYRAC})\d{{3}}{_AYRAC}\d{{2}}{_AYRAC}?\d{{2}}(?!{_AYRAC}?\d)"
+)
+_IBAN = re.compile(r"(?<![A-Za-z0-9])TR ?\d{2}(?: ?\d{4}){5} ?\d{2}(?!\d)")
+_TARIH_BICIMI = re.compile(r"\d{1,2}[./\-]\d{1,2}[./\-]\d{4}|\d{4}-\d{1,2}-\d{1,2}")
+_BINLIK = re.compile(r"\d{1,3}(?:\.\d{3})+")
+
+
+def kisisel_veri(metin: str) -> list[str]:
+    """Metindeki kişisel veri desenlerinin adlarını döndürür (yaygın yazımlar dâhil)."""
+    bulunan: list[str] = []
+    adaylar = [m.group() for m in _TC_BITISIK.finditer(metin)]
+    for m in _TC_ADAY.finditer(metin):
+        ham = m.group()
+        if not (_TARIH_BICIMI.search(ham) or _BINLIK.fullmatch(ham)):  # tarih ya da binlik ayraçlı tutar değilse
+            adaylar.append(re.sub(r"\D", "", ham))
+    if any(tc_gecerli(a) for a in adaylar):
+        bulunan.append("geçerli bir T.C. kimlik numarası")
+    if _TELEFON_ONEKLI.search(metin) or _TELEFON_YALIN.search(metin):
+        bulunan.append("cep telefonu numarası")
+    for m in _IBAN.finditer(metin):
+        if set(re.sub(r"\D", "", m.group())) != {"0"}:
+            bulunan.append("IBAN")
             break
-    if re.search(r"(?<!\d)(?:\+90|0)\s?5\d{2}[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}(?!\d)", metin):
-        hatalar.append(f"{yol}: cep telefonu numarası içeriyor (anonim bölüm)")
+    return bulunan
+
+
+class Ad(NamedTuple):
+    desen: "re.Pattern[str]"
+    kaynak: str
+
+
+def ad_listesi() -> list[Ad]:
+    """Müvekkil ('ad') ve karşı taraf ('karsi_taraf') adlarını ön bilgiden toplar.
+
+    Yalnızca ön bilgi okunur; 'yerel' dosyaların gövdesi açılmaz. Şablon yer tutucuları,
+    etiketli '[ŞİRKET_1]' biçimi, '_ornek-' dosyaları ve 4 karakterden kısa adlar alınmaz.
+    """
+    kaynaklar: list[tuple[Path, str]] = []
+    for p in sorted((KOK / "20-muvekkiller").glob("*.md")):
+        kaynaklar.append((p, "ad"))
+    for p in sorted((KOK / "10-dosyalar").glob("*/dosya.md")):
+        kaynaklar.append((p, "karsi_taraf"))
+    adlar: list[Ad] = []
+    gorulen: set[str] = set()
+    for p, alan in kaynaklar:
+        if p.name == "README.md" or any(x.startswith("_ornek-") for x in p.relative_to(KOK).parts):
+            continue
+        alanlar = onbilgi_dosyadan(p) or {}
+        for ad in alanlar.get(alan, "").split(";"):
+            ad = " ".join(ad.split())
+            if len(ad) < 4 or ad.startswith("[") or "[" in ad and "]" in ad:
+                continue
+            anahtar = katla(ad)
+            if anahtar in gorulen:
+                continue
+            gorulen.add(anahtar)
+            govde = r"\s+".join(re.escape(x) for x in anahtar.split(" "))
+            adlar.append(Ad(re.compile(rf"(?<!\w){govde}(?!\w)"), goreli(p)))
+    return adlar
+
+
+def gizlilik_denetle(p: Path, metin: str, adlar: list[Ad] | None = None) -> None:
+    """Anonim bölümlerde kişisel veri HATA, git'te izlenen 50-takip altında UYARI üretir."""
+    yol = goreli(p)
+    b = bolum(p)
+    if b in ANONIM_BOLUMLER:
+        liste, yer = hatalar, "anonim bölüm"
+    elif b in IZLENEN_BOLUMLER:
+        liste, yer = uyarilar, "50-takip git'te izlenir; dosya numarası kullanın"
+    else:
+        return
+    veri_sayfasi = yol in VERI_SAYFALARI
+    for tur in kisisel_veri(metin + "\n" + p.name):
+        if veri_sayfasi and tur != "geçerli bir T.C. kimlik numarası":
+            continue
+        liste.append(f"{yol}: {tur} içeriyor ({yer})")
+    if veri_sayfasi:
+        return
+    katli = katla(metin)
+    for ad in adlar or []:
+        m = ad.desen.search(katli)
+        if m:
+            satir_no = katli.count("\n", 0, m.start()) + 1
+            liste.append(
+                f"{yol}: müvekkil veya karşı taraf adı (kaynak: {ad.kaynak}) satır {satir_no} içinde geçiyor ({yer})"
+            )
+
+
+def metin_dosyalari() -> list[Path]:
+    """Anonim ve izlenen bölümlerdeki .md dışı metin dosyaları."""
+    sonuc = []
+    for b in ANONIM_BOLUMLER + IZLENEN_BOLUMLER:
+        if (KOK / b).is_dir():
+            sonuc += [
+                p for p in (KOK / b).rglob("*")
+                if p.is_file() and p.suffix.lower() in METIN_UZANTILARI and not atlanir(p)
+            ]
+    return sorted(sonuc)
+
+
+# --------------------------------------------------------- maskeleme anahtarı
+
+_ANAHTAR_DOSYA = re.compile(r"(?:.*[_\-. ])?anahtar(?:[_\-. (].*)?\.json(?:\..*)?")
+_ANAHTAR_KLASOR = re.compile(r"maskeli[_\-. ]?anahtar.*")
+
+
+def anahtar_adi_mi(ad: str, klasor: bool) -> bool:
+    """anahtar.json, tebligat_anahtar.json, anahtar (1).json.bak, Maskeli_Anahtar/ ... (harf duyarsız)."""
+    a = katla(ad)
+    return bool((_ANAHTAR_KLASOR if klasor else _ANAHTAR_DOSYA).fullmatch(a))
+
+
+def anahtar_denetle() -> None:
+    """Maskeleme anahtarı kasanın içinde durmamalı: ajan okuyabilir, yedekle dışarı çıkabilir."""
+    for p in sorted(KOK.rglob("*")):
+        if ".git" in p.relative_to(KOK).parts:
+            continue
+        if anahtar_adi_mi(p.name, p.is_dir()):
+            hatalar.append(
+                f"{goreli(p)}: maskeleme anahtarı kasanın içinde; kasanın ve bulut klasörlerinin dışına taşıyın (docs/maskeleme.md)"
+            )
+
+
+# ---------------------------------------------------------------- bağlantılar
+
+_BAGLANTI = re.compile(r"(?<!!)\[\[([^\]|#\\\n]+)")
+
+
+def kodsuz(metin: str) -> str:
+    """Kod bloklarını ve satır içi kodu çıkarır (içlerindeki [[...]] bağlantı değildir)."""
+    metin = re.sub(r"(?ms)^[ \t]*(```|~~~).*?^[ \t]*\1[ \t]*$", "", metin)
+    return re.sub(r"`[^`\n]*`", "", metin)
 
 
 def baglanti_denetle(dosyalar: list[Path], metinler: dict[Path, str]) -> None:
-    adlar = {p.stem for p in dosyalar}
+    disarida = ("40-sablonlar", ".claude", "docs")
+    yollar = {goreli(p)[:-3] for p in dosyalar}
+    # Yalın adla bağlanılabilen notlar: şablonlar ve belgeler hedef sayılmaz
+    adlar = {p.stem for p in dosyalar if bolum(p) not in disarida}
+    tum_dosyalar: set[str] | None = None
     for p in dosyalar:
-        yol = goreli(p)
-        if yol.split("/")[0] in ("40-sablonlar", ".claude", "docs") or p.name == "AGENTS.md":
+        if p not in metinler:
             continue
-        for m in re.finditer(r"\[\[([^\]|#]+)", metinler[p]):
-            hedef = m.group(1).strip().split("/")[-1]
-            if hedef and hedef not in adlar:
-                uyarilar.append(f"{yol}: kopuk bağlantı [[{m.group(1).strip()}]]")
+        yol = goreli(p)
+        if bolum(p) in disarida or p.name == "AGENTS.md":
+            continue
+        for m in _BAGLANTI.finditer(kodsuz(metinler[p])):
+            ham = m.group(1).strip()
+            hedef = ham.strip("/")
+            if not hedef:
+                continue
+            if hedef.lower().endswith(".md"):
+                hedef = hedef[:-3]
+            elif re.search(r"\.[A-Za-z0-9]{1,5}$", hedef):
+                # Belgeye (pdf, udf ...) bağlantı: dosya var mı?
+                if tum_dosyalar is None:
+                    tum_dosyalar = {goreli(x) for x in KOK.rglob("*") if x.is_file() and not atlanir(x)}
+                if not any(x == hedef or x.endswith("/" + hedef) for x in tum_dosyalar):
+                    uyarilar.append(f"{yol}: kopuk bağlantı [[{ham}]]")
+                continue
+            if "/" in hedef:
+                # Klasörlü hedef ('klasor-adi/dosya') yolun sonuyla tam eşleşmeli
+                if not any(x == hedef or x.endswith("/" + hedef) for x in yollar):
+                    uyarilar.append(f"{yol}: kopuk bağlantı [[{ham}]]")
+            elif hedef not in adlar:
+                uyarilar.append(f"{yol}: kopuk bağlantı [[{ham}]]")
 
 
 def dizin_denetle(dosyalar: list[Path], metinler: dict[Path, str]) -> None:
@@ -142,81 +451,268 @@ def dizin_denetle(dosyalar: list[Path], metinler: dict[Path, str]) -> None:
     if not dizin.exists():
         uyarilar.append("30-bilgi/dizin.md yok")
         return
-    icerik = metinler.get(dizin, dizin.read_text(encoding="utf-8"))
+    try:
+        icerik = metinler[dizin] if dizin in metinler else oku(dizin)
+    except (OSError, UnicodeDecodeError):
+        return  # okunamadığı ana döngüde bildirildi
     for p in dosyalar:
         yol = goreli(p)
         if yol.startswith(("30-bilgi/emsal/", "30-bilgi/mevzuat/", "30-bilgi/konular/")):
-            if f"[[{p.stem}]]" not in icerik and f"[[{p.stem}|" not in icerik:
+            desen = rf"\[\[(?:[^\]|#\\\n]*/)?{re.escape(p.stem)}(?:\.md)?\s*(?:\]\]|\\?\||#)"
+            if not re.search(desen, icerik):
                 uyarilar.append(f"{yol}: 30-bilgi/dizin.md içinde yok")
 
 
-def tablo_satirlari(p: Path) -> list[dict[str, str]]:
+# ------------------------------------------------------------ takip tabloları
+
+class Tablo(NamedTuple):
+    satirlar: list[dict[str, str]]  # her satırda ayrıca '_satir' (dosyadaki satır numarası)
+    okunamayan: list[tuple[int, str]]  # hücre sayısı başlıkla tutmayan satırlar
+    basliklar: list[str]
+
+
+def _hucreler(satir: str) -> list[str]:
+    """Tablo satırını hücrelere böler; '\\|' ve [[hedef|takma]] içindeki çizgi ayırıcı değildir."""
+    s = satir.strip()
+    s = re.sub(r"\[\[[^\]\n]*\]\]", lambda m: m.group().replace("|", "\x00"), s)
+    s = s.replace("\\|", "\x01")
+    if s.startswith("|"):
+        s = s[1:]
+    if s.endswith("|"):
+        s = s[:-1]
+    return [h.replace("\x00", "|").replace("\x01", "\\|").strip() for h in s.split("|")]
+
+
+def _ayirici_mi(hucreler: list[str]) -> bool:
+    return any(h for h in hucreler) and all(re.fullmatch(r":?-+:?", h) or not h for h in hucreler)
+
+
+def tablo_oku(p: Path) -> Tablo:
+    """Markdown tablosunu okur. Hücre sayısı tutmayan satır atılmaz, 'okunamayan' olarak döner.
+
+    Dosya yoksa boş tablo döner; okunamıyorsa (UTF-8 değil vb.) hata fırlatır.
+    """
     if not p.exists():
-        return []
-    satirlar = [s for s in p.read_text(encoding="utf-8").splitlines() if s.startswith("|")]
-    if len(satirlar) < 3:
-        return []
-    basliklar = [h.strip() for h in satirlar[0].strip("|").split("|")]
-    sonuc = []
-    for s in satirlar[2:]:
-        hucreler = [h.strip() for h in s.strip("|").split("|")]
-        if len(hucreler) == len(basliklar):
-            sonuc.append(dict(zip(basliklar, hucreler)))
-    return sonuc
+        return Tablo([], [], [])
+    ham = oku(p).splitlines()
+    basliklar: list[str] = []
+    ilk_basliklar: list[str] = []
+    satirlar: list[dict[str, str]] = []
+    okunamayan: list[tuple[int, str]] = []
+    for i, satir in enumerate(ham):
+        s = satir.strip()
+        if not s:
+            continue
+        cizgili = s.startswith("|")
+        if not cizgili:
+            # Baştaki çizgisi unutulmuş satır: başlık kadar hücresi varsa yine tablo satırıdır
+            if not basliklar or len(re.findall(r"(?<!\\)\|", s)) < len(basliklar) - 1:
+                continue
+        hucreler = _hucreler(s)
+        if _ayirici_mi(hucreler):
+            continue
+        sonraki = ham[i + 1].strip() if i + 1 < len(ham) else ""
+        if cizgili and any(hucreler) and sonraki.startswith("|") and _ayirici_mi(_hucreler(sonraki)):
+            basliklar = hucreler
+            ilk_basliklar = ilk_basliklar or hucreler
+            continue
+        if not basliklar:
+            continue
+        if not any(hucreler):
+            continue  # tümüyle boş satır
+        if len(hucreler) != len(basliklar):
+            okunamayan.append((i + 1, s))
+            continue
+        kayit = dict(zip(basliklar, hucreler))
+        kayit["_satir"] = str(i + 1)
+        satirlar.append(kayit)
+    return Tablo(satirlar, okunamayan, ilk_basliklar)
+
+
+def tablo_satirlari(p: Path) -> list[dict[str, str]]:
+    """Geriye dönük kısa yol: yalnızca okunabilen satırlar."""
+    return tablo_oku(p).satirlar
+
+
+_TARIH = re.compile(
+    r"(?<!\d)(?:(?P<y1>\d{4})-(?P<a1>\d{1,2})-(?P<g1>\d{1,2})|(?P<g2>\d{1,2})[./](?P<a2>\d{1,2})[./](?P<y2>\d{4}))(?!\d)"
+)
 
 
 def tarih_bul(s: str) -> dt.date | None:
-    m = re.search(r"(\d{2})\.(\d{2})\.(\d{4})", s)
-    if not m:
-        return None
+    """Metindeki ilk tarihi bulur: GG.AA.YYYY, G.A.YYYY, GG/AA/YYYY, YYYY-AA-GG."""
+    for m in _TARIH.finditer(s or ""):
+        y, a, g = (m.group("y1"), m.group("a1"), m.group("g1")) if m.group("y1") else (
+            m.group("y2"), m.group("a2"), m.group("g2"))
+        try:
+            return dt.date(int(y), int(a), int(g))
+        except ValueError:
+            continue
+    return None
+
+
+def hucre_bos(deger: str) -> bool:
+    """Tablo hücresi boş ya da '[hesaplanacak]' gibi yer tutucu mu?"""
+    d = (deger or "").strip().strip("`").strip()
+    return d in ("", "-", "–", "—", "?") or yer_tutucu(d)
+
+
+def durum_coz(deger: str, gecerli: tuple[str, ...]) -> tuple[str, bool]:
+    """(sadeleştirilmiş durum, tanımlı mı) döndürür."""
+    d = sade(deger)
+    return d, d in gecerli
+
+
+def eksik_sutunlar(t: Tablo, beklenen: tuple[str, ...]) -> list[str]:
+    if not t.basliklar:
+        return []
+    return [b for b in beklenen if b not in t.basliklar]
+
+
+def _tablo_ac(ad: str) -> Tablo | None:
+    yol = f"50-takip/{ad}"
     try:
-        return dt.date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
-    except ValueError:
+        t = tablo_oku(KOK / "50-takip" / ad)
+    except (OSError, UnicodeDecodeError):
+        ileti = f"{yol}: UTF-8 değil, denetlenemedi"
+        if ileti not in hatalar:
+            hatalar.append(ileti)
         return None
+    for no, metin in t.okunamayan:
+        hatalar.append(f"{yol}: okunamayan satır {no} (hücre sayısı başlıkla tutmuyor): {kirp(metin)}")
+    return t
 
 
 def sure_denetle(bugun: dt.date) -> None:
-    for satir in tablo_satirlari(KOK / "50-takip" / "sureler.md"):
-        if satir.get("Durum") != "acik":
-            continue
-        ad = f"{satir.get('Dosya', '?')} / {satir.get('İşlem', '?')}"
-        if not satir.get("Dayanak") or satir["Dayanak"].startswith("["):
-            uyarilar.append(f"süre: {ad}: dayanak yazılmamış")
-        if satir.get("Doğrulama", "dogrulanmadi") == "dogrulanmadi":
-            uyarilar.append(f"süre: {ad}: doğrulanmamış")
-        son = tarih_bul(satir.get("Son gün", ""))
-        if son is None:
-            uyarilar.append(f"süre: {ad}: son gün hesaplanmamış")
-        elif son < bugun:
-            hatalar.append(f"süre: {ad}: son gün {son:%d.%m.%Y} GEÇMİŞ ve durum hâlâ 'acik'")
-        elif (son - bugun).days <= 3:
-            uyarilar.append(f"süre: {ad}: son gün {son:%d.%m.%Y} ({(son - bugun).days} gün kaldı)")
-    for satir in tablo_satirlari(KOK / "50-takip" / "durusmalar.md"):
-        if satir.get("Durum") != "planli":
-            continue
-        t = tarih_bul(satir.get("Tarih", ""))
-        if t and t < bugun:
+    t = _tablo_ac("sureler.md")
+    if t is not None:
+        eksik = eksik_sutunlar(t, SURE_SUTUNLARI)
+        if eksik:
+            hatalar.append(f"50-takip/sureler.md: beklenen sütun yok: {', '.join(eksik)}")
+        ornekler = 0
+        for satir in t.satirlar:
+            if ornek_mi(satir):
+                ornekler += 1
+                continue
+            ad = f"{satir.get('Dosya', '?')} / {satir.get('İşlem', '?')}"
+            durum, tanimli = durum_coz(satir.get("Durum", ""), SURE_DURUMLARI)
+            if not tanimli:
+                hatalar.append(
+                    f"süre: {ad}: tanımsız durum '{satir.get('Durum', '')}' (satır {satir['_satir']}); "
+                    f"beklenen: {', '.join(SURE_DURUMLARI)}"
+                )
+            elif durum != "acik":
+                continue
+            # Tanımsız durumlu satır, süre gözden kaçmasın diye açık sayılır
+            dayanak_yok = hucre_bos(satir.get("Dayanak", ""))
+            if dayanak_yok:
+                uyarilar.append(f"süre: {ad}: dayanak yazılmamış")
+            onayli = dogrulanmis(satir.get("Doğrulama", ""))
+            if not onayli:
+                uyarilar.append(f"süre: {ad}: doğrulanmamış")
+            son_ham = satir.get("Son gün", "")
+            son = tarih_bul(son_ham)
+            if son is None and hucre_bos(son_ham):
+                ek = "; süre ve dayanağı avukat teyit edecek" if dayanak_yok else ""
+                uyarilar.append(f"süre: {ad}: son gün hesaplanmamış{ek}")
+            elif son is None:
+                uyarilar.append(
+                    f"süre: {ad}: son gün okunamadı ('{kirp(son_ham, 40)}'); GG.AA.YYYY biçiminde yazın"
+                )
+            elif son < bugun and onayli:
+                hatalar.append(f"süre: {ad}: son gün {son:%d.%m.%Y} GEÇMİŞ ve durum hâlâ 'acik'")
+            elif son < bugun:
+                uyarilar.append(
+                    f"süre: {ad}: doğrulanmamış aday son gün geçmiş ({son:%d.%m.%Y}); avukat teyit etmeli"
+                )
+            elif (son - bugun).days <= 3:
+                uyarilar.append(f"süre: {ad}: son gün {son:%d.%m.%Y} ({(son - bugun).days} gün kaldı)")
+        if ornekler:
             uyarilar.append(
-                f"duruşma: {satir.get('Dosya', '?')}: {t:%d.%m.%Y} geçmiş ama durum 'planli'"
+                f"50-takip/sureler.md: şablonun '(örnek)' satırı duruyor ({ornekler}); gerçek kayıt sayılmadı, /kurulum ile kaldırılır"
             )
+    t = _tablo_ac("durusmalar.md")
+    if t is not None:
+        eksik = eksik_sutunlar(t, DURUSMA_SUTUNLARI)
+        if eksik:
+            hatalar.append(f"50-takip/durusmalar.md: beklenen sütun yok: {', '.join(eksik)}")
+        ornekler = 0
+        for satir in t.satirlar:
+            if ornek_mi(satir):
+                ornekler += 1
+                continue
+            dosya = satir.get("Dosya", "?")
+            durum, tanimli = durum_coz(satir.get("Durum", ""), DURUSMA_DURUMLARI)
+            if not tanimli:
+                hatalar.append(
+                    f"duruşma: {dosya}: tanımsız durum '{satir.get('Durum', '')}' (satır {satir['_satir']}); "
+                    f"beklenen: {', '.join(DURUSMA_DURUMLARI)}"
+                )
+            elif durum != "planli":
+                continue
+            ham = satir.get("Tarih", "")
+            gun = tarih_bul(ham)
+            if gun is None:
+                uyarilar.append(f"duruşma: {dosya}: tarih okunamadı ('{kirp(ham, 40)}'); GG.AA.YYYY biçiminde yazın")
+            elif gun < bugun:
+                uyarilar.append(f"duruşma: {dosya}: {gun:%d.%m.%Y} geçmiş ama durum 'planli'")
+        if ornekler:
+            uyarilar.append(
+                f"50-takip/durusmalar.md: şablonun '(örnek)' satırı duruyor ({ornekler}); gerçek kayıt sayılmadı, /kurulum ile kaldırılır"
+            )
+
+
+# ------------------------------------------------------------------------ ana
+
+def _tarih_arg(s: str) -> dt.date:
+    try:
+        return dt.date.fromisoformat(s)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"tarih YYYY-AA-GG biçiminde olmalı: {s}")
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Avukat İkinci Beyni denetimi")
-    ap.add_argument("--bugun", help="Süre kontrolü için tarih (YYYY-AA-GG); varsayılan bugün")
+    ap.add_argument("--bugun", type=_tarih_arg, help="Süre kontrolü için tarih (YYYY-AA-GG); varsayılan bugün")
     args = ap.parse_args()
-    bugun = dt.date.fromisoformat(args.bugun) if args.bugun else dt.date.today()
+    bugun = args.bugun or dt.date.today()
+    for akis in (sys.stdout, sys.stderr):
+        try:
+            akis.reconfigure(errors="replace")  # dar kodlamalı uçbirimde çökme
+        except (AttributeError, ValueError):
+            pass
 
     dosyalar = md_dosyalari()
-    metinler = {p: p.read_text(encoding="utf-8") for p in dosyalar}
+    metinler: dict[Path, str] = {}
     for p in dosyalar:
-        onbilgi_denetle(p, metinler[p])
-        gizlilik_denetle(p, metinler[p])
+        try:
+            metinler[p] = oku(p)
+        except UnicodeDecodeError:
+            hatalar.append(f"{goreli(p)}: UTF-8 değil, denetlenemedi")
+        except OSError as e:
+            hatalar.append(f"{goreli(p)}: okunamadı ({e.__class__.__name__})")
+    try:
+        adlar = ad_listesi()
+    except OSError:
+        adlar = []
+    turler = sablon_turleri()
+    for p in dosyalar:
+        if p in metinler:
+            onbilgi_denetle(p, metinler[p], turler)
+            gizlilik_denetle(p, metinler[p], adlar)
+    for p in metin_dosyalari():
+        try:
+            gizlilik_denetle(p, oku(p), adlar)
+        except UnicodeDecodeError:
+            hatalar.append(f"{goreli(p)}: UTF-8 değil, denetlenemedi")
+        except OSError as e:
+            hatalar.append(f"{goreli(p)}: okunamadı ({e.__class__.__name__})")
+    anahtar_denetle()
     baglanti_denetle(dosyalar, metinler)
     dizin_denetle(dosyalar, metinler)
     sure_denetle(bugun)
 
-    print(f"{len(dosyalar)} not denetlendi ({bugun:%d.%m.%Y}).")
+    print(f"{len(metinler)} not denetlendi ({bugun:%d.%m.%Y}).")
     if uyarilar:
         print(f"\nUYARILAR ({len(uyarilar)})")
         for u in uyarilar:

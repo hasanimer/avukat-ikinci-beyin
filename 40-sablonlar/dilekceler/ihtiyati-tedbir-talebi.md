@@ -4,7 +4,7 @@ belge: ihtiyati-tedbir-talebi
 not: "İskelettir. Şartları, teminatı ve tedbir sonrası dava açma süresini HMK'nın güncel metninden doğrulayın. İhtiyati haciz ayrı bir kurumdur (İİK)."
 ---
 
-**[İL] [NÖBETÇİ / NO.] [MAHKEME ADI]'NE**
+**[İL] [NÖBETÇİ / NO.] [MAHKEME ADI]NE**
 
 **İHTİYATİ TEDBİR TALEPLİDİR**
 

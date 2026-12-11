@@ -19,3 +19,5 @@ guncelleme: [YYYY-AA-GG]
 ## Karşı görüşler ve riskler
 ## Uygulama notları
 ## Açık sorular
+## Kaynak aramaları
+[Hangi araçta, hangi sorguyla arandı; ne aranmadı. Araştırma tekrarlanabilsin.]

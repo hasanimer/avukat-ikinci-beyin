@@ -4,7 +4,7 @@ belge: cevaba-cevap-dilekcesi
 not: "İskelettir. Süreyi ve iddianın genişletilmesi yasağının başladığı anı HMK'nın güncel metninden doğrulayın."
 ---
 
-**[İL] [NO.] [MAHKEME ADI]'NE**
+**[İL] [NO.] [MAHKEME ADI]NE**
 
 **DOSYA NO:** [YYYY/NNN] E.
 

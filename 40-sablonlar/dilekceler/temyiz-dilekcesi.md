@@ -4,11 +4,11 @@ belge: temyiz-dilekcesi
 not: "Hukuk davaları için iskelettir. Temyiz edilebilirlik sınırını, süreyi ve temyiz sebeplerini HMK'nın güncel metninden doğrulayın."
 ---
 
-**YARGITAY İLGİLİ HUKUK DAİRESİ'NE**
+**YARGITAY İLGİLİ HUKUK DAİRESİNE**
 
 Gönderilmek üzere
 
-**[İL] BÖLGE ADLİYE MAHKEMESİ [NO.] HUKUK DAİRESİ'NE**
+**[İL] BÖLGE ADLİYE MAHKEMESİ [NO.] HUKUK DAİRESİNE**
 
 **DOSYA NO:** [YYYY/NNN] E., [YYYY/NNN] K.
 

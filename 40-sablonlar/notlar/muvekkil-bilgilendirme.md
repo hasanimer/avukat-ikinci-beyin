@@ -1,7 +1,7 @@
 ---
 tur: sablon
 belge: muvekkil-bilgilendirme
-not: "Hukuk dili kullanılmaz; sonuç garantisi veya olasılık yüzdesi verilmez."
+not: "Hukuk dili kullanılmaz; sonuç garantisi veya olasılık yüzdesi verilmez. Her olgu kronolojiye dayanır; kayıtta olmayan ayrıntı köşeli parantezle bırakılır. Taslak taslaklar/YYYY-AA-GG-muvekkil-bilgilendirme.md adıyla, başında TASLAK bloğuyla kaydedilir."
 ---
 
 Sayın [Ad Soyad],
@@ -20,3 +20,4 @@ Sorularınız için bana ulaşabilirsiniz.
 
 Saygılarımla,
 Av. [Ad Soyad]
+[Büro adı ve iletişim: `60-buro/buro-profili.md`]

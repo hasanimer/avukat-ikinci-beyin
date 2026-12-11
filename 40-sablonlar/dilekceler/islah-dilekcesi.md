@@ -4,7 +4,7 @@ belge: islah-dilekcesi
 not: "İskelettir. Islahın şartlarını, zamanını, sayısını ve harç yükümlülüğünü HMK'nın güncel metninden doğrulayın."
 ---
 
-**[İL] [NO.] [MAHKEME ADI]'NE**
+**[İL] [NO.] [MAHKEME ADI]NE**
 
 **DOSYA NO:** [YYYY/NNN] E.
 

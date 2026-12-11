@@ -4,7 +4,7 @@ belge: idari-iptal-davasi
 not: "İskelettir. Dava açma süresini, görevli ve yetkili mahkemeyi, dilekçe unsurlarını İYUK'un güncel metninden doğrulayın."
 ---
 
-**[İL] [NÖBETÇİ] İDARE MAHKEMESİ BAŞKANLIĞI'NA**
+**[İL] [NÖBETÇİ] İDARE MAHKEMESİ BAŞKANLIĞINA**
 
 **YÜRÜTMENİN DURDURULMASI TALEPLİDİR**
 

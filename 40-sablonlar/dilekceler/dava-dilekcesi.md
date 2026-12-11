@@ -4,7 +4,7 @@ belge: dava-dilekcesi
 not: "İskelettir. Zorunlu unsurları HMK m. 119'un güncel metninden doğrulayın."
 ---
 
-**[İL] [NÖBETÇİ / NO.] [MAHKEME ADI]'NE**
+**[İL] [NÖBETÇİ / NO.] [MAHKEME ADI]NE**
 
 **DAVACI:** [Ad Soyad / Unvan], T.C. Kimlik No / MERSİS No: [ ], [Adres]
 

@@ -4,11 +4,11 @@ belge: istinaf-dilekcesi
 not: "Hukuk davaları için iskelettir. Zorunlu unsurları, başvuru süresini ve kesinlik sınırını HMK'nın güncel metninden doğrulayın."
 ---
 
-**[İL] BÖLGE ADLİYE MAHKEMESİ İLGİLİ HUKUK DAİRESİ'NE**
+**[İL] BÖLGE ADLİYE MAHKEMESİ İLGİLİ HUKUK DAİRESİNE**
 
 Gönderilmek üzere
 
-**[İL] [NO.] [MAHKEME ADI]'NE**
+**[İL] [NO.] [MAHKEME ADI]NE**
 
 **DOSYA NO:** [YYYY/NNN] E., [YYYY/NNN] K.
 

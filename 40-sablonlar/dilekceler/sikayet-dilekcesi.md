@@ -4,7 +4,7 @@ belge: sikayet-dilekcesi
 not: "Ceza soruşturması için iskelettir. Şikâyete bağlı suçlarda şikâyet süresini TCK'nın güncel metninden doğrulayın."
 ---
 
-**[İL] CUMHURİYET BAŞSAVCILIĞI'NA**
+**[İL] CUMHURİYET BAŞSAVCILIĞINA**
 
 **MÜŞTEKİ:** [Ad Soyad], T.C. Kimlik No: [ ], [Adres]
 

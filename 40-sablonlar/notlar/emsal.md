@@ -6,6 +6,7 @@ esas_no: "[YYYY/NNN]"
 karar_no: "[YYYY/NNN]"
 karar_tarihi: [YYYY-AA-GG]
 konu: "[Kısa konu]"
+yon: "[Kimin lehine: ör. kiraya veren lehine | kiracı lehine | karma]"
 kaynak: "[Tam metnin alındığı resmî kaynak veya araç; bağlantı]"
 derleme: "[Varsa: derleyen ve derlemenin adı; yoksa bu satırı silin]"
 dogrulama: dogrulanmadi

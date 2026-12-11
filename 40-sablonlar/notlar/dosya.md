@@ -21,6 +21,7 @@ sonraki_islem_tarihi: [YYYY-AA-GG]
 ## Taraflar
 | Sıfat | Ad | Vekil |
 |---|---|---|
+| [Müvekkilin sıfatı: davacı, davalı, alacaklı, borçlu vb.] | | |
 | | | |
 
 ## Talepler

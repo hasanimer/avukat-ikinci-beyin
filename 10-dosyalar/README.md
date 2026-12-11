@@ -8,8 +8,8 @@ Her dava veya iş için bir klasör: `YYYY-NNN-kisa-ad`.
   kronoloji.md      Tarih sırasıyla olaylar; her satır kaynak belgesini gösterir
   yapilacaklar.md   Açık işler ve sorumlusu
   notlar/           Görüşme, duruşma ve araştırma notları (tarihli)
-  belgeler/         Ham belgeler; değiştirilmez
+  belgeler/         Ham belgeler; değiştirilmez (maskeli kopyalar: belgeler/maskeli/)
   taslaklar/        Dilekçe ve sözleşme taslakları
 ```
 
-`_ornek-2026-001-kira-tahliye/` kurgusal bir örnektir. Bu klasörün geri kalanı depoya alınmaz.
+`_ornek-` ile başlayan klasör şablonla gelen kurgusal örnektir; kurulumda silinmiş olabilir. Boş `kronoloji.md` ve `yapilacaklar.md` şablonları `40-sablonlar/notlar/` altındadır. Bu klasörün geri kalanı depoya alınmaz.

@@ -4,7 +4,7 @@ belge: cevap-dilekcesi
 not: "İskelettir. Zorunlu unsurları ve cevap süresini HMK'nın güncel metninden doğrulayın."
 ---
 
-**[İL] [NO.] [MAHKEME ADI]'NE**
+**[İL] [NO.] [MAHKEME ADI]NE**
 
 **DOSYA NO:** [YYYY/NNN] E.
 

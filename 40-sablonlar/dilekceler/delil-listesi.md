@@ -4,7 +4,7 @@ belge: delil-listesi
 not: "İskelettir. Her delilin hangi vakıayı ispat edeceği açıkça yazılır. Tanık bildirme usulünü ve süreyi HMK'dan ve ara karardan doğrulayın."
 ---
 
-**[İL] [NO.] [MAHKEME ADI]'NE**
+**[İL] [NO.] [MAHKEME ADI]NE**
 
 **DOSYA NO:** [YYYY/NNN] E.
 

@@ -2,6 +2,30 @@
 
 Her sürüm bir başlıktır; en yeni en üstte. `araclar/guncelle.py kontrol` kurulu sürümden yeni olan başlıkları gösterir.
 
+## 0.10.0
+- **Süre tablosu sıkılaştı.** Durum değerleri `acik`, `yapildi`, `kacti`, `dustu` (duruşmada `planli`, `yapildi`, `ertelendi`, `iptal`); büyük/küçük ve Türkçe harf farkı gözetilmez, başka her değer hatadır. Hücre sayısı tutmayan satır artık sessizce atlanmaz: denetim hata verir, oturum başı özeti en üstte uyarır. Son gün `GG.AA.YYYY` dışında üç biçimde daha okunur ve tarihten sonra parantezli not alabilir.
+- **Süre kaydı kuralları.** Ajanın açtığı ve değiştirdiği her süre kaydı `dogrulanmadi` olur; doğrulama ölçütü tektir (hücre `dogrulandi` ile başlar). Süre doğurabilecek bir olay anlatıldığında süre, madde ve son gün hafızadan yazılmaz ama "teyit edilecek" satırı açılır. Doğrulanmamış aday son günün geçmesi uyarı, doğrulanmış sürenin geçmesi hata sayılır. Uydurma yasağı sürenin adını ve başlangıç olayını da kapsar.
+- **Toplu arama aracı:** `araclar/ara.py`. `yerel` dosya klasörlerini, `hassas` dosyaların asıl belgelerini ve anahtar dosyalarını hiç açmaz, `.udf` metinlerini tarar, taramadığını sayar. Çıkar çatışması ve bakım taramaları bunu kullanır.
+- **`yerel` kapsamı netleşti.** Bulut modeli tanımlandı (emin olmayan ajan kendini bulut sayar); `yerel` dosyası olan müvekkilin notu da yerel sayılır; `/gelen-isle` öğeyi açmadan önce hangi dosyaya ait olduğunu öğrenir ve `yerel` dosyanın belgesini okumadan taşır. Maskeli kopyası olan belge her düzeyde kopyasından okunur. `50-takip/` dosyalarına müvekkil adı yazılmaz; denetim ad taraması yapar.
+- **Onay kapısı.** Süre durumunu `acik` dışına çekmek, süre satırı silmek ve doğrulanmış satırın tarihini değiştirmek kapıya eklendi. Açık "kapat" talimatı kapatma onayıdır, ama `/dosya-kapat` açık süre, duruşma ve yapılacakları tek tek sorar. Emsali kaynak metinle karşılaştırmadan `dogrulandi` yapmak onayla da yapılamaz; kullanıcının verdiği metin ve üst verisi çelişen karar `dogrulanmadi` kalır.
+- **Dosya akışı.** `/yeni-dosya` çıkar çatışması akışını tam uygular ve sonuç "belirsiz" ise açık onay almadan dosya açmaz; iş alma ve kapanış kontrol listeleri dosyaya `tur: kontrol-listesi` ile kopyalanır. Yeni şablonlar: `40-sablonlar/notlar/kronoloji.md`, `40-sablonlar/notlar/yapilacaklar.md`. Müvekkil yazısı taslağı dilekçe taslağıyla aynı kurallara bağlandı. Dilekçe şablonlarının hitap satırındaki kesme işareti kaldırıldı (kurum adına gelen ek ayrılmaz).
+- **Güncelleme.** `uygula --onay` yalnızca son `kontrol` ile aynı kaynak ve aynı plan için çalışır, yazdığı her dosyayı listeler. `manifest` komutu tüketici kopyasında `--bakimci` olmadan çalışmaz; manifest testi yalnızca `SABLON_BAKIM=1` ile çalışır.
+- **Test paketi ve sağlamlık.** `python3 -m unittest discover -s testler` betikleri ve belgelerin iç tutarlılığını sınar (iş akışı tablosu, anılan yollar, adım numaraları). `udf_metin.py`, `oturum_basi.py`, `kanun_dizini.py` ve `denetle.py` bozuk ve kötü niyetli girdiye karşı sıkılaştırıldı.
+- **Elle yapılacak:** Güncelleme `50-takip/` ve `60-buro/` içindeki kendi dosyalarınıza dokunmaz. `50-takip/sureler.md` ve `50-takip/durusmalar.md` başlıklarındaki yeni açıklamaları şablondan kendiniz kopyalayın; tablolarınızdaki durum değerlerini `python3 araclar/denetle.py` ile sınayın.
+
+## 0.9.1
+- Beşinci isteğe bağlı eklenti: Claude Code için UDF önizleme (`docs/ek-kaynaklar.md`).
+- `udf_metin.py`: düz XML olarak kaydedilmiş UDF'leri okur, görsel ve barkod yer tutucularını siler.
+- `AGENTS.md`: var olan `.udf` dosyalarına yazılmaz.
+
+## 0.9.0
+- Maskeleme: `docs/maskeleme.md` (araçtan bağımsız akış), `AGENTS.md` içinde maskeli belge kuralları.
+- Anahtar korumaları: `.gitignore` anahtar dosyalarını dışarıda tutar; `denetle.py` kasanın içindeki anahtarı hata sayar.
+
+## 0.8.1
+- Dördüncü isteğe bağlı eklenti: KVKK standart sözleşme skill'i (`docs/ek-kaynaklar.md`); CC BY-NC lisanslı olduğu için kopyalanmaz.
+- Yapay zekâ kullanım politikası iskeletine yurt dışına aktarım dayanağı tablosu eklendi.
+
 ## 0.8.0
 - İsteğe bağlı eklentiler: karar derlemeleri, avukat vergi skill'i ve kira hukuku alan paketi tanınır (`docs/ek-kaynaklar.md`); içerikleri depoya kopyalanmaz.
 - Emsal notuna `derleme` alanı ve "Eksikler" bölümü; derlemeden gelen karar resmî kaynaktan doğrulanana kadar `dogrulanmadi` kalır.

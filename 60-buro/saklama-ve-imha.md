@@ -10,6 +10,6 @@
 | Elektronik kayıtlar ve yedekler | [ ] | [ ] | [ ] | [ ] |
 
 ## Uygulama
-- Kapanan dosyanın imha tarihi `dosya.md` içine `imha_tarihi` alanıyla yazılır.
+- Kapanan dosyanın imha tarihi `dosya.md` içine `imha_tarihi` alanıyla (`YYYY-AA-GG`) yazılır. Ajan bu alanı yalnızca yukarıdaki tabloda süre yazılıysa doldurur; tablo boşsa süreyi kendisi yazmaz.
 - İmha, kim tarafından ve nasıl yapıldığı kaydedilerek yapılır.
 - Ajan hiçbir dosyayı kendiliğinden silmez.

@@ -4,7 +4,7 @@ belge: bilirkisi-raporuna-itiraz
 not: "İskelettir. İtiraz süresini ve raporun tebliğ tarihini doğrulayın; süre takip tablosuna işleyin."
 ---
 
-**[İL] [NO.] [MAHKEME ADI]'NE**
+**[İL] [NO.] [MAHKEME ADI]NE**
 
 **DOSYA NO:** [YYYY/NNN] E.
 

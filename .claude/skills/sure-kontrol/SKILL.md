@@ -5,15 +5,25 @@ description: Yaklaşan ve geçmiş süreleri, duruşmaları raporlar. Kullanıc�
 
 # Süre ve duruşma kontrolü
 
-1. `50-takip/sureler.md` ve `50-takip/durusmalar.md` dosyalarını oku. Bugünün tarihini esas al.
-2. Durumu `acik` olan süreleri son güne göre grupla:
-   - **Geçmiş:** son günü geçmiş olanlar (en üstte, ayrı başlıkla)
+1. `50-takip/sureler.md` ve `50-takip/durusmalar.md` dosyalarını oku. Bugünün tarihini esas al. Biçim kuralları o dosyaların başındadır: durum değerleri büyük/küçük harf ve Türkçe harf farkı gözetmeden karşılaştırılır (`açık` = `acik`, `planlı` = `planli`).
+2. Önce izlenemeyen satırları ayrı başlıkla, en üstte bildir; bunları sessizce atlama:
+   - Hücre sayısı başlıkla tutmayan (okunamayan) satırlar
+   - Durumu tanımsız olan satırlar (süre: `acik`, `yapildi`, `kacti`, `dustu`; duruşma: `planli`, `yapildi`, `ertelendi`, `iptal` dışındaki her değer)
+   - Son günü dolu ama tarih olarak okunamayan açık süreler
+3. Durumu `acik` olan süreleri son güne göre grupla:
+   - **Geçmiş:** son günü geçmiş olanlar (en üstte, ayrı başlıkla). Doğrulanmış olanı "süre geçmiş", doğrulanmamış olanı "doğrulanmamış aday son gün geçmiş; avukat teyit etmeli" diye ayır.
    - **3 gün içinde**
    - **14 gün içinde**
    - **Daha sonra** (yalnızca sayısını ver)
-3. Önümüzdeki 14 gün içindeki duruşmaları tarih sırasıyla listele; hazırlık notu olmayanları belirt.
-4. `Doğrulama` sütunu `dogrulanmadi` olan veya `Son gün` hesaplanmamış her açık kaydı ayrı bir başlık altında listele. Bunları kesin tarih gibi sunma.
-5. Açık dosyalardan (`durum: acik`) `sonraki_islem_tarihi` geçmiş olanları bildir.
-6. Hiçbir kaydı kendiliğinden `yapildi` olarak işaretleme; kullanıcı söylerse güncelle.
+4. Önümüzdeki 14 gün içindeki `planli` duruşmaları tarih sırasıyla listele; hazırlık notu olmayanları belirt. Tarihi geçmiş `planli` duruşmaları ayrıca bildir.
+5. `Doğrulama` hücresi `dogrulandi` sözcüğüyle başlamayan veya `Son gün` hücresi boş olan her açık kaydı ayrı bir başlık altında listele. Bunları kesin tarih gibi sunma. Dayanağı `[teyit edilecek]` olan satırlar için "süre ve dayanağı avukat teyit edecek" de.
+6. Açık dosyalardan (`durum: acik`) `sonraki_islem_tarihi` geçmiş olanları bildir.
+7. Hiçbir kaydın durumunu kendiliğinden değiştirme (`yapildi`, `kacti`, `dustu`, `iptal`); kullanıcı o kayıt için açıkça söylerse güncelle. Geçmiş bir süreyi, satırı sen açmış olsan bile, `kacti` ya da `dustu` yapıp raporu temizleme.
 
-Kullanıcı yeni bir süre eklemek isterse dayanak maddeyi veya ara kararı iste; süre uzunluğunu bağlı bir mevzuat kaynağından doğrula, doğrulayamıyorsan `dogrulanmadi` yaz.
+Dosya hücresinde "(örnek)" yazan satırlar şablonla gelen yer tutuculardır: gruplara katma, sonda tek cümleyle an ve `kurulum` iş akışını öner.
+
+Kullanıcı yeni bir süre eklemek ya da var olanı güncellemek isterse `AGENTS.md` içindeki "Süre kaydı" kurallarını uygula:
+
+- Dayanak maddeyi veya ara kararı iste. Sürenin adını, uzunluğunu ve başlangıç olayını hafızadan söyleme ve yazma: bağlı bir mevzuat kaynağı varsa oradan al, yoksa "kaynak bağlı değil, uzunluğu söyleyemem" de.
+- Kullanıcı süre doğurabilecek bir olay anlattıysa satırı yine de aç: Süre ve Son gün boş, Dayanak `[teyit edilecek]`, Doğrulama `dogrulanmadi`; `yapilacaklar.md` dosyasına "süre ve dayanağı avukat teyit edecek" maddesi ekle ve kullanıcıyı açıkça uyar.
+- Aday son günü, hesap yöntemini ve var olan satırın güncellenmesini o başlıktaki biçimle yaz. Kayıt her zaman `dogrulanmadi` açılır.

@@ -1,9 +1,9 @@
 # İş alma kontrol listesi
 
-Her yeni iş için kopyalanıp dosyanın `notlar/` klasörüne konur.
+`/yeni-dosya` bu listeyi dosyanın `notlar/` klasörüne `YYYY-AA-GG-is-alma-kontrol-listesi.md` adıyla kopyalar (ön bilgi: `tur: kontrol-listesi`, `dosya_no`, `tarih`). Ajan yalnızca yapıldığı söylenen maddeleri işaretler; gerisini avukat işaretler.
 
 ## Kabulden önce
-- [ ] Çıkar çatışması taraması yapıldı (`/cikar-catismasi`); sonuç müvekkil notuna yazıldı
+- [ ] Çıkar çatışması taraması yapıldı (`/cikar-catismasi`); sonuç ve taranamayan dosyalar müvekkil notuna yazıldı
 - [ ] Müvekkilin kimliği doğrulandı; tüzel kişiyse temsil yetkisi belgesi alındı
 - [ ] İşin kapsamı ve kapsam dışı kalanlar konuşuldu
 - [ ] Acil süre var mı soruldu: tebliğ edilmiş belge, zamanaşımı, hak düşürücü süre
