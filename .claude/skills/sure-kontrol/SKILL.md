@@ -16,6 +16,7 @@ description: Yaklaşan ve geçmiş süreleri, duruşmaları raporlar. Kullanıc�
    - **14 gün içinde**
    - **Daha sonra** (yalnızca sayısını ver)
 4. Önümüzdeki 14 gün içindeki `planli` duruşmaları tarih sırasıyla listele; hazırlık notu olmayanları belirt. Tarihi geçmiş `planli` duruşmaları ayrıca bildir.
+   - Kullanıcı isterse ya da duruşma 3 gün içindeyse, mahkemenin izinli/mazeretli hakim listesinde olup olmadığına bak: kaynaklar ve okuma yolu `30-bilgi/konular/izinli-hakim-listeleri.md` notundadır. Bulguyu kaynağı ve listenin tarihiyle ver; duruşma kaydını bu listeye göre değiştirme. Not yoksa ya da mahkemenin adliyesi için notta kaynak yoksa "bu adliye için kaynak bilinmiyor" de; adres tahmin etme.
 5. `Doğrulama` hücresi `dogrulandi` sözcüğüyle başlamayan veya `Son gün` hücresi boş olan her açık kaydı ayrı bir başlık altında listele. Bunları kesin tarih gibi sunma. Dayanağı `[teyit edilecek]` olan satırlar için "süre ve dayanağı avukat teyit edecek" de.
 6. Açık dosyalardan (`durum: acik`) `sonraki_islem_tarihi` geçmiş olanları bildir.
 7. Hiçbir kaydın durumunu kendiliğinden değiştirme (`yapildi`, `kacti`, `dustu`, `iptal`); kullanıcı o kayıt için açıkça söylerse güncelle. Geçmiş bir süreyi, satırı sen açmış olsan bile, `kacti` ya da `dustu` yapıp raporu temizleme.

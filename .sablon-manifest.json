@@ -12,7 +12,7 @@
   ".claude/skills/haftalik-ozet/SKILL.md": "179bd4826b381125b95353efc817671639a4838b5e4f2d75d69216d2a8daecb0",
   ".claude/skills/konu-arastir/SKILL.md": "bc4d6962aec908e003a908f7533a690aee7d81914eb63b6412ce84e0cc583c1e",
   ".claude/skills/kurulum/SKILL.md": "26a9a148a4b2c2860351d2eaa8d9f20e7c735a1205a721f9efd542a77f050391",
-  ".claude/skills/sure-kontrol/SKILL.md": "45a014b4ddcf48f4ae58498779777d00ea13cca4a15363b47e40bfb1315b7c6c",
+  ".claude/skills/sure-kontrol/SKILL.md": "a351c000c7d740d34256556f347051b856f77a476758b1270f7d323f28c891b1",
   ".claude/skills/yazim-kilavuzu/.gitignore": "b4bc54dafcfe1c7439cacfcca209493753f73e50e62bfd9962ed3cd7b2bded9b",
   ".claude/skills/yazim-kilavuzu/LICENSE": "33c0f1409f7c4480055e147212033bcd47493b21e78c13a44eb0ad7d466d1de4",
   ".claude/skills/yazim-kilavuzu/README.md": "be23aa1d60e7422597e1a271c6bc59d74649d4cc2de08a575f1f878512db0574",
@@ -78,8 +78,8 @@
   "CONTRIBUTING.md": "175de95ea942d1ef68fb82619695fca39bd847f2347c2c96a3cb802a283af106",
   "LICENSE": "c4d24b4a8804c3672b7cab3b4a07493fb9f9e752d2d0d2517a7e6f0efa158ffa",
   "README.md": "542d64ca5e91d016f937ef7d00e8bf716d2d8d6f81256ea9f2f845d7387cf3a4",
-  "SURUM-NOTLARI.md": "cd10008ba3ed8029b5dd9e9d11cb2b99f4aa9279a278e95f4c42bb5892a91287",
-  "VERSION": "dc24feb5bd35084d8ae32a4eafbec12352707d4662401fcbcc9bbd696cde77a9",
+  "SURUM-NOTLARI.md": "7453e1d53cabd535794062be79f774a8777d53de2908bba5cd3175437c541bb8",
+  "VERSION": "f4d439e0b523208a09d13862c16820cc3028fd94417310ce1d53a31d14d6a2c4",
   "ana-sayfa.md": "8121fc8adf1632db8a7af55757b35647cd42c31878d0cc358b6f450e28afe588",
   "araclar/ara.py": "c64256cde86d5f4f6049f8ae47ca063e914a608181c5c758eb4ee150c7c4ae33",
   "araclar/denetle.py": "5e484477f5b1f469659c3d87a4a41d584f19f2ca6ab3eed74c1ecb09bb8b937d",
@@ -102,5 +102,5 @@
   "testler/test_sablon.py": "ca423ffef9f82f701a77035ea8f27dfaa34688ffd95fa8c8f50b70bfa0fca4a2",
   "testler/yardimci.py": "a15dcf59c012a1bb2f60848ef39c52b829b36533c42a55f4b862b3d4c07e4690"
  },
- "surum": "0.10.0"
+ "surum": "0.10.1"
 }

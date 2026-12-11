@@ -2,6 +2,11 @@
 
 Her sürüm bir başlıktır; en yeni en üstte. `araclar/guncelle.py kontrol` kurulu sürümden yeni olan başlıkları gösterir.
 
+## 0.10.1
+- **İzinli hakim listeleri:** `30-bilgi/konular/izinli-hakim-listeleri.md` notu, izinli ve mazeretli hakim listelerinin nerede yayımlandığını, nasıl okunacağını ve bulgunun nasıl kullanılacağını gösterir (İstanbul, Ankara, İzmir, Diyarbakır, Samsun, İnegöl). Adresler 11.12.2026'da kontrol edildi.
+- `/sure-kontrol`, 3 gün içindeki duruşmalarda ya da istendiğinde bu nota bakar; bulguyu kaynağı ve liste tarihiyle verir, duruşma kaydını değiştirmez.
+- **Elle yapılacak:** Güncelleme `30-bilgi/` içindeki dosyalara dokunmaz. Notu istiyorsanız şablondan kopyalayın ve `30-bilgi/dizin.md` dosyasının "Konular" tablosuna satırını ekleyin.
+
 ## 0.10.0
 - **Süre tablosu sıkılaştı.** Durum değerleri `acik`, `yapildi`, `kacti`, `dustu` (duruşmada `planli`, `yapildi`, `ertelendi`, `iptal`); büyük/küçük ve Türkçe harf farkı gözetilmez, başka her değer hatadır. Hücre sayısı tutmayan satır artık sessizce atlanmaz: denetim hata verir, oturum başı özeti en üstte uyarır. Son gün `GG.AA.YYYY` dışında üç biçimde daha okunur ve tarihten sonra parantezli not alabilir.
 - **Süre kaydı kuralları.** Ajanın açtığı ve değiştirdiği her süre kaydı `dogrulanmadi` olur; doğrulama ölçütü tektir (hücre `dogrulandi` ile başlar). Süre doğurabilecek bir olay anlatıldığında süre, madde ve son gün hafızadan yazılmaz ama "teyit edilecek" satırı açılır. Doğrulanmamış aday son günün geçmesi uyarı, doğrulanmış sürenin geçmesi hata sayılır. Uydurma yasağı sürenin adını ve başlangıç olayını da kapsar.

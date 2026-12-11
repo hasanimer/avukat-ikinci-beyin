@@ -6,6 +6,7 @@ Ajan bir soruya cevap ararken **önce bu sayfayı** okur, sonra yalnızca ilgili
 | Not | Alan | Tek cümle |
 |---|---|---|
 | [[_ornek-konu-ihtiyac-nedeniyle-tahliye]] | Kira hukuku | Örnek konu sayfası (biçim gösterir) |
+| [[izinli-hakim-listeleri]] | Duruşma takibi | İzinli ve mazeretli hakim listelerine nereden bakılır (İstanbul, Ankara, İzmir, Diyarbakır, Samsun, İnegöl) |
 
 ## Emsal
 | Not | Konu | Yön | Doğrulama |
