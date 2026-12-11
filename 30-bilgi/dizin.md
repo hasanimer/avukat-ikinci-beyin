@@ -7,6 +7,7 @@ Ajan bir soruya cevap ararken **önce bu sayfayı** okur, sonra yalnızca ilgili
 |---|---|---|
 | [[_ornek-konu-ihtiyac-nedeniyle-tahliye]] | Kira hukuku | Örnek konu sayfası (biçim gösterir) |
 | [[izinli-hakim-listeleri]] | Duruşma takibi | İzinli ve mazeretli hakim listelerine nereden bakılır (İstanbul, Ankara, İzmir, Diyarbakır, Samsun, İnegöl) |
+| [[basvuru-yollari-ve-formlari]] | Başvuru usulü | Anayasa Mahkemesi bireysel başvuru formu ve TİHEK başvurusu: form ve usul bilgisi nerede |
 
 ## Emsal
 | Not | Konu | Yön | Doğrulama |
