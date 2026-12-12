@@ -27,7 +27,9 @@ import argparse
 import datetime as dt
 import os
 import re
+import stat
 import sys
+import tempfile
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parent.parent
@@ -41,6 +43,7 @@ TERTIP = re.compile(r"[0-9]{0,2}")
 RG_SAYI = re.compile(r"(?:[0-9]{1,6}(?: ?\([^()|\[\]<>]{1,30}\))?)?")
 SATIR = re.compile(r"^\| [0-9]+ \|.*\(https://mevzuat\.adalet\.gov\.tr/mevzuat/[0-9]+\)", re.M)
 NOT = re.compile(r"\*\*[0-9]+ kayıt\*\*, [0-9.]* ?tarihinde derlendi\.[ \t]*(.*)")
+MARKDOWN_ISARET = re.compile(r"([\\\x60*_\[\]<>&~!$])")
 
 
 def iso_tarih(s: str) -> dt.date | None:
@@ -108,6 +111,24 @@ def tarih_tr(s: str) -> str:
     return t.strftime("%d.%m.%Y") if t else ""
 
 
+def hedefi_dogrula() -> None:
+    """Çıktı yolu ve üst klasörleri normal dosya sistemi öğeleri olmalı."""
+    for p in (HEDEF.parent.parent, HEDEF.parent, HEDEF):
+        try:
+            bilgi = p.lstat()
+        except FileNotFoundError:
+            continue
+        normal = stat.S_ISREG(bilgi.st_mode) if p == HEDEF else stat.S_ISDIR(bilgi.st_mode)
+        yeniden_ayristir = getattr(bilgi, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+        if not normal or yeniden_ayristir:
+            raise OSError(f"{p.relative_to(KOK)} simgesel bağ ya da beklenmeyen dosya türü")
+
+
+def duz_metin(metin: str) -> str:
+    """Döküm alanlarını bağlantı, görsel veya HTML oluşturmayacak biçimde yazar."""
+    return MARKDOWN_ISARET.sub(r"\\\1", metin)
+
+
 def mevcut_sayfa() -> tuple[int, str]:
     """Mevcut sayfadaki kayıt sayısı ve köken notu (sayfa yoksa 0, "")."""
     try:
@@ -137,14 +158,22 @@ def yaz(kayitlar: list[dict], tarih: str, kaynak_notu: str) -> None:
     ]
     for k in kayitlar:
         s.append(
-            f"| {k['no']} | {k['tertip']} | {k['ad']} | {tarih_tr(k['rg_t'])} | {k['rg_s']} | "
+            f"| {k['no']} | {k['tertip']} | {duz_metin(k['ad'])} | {tarih_tr(k['rg_t'])} | {duz_metin(k['rg_s'])} | "
             f"[aç]({ADALET.format(id=k['id'])}) | [aç]({RESMI.format(no=k['no'], tertip=k['tertip'])}) |"
         )
     HEDEF.parent.mkdir(parents=True, exist_ok=True)
     # Önce yanına yaz, sonra yer değiştir: yarım kalan yazma mevcut sayfayı bozmasın
-    gecici = HEDEF.with_name(HEDEF.name + ".tmp")
-    gecici.write_text("\n".join(s) + "\n", encoding="utf-8")
-    os.replace(gecici, HEDEF)
+    gecici = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", newline="\n", dir=HEDEF.parent, suffix=".tmp", delete=False,
+        ) as f:
+            gecici = Path(f.name)
+            f.write("\n".join(s) + "\n")
+        os.replace(gecici, HEDEF)
+    finally:
+        if gecici is not None:
+            gecici.unlink(missing_ok=True)
 
 
 def main() -> int:
@@ -172,16 +201,21 @@ def main() -> int:
     if not kayitlar:
         print("Dökümde kayıt yok; sayfa yazılmadı.")
         return 1
-    onceki, eski_not = mevcut_sayfa()
-    if onceki and len(kayitlar) < onceki * ESIK and not args.zorla:
-        print(
-            f"Dökümde {len(kayitlar)} kayıt var, mevcut sayfada {onceki}. Döküm eksik olabilir; sayfa yazılmadı. "
-            "Azalma bilerek yapılıyorsa --zorla ekleyin."
-        )
+    try:
+        hedefi_dogrula()
+        onceki, eski_not = mevcut_sayfa()
+        if onceki and len(kayitlar) < onceki * ESIK and not args.zorla:
+            print(
+                f"Dökümde {len(kayitlar)} kayıt var, mevcut sayfada {onceki}. Döküm eksik olabilir; sayfa yazılmadı. "
+                "Azalma bilerek yapılıyorsa --zorla ekleyin."
+            )
+            return 1
+        notu = eski_not if args.kaynak_notu is None else args.kaynak_notu
+        notu = " ".join(notu.replace("|", "/").split())
+        yaz(kayitlar, args.tarih, notu)
+    except OSError as e:
+        print(f"SORUN: bağlantı sayfası yazılamadı ({e}).")
         return 1
-    notu = eski_not if args.kaynak_notu is None else args.kaynak_notu
-    notu = " ".join(notu.replace("|", "/").split())
-    yaz(kayitlar, args.tarih, notu)
     print(f"{HEDEF.relative_to(KOK)} yazıldı: {len(kayitlar)} kayıt" + (f" (önceki: {onceki})" if onceki else ""))
     return 0
 

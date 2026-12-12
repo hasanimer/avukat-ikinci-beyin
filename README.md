@@ -77,7 +77,7 @@ Betik eksik zorunlu alanları, anonim bölümlerdeki kimlik ve telefon numaralar
 python3 araclar/ara.py "<ifade>"
 ```
 
-Kasanın tamamında Türkçe harfe duyarsız arama yapar; `.udf` dosyalarının metnini de tarar. `yerel` dosya klasörlerini, `hassas` dosyaların asıl belgelerini ve maskeleme anahtarlarını hiç açmaz, sonunda neyi taramadığını sayar (`--klasor YOL` aramayı daraltır, `--yalniz-ad` yalnızca dosya adlarını verir).
+Kasanın izin verilen bölümlerinde Türkçe harfe duyarsız arama yapar ve `.udf` metnini de tarar. Gizlilik düzeyini ve maskeli kopyaları dikkate alır, gelen kutusundaki sınıflanmamış öğeleri ve maskeleme anahtarlarını açmaz. Çıktının sonunda taranmayan yolları sayar. `--klasor YOL` aramayı daraltır, `--yalniz-ad` yalnızca dosya adlarını verir. Ayrıntılar için bkz. [Gizlilik düzeyleri](docs/gizlilik-duzeyleri.md).
 
 ```bash
 python3 -m unittest discover -s testler
@@ -146,7 +146,7 @@ AGENTS.md         Ajanın uyacağı kurallar
 
 ## Gizlilik
 
-- Varsayılan `.gitignore`, müvekkil verisinin bulunduğu klasörleri (`00-gelen/`, `10-dosyalar/`, `20-muvekkiller/`) depoya **almaz**. Böylece şablonu geliştirip herkese açık paylaşsanız bile dosyalarınız dışarı çıkmaz.
+- Varsayılan `.gitignore`, müvekkil klasörlerinde (`00-gelen/`, `10-dosyalar/`, `20-muvekkiller/`) yalnızca şablonla dağıtılan README ve örnek dosyalara izin verir. Yerel ayarlar ve maskeleme anahtarları da dışlanır. Git bu kuralları yalnızca henüz izlenmeyen dosyalara uygular.
 - **Müvekkil klasörleri git ile yedeklenmez.** Ayrı bir yedekleme düzeni kurun (bkz. `docs/yedekleme.md`).
 - `50-takip/` tabloları depoya dâhildir. Bu tablolara müvekkil adı yazılmaz, dosya numarası kullanılır; ajan böyle yazar, denetim betiği de tarar. Haftalık ve bakım raporları (`50-takip/haftalik/`) depoya alınmaz.
 - Dosyalarınızı da sürümlemek isterseniz bunu yalnızca **özel** bir depoda, `.gitignore` içindeki ilgili bölümü silerek yapın.

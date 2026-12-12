@@ -19,14 +19,16 @@ Aynı sınır dosya klasörünün dışında da geçerlidir:
 
 ## Toplu arama
 
-Toplu aramalarda ajan `yerel` dosya klasörlerini, `hassas` dosyaların `belgeler/` klasörünü (maskeli kopyalar hariç) ve anahtar dosyalarını (`anahtar.json`, `maskeli_anahtar/`) aramanın dışında tutar ve neyi taramadığını söyler. Bunun için `araclar/ara.py` kullanılır:
+Toplu arama `yerel` dosyalarda ve bu dosyalara bağlı müvekkil notlarında yalnızca ön bilgiyi tarar. Gizlilik düzeyi `hassas` olan dosyalarda ve maskeli klasörü bulunan standart dosyalarda belgelerin yalnızca maskeli kopyalarını arar. Gelen kutusundaki sınıflanmamış öğeleri, yerel ayarları, maskeleme anahtarlarını ve simgesel bağları açmaz. Bunun için `araclar/ara.py` kullanılır:
 
 ```bash
 python3 araclar/ara.py "<ifade>"
 python3 araclar/ara.py "<ifade>" --klasor 10-dosyalar --yalniz-ad
 ```
 
-Betik gizlilik alanını her `dosya.md` ön bilgisinden okur, dışlanan yolları hiç açmaz, `.udf` dosyalarının metnini de tarar, Türkçe harfe duyarsız arar ve çıktının sonunda taranmayan yolları sayar. Dışlamaları kaldıran bir seçeneği yoktur; dışlanan dosyalarda arama gerekiyorsa bunu yerel modelle ya da kendiniz yaparsınız. Ajan `grep` gibi başka bir araç kullanırsa aynı dışlamaları komutun kendisinde verir; çıktıyı sonradan süzmek yetmez, çünkü içerik o anda modelin önüne gelmiş olur.
+Betik gizlilik alanını `dosya.md` ön bilgisinden okur. Künye eksikse veya gizlilik düzeyi belirsizse dosyayı `yerel` sayar. İzin verilen `.udf` dosyalarının metnini de tarar, Türkçe harfe duyarsız arar ve çıktının sonunda taranmayan yolları sayar. Dışlanan dosyalarda arama gerekiyorsa bunu yerel modelle ya da kendiniz yaparsınız. Ajan `grep` gibi başka bir araç kullanırsa aynı dışlamaları komutun kendisinde verir; çıktıyı sonradan süzmek yetmez, çünkü içerik o anda modelin önüne gelmiş olur.
+
+Depo denetimi gelen kutusunu, ham belgeleri ve taslakları açmaz. Müvekkil notlarında ve `yerel` dosyaların künyelerinde yalnızca ön bilgiyi okur. Bağlantı denetimi okuyabildiği notlar üzerinden yapılır.
 
 ## Kural tek başına yetmez
 

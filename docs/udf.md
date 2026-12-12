@@ -47,7 +47,8 @@ python3 araclar/udf_metin.py karar.udf --azami-karakter 0  # uzun belgeyi kesmed
 
 - 50 MB'tan büyük dosya; açıldığında 30 MB'ı aşan ya da arşivin beyan ettiği boyutla tutmayan `content.xml`; 1.000.000'dan çok XML öğesi,
 - DOCTYPE veya ENTITY bildirimi içeren belge (hangi kodlamayla ve belgenin neresinde olursa olsun),
-- şifreli arşiv; içinde birden çok `content.xml` bulunan arşiv; kök altında birden çok `content` öğesi olan ya da hiç olmayan belge; metni boş belge.
+- şifreli arşiv, DEFLATE dışında bir sıkıştırma yöntemi kullanan `content.xml` ve içinde birden çok `content.xml` bulunan arşiv,
+- kök altında birden çok `content` öğesi olan ya da hiç olmayan belge ve metni boş belge.
 
 **Sınırlar.**
 
@@ -67,7 +68,7 @@ python3 araclar/ara.py "tebliğ tarihi"
 python3 araclar/ara.py "tebliğ tarihi" --klasor 10-dosyalar/2026-014-kira-tahliye
 ```
 
-Araç gizlilik düzeylerine uyar: `yerel` dosya klasörlerindeki ve `hassas` dosyaların `belgeler/` klasöründeki (maskeli kopyalar dışında) UDF'leri hiç açmaz; okuyamadığı UDF'yi sessizce geçmez, çıktının sonundaki "Taranmayanlar" listesinde "okunamadı" diye gösterir. PDF ve DOCX içeriği aranmaz; bunlar da aynı listede sayılarıyla yer alır.
+Araç [toplu arama gizlilik kurallarını](gizlilik-duzeyleri.md#toplu-arama) UDF dosyalarına da uygular. Okuyamadığı UDF'leri çıktının sonundaki "Taranmayanlar" listesinde "okunamadı" diye gösterir. PDF ve DOCX içeriği aranmaz ve bu tür dosyaların sayısı da arama çıktısında yer alır.
 
 ### Giden belgeler
 

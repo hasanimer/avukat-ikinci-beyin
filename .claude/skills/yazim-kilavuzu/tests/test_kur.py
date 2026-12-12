@@ -3,11 +3,13 @@
 Çalıştırma:  python3 -m unittest discover -s tests -v
 """
 
+import io
 import json
 import os
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
@@ -60,6 +62,29 @@ class Yardimcilar(unittest.TestCase):
 
     def test_tsv_sekme_ve_satir_sonu_temizlenir(self):
         self.assertEqual(kur._tsv("a\tb\nc"), "a b c")
+
+
+class IndirmeGuvenligi(unittest.TestCase):
+    @mock.patch.object(kur.urllib.request, "build_opener")
+    def test_https_disindaki_indirme_baslatilmaz(self, acici):
+        with self.assertRaises(kur.IndirmeHatasi):
+            kur.indir("http://example.invalid/rehber", 1)
+        acici.assert_not_called()
+
+    def test_https_disindaki_yonlendirme_reddedilir(self):
+        istek = kur.urllib.request.Request("https://example.invalid/rehber")
+        yanit = io.BytesIO()
+        yonlendirme = kur._HttpsYonlendirme()
+        with self.assertRaises(kur.IndirmeHatasi):
+            yonlendirme.redirect_request(istek, yanit, 302, "", {}, "http://example.invalid/rehber")
+        self.assertTrue(yanit.closed)
+
+    @mock.patch.object(kur.subprocess, "run", return_value=mock.Mock(returncode=0, stdout=b"ornek"))
+    def test_curl_yalniz_https_kullanir(self, calistir):
+        self.assertEqual(kur._curl("https://example.invalid/rehber", 1), b"ornek")
+        komut = calistir.call_args.args[0]
+        for secenek in ("--proto", "--proto-redir"):
+            self.assertEqual(komut[komut.index(secenek) + 1], "=https")
 
 
 HARITA = {f"content/{k}.html": f"<h1>{k}</h1><p>metin <i>örnek</i></p>" for k, _ in kur.TDK_SAYFALAR}
@@ -134,6 +159,36 @@ class Kurulum(unittest.TestCase):
         self.assertEqual(kur.main(["--hedef", self.hedef, "--yalniz-tdk"]), 0)
         self.assertFalse(os.path.exists(os.path.join(self.hedef, "ek-kisaltmalar-dil-dernegi.tsv")))
         self.assertFalse(os.path.exists(os.path.join(self.hedef, "tez")))
+
+    @mock.patch("sys.stderr", new_callable=io.StringIO)
+    @mock.patch("sys.stdout")
+    @mock.patch.object(kur, "indir", side_effect=sahte_indir)
+    def test_baglantili_alt_klasorle_kurulumu_reddeder(self, _indir, _stdout, stderr):
+        with tempfile.TemporaryDirectory() as ayri_klasor:
+            try:
+                (Path(self.hedef) / "tez").symlink_to(ayri_klasor, target_is_directory=True)
+            except (OSError, NotImplementedError):
+                self.skipTest("Simgesel bağlantı oluşturulamıyor")
+
+            self.assertEqual(kur.main(["--hedef", self.hedef]), 1)
+            self.assertIn("Kurulum hedefi bağımsız bir klasör olmalı", stderr.getvalue())
+            self.assertEqual(list(Path(ayri_klasor).iterdir()), [])
+            self.assertEqual([yol.name for yol in Path(self.hedef).iterdir()], ["tez"])
+
+    @mock.patch("sys.stdout")
+    @mock.patch.object(kur, "indir", side_effect=sahte_indir)
+    def test_kurulum_kaydi_paylasilan_dosyayi_degistirmez(self, _indir, _stdout):
+        with tempfile.TemporaryDirectory() as ayri_klasor:
+            korunacak = Path(ayri_klasor) / "ornek.txt"
+            korunacak.write_text("örnek\n", encoding="utf-8")
+            try:
+                os.link(korunacak, Path(self.hedef) / "KURULUM.json")
+            except (OSError, NotImplementedError):
+                self.skipTest("Sabit bağlantı oluşturulamıyor")
+
+            self.assertEqual(kur.main(["--hedef", self.hedef, "--yalniz-tdk"]), 0)
+            self.assertEqual(korunacak.read_text(encoding="utf-8"), "örnek\n")
+            self.assertIn("14-dizin.tsv", json.loads(self.oku("KURULUM.json"))["dosyalar"])
 
     def test_tdk_erisilemezse_hicbir_sey_degismez(self):
         onceki = os.path.join(self.hedef, "14-dizin.tsv")

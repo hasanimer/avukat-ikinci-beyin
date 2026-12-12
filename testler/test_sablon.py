@@ -24,11 +24,14 @@ from yardimci import (
     DURUSMA_SUTUNLARI,
     KOK,
     MUVEKKIL,
+    MUVEKKIL_SABLON_YOLLARI,
     SURE_SUTUNLARI,
     GeciciKasa,
     bakim_kipi,
     calistir,
     ek_skiller,
+    git,
+    kopyala,
     modul_yukle,
     ortam,
     tuketici_kopyasi,
@@ -52,6 +55,17 @@ def tirnaklilar(metin: str) -> list[str]:
 
 def parantezsiz(metin: str) -> str:
     return re.sub(r"\([^()]*\)", "", metin)
+
+
+def takip_basi(ad: str) -> tuple[str, str]:
+    """Takip tablosunun açıklamasını ve başlığını kayıtları okumadan alır."""
+    aciklama = []
+    with (KOK / "50-takip" / ad).open(encoding="utf-8") as f:
+        for satir in f:
+            if satir.startswith("|"):
+                return "".join(aciklama), satir
+            aciklama.append(satir)
+    return "".join(aciklama), ""
 
 
 class Statik(unittest.TestCase):
@@ -122,7 +136,7 @@ class Statik(unittest.TestCase):
     def test_skill_atiflari_var(self) -> None:
         """Belgelerde `/ad` biçiminde anılan her iş akışının klasörü vardır."""
         adlar = set(self.skilller()) | ek_skiller()
-        for f in self.belgeler() + sorted(KOK.glob("50-takip/*.md")):
+        for f in self.belgeler():
             for ad in re.findall(r"`/([a-z][a-z-]+)`", f.read_text(encoding="utf-8")):
                 self.assertIn(ad, adlar, f"{f.relative_to(KOK)}: /{ad} diye bir iş akışı yok")
 
@@ -283,7 +297,7 @@ class Statik(unittest.TestCase):
             ("sureler.md", SURE_SUTUNLARI, d.SURE_SUTUNLARI),
             ("durusmalar.md", DURUSMA_SUTUNLARI, d.DURUSMA_SUTUNLARI),
         ):
-            basliklar = d.tablo_oku(KOK / "50-takip" / ad).basliklar
+            basliklar = d._hucreler(takip_basi(ad)[1])
             self.assertLessEqual(set(zorunlu), set(basliklar), f"50-takip/{ad}: betiklerin beklediği sütun yok")
             if bakim_kipi() or not tuketici_kopyasi():
                 self.assertEqual(tuple(basliklar), beklenen, f"50-takip/{ad} başlığı ile testler/yardimci.py aynı olmalı")
@@ -308,7 +322,7 @@ class Statik(unittest.TestCase):
     def test_takip_basliklari_durumlari_sayar(self) -> None:
         d = self.denetle
         for ad, kume in (("sureler.md", d.SURE_DURUMLARI), ("durusmalar.md", d.DURUSMA_DURUMLARI)):
-            m = re.search(r"^- \*\*Durum:\*\* ([^.]*)\.", oku(f"50-takip/{ad}"), re.M)
+            m = re.search(r"^- \*\*Durum:\*\* ([^.]*)\.", takip_basi(ad)[0], re.M)
             self.assertIsNotNone(m, f"50-takip/{ad}: 'Durum' açıklaması yok")
             self.assertEqual(tuple(tirnaklilar(m.group(1))), tuple(kume), f"50-takip/{ad}: durum değerleri")
 
@@ -338,9 +352,8 @@ class Statik(unittest.TestCase):
             self.skipTest("git yok")
         if c.returncode != 0:
             self.skipTest("git deposu değil")
-        for y in c.stdout.decode("utf-8", "replace").split("\0"):
-            if y:
-                self.assertTrue(y.endswith("README.md") or "/_ornek-" in y, f"izlenen müvekkil dosyası: {y}")
+        izlenen = {Path(y) for y in c.stdout.decode("utf-8", "replace").split("\0") if y}
+        self.assertFalse(izlenen - set(MUVEKKIL_SABLON_YOLLARI), "Şablon dışı müvekkil yolu izleniyor")
 
 
 class TemizKasa(GeciciKasa):
@@ -357,6 +370,45 @@ class TemizKasa(GeciciKasa):
             self.assertEqual(self.denetle_modulu().tablo_oku(self.kasa / "50-takip" / ad).satirlar, [], ad)
         self.assertFalse((self.kasa / ".git").exists())
         self.assertFalse(list(self.kasa.rglob("__pycache__")))
+
+    def test_gitignore_ornek_istisnasi_ve_yerel_ayarlar(self) -> None:
+        git(self.kasa, "init")
+        for yol in (
+            "10-dosyalar/_ornek-2026-001-kira-tahliye/belgeler/ek.txt",
+            "10-dosyalar/_ornek-yeni/dosya.md",
+            "20-muvekkiller/_ornek-yeni.md",
+            ".env", "araclar/.env.local", ".aws/yerel", ".codex/yerel",
+        ):
+            self.assertEqual(git(self.kasa, "check-ignore", "--no-index", "--", yol).returncode, 0)
+        sonuc = subprocess.run(
+            ["git", "-C", str(self.kasa), "check-ignore", "--no-index", "--",
+             "10-dosyalar/_ornek-2026-001-kira-tahliye/notlar/2026-01-15-muvekkil-gorusmesi.md"],
+            capture_output=True, env=ortam(), timeout=30,
+        )
+        self.assertEqual(sonuc.returncode, 1, sonuc.stderr)
+
+    def test_kopya_yalniz_sablon_girdilerini_alir(self) -> None:
+        temiz_hedef = self.tmp / "kopya"
+        for yol in (
+            "docs/.env.local",
+            "docs/maskeli_anahtar/ornek.txt",
+            "10-dosyalar/_ornek-2026-001-kira-tahliye/belgeler/ek.txt",
+        ):
+            self.yaz(yol, "kurgusal test verisi")
+        self.yaz("50-takip/sureler.md", "kurgusal test verisi")
+        self.yaz("60-buro/buro-profili.md", "kurgusal test verisi")
+        bag = self.kasa / "docs" / "bag.md"
+        try:
+            bag.symlink_to(self.kasa / "README.md")
+        except (NotImplementedError, OSError):
+            pass
+        kopyala(temiz_hedef, kaynak=self.kasa)
+        self.assertFalse((temiz_hedef / "docs/.env.local").exists())
+        self.assertFalse((temiz_hedef / "docs/maskeli_anahtar").exists())
+        self.assertFalse((temiz_hedef / "docs/bag.md").exists())
+        self.assertFalse((temiz_hedef / "10-dosyalar/_ornek-2026-001-kira-tahliye/belgeler/ek.txt").exists())
+        for yol in ("50-takip/sureler.md", "60-buro/buro-profili.md"):
+            self.assertNotIn("kurgusal test verisi", (temiz_hedef / yol).read_text(encoding="utf-8"))
 
     def denetle_modulu(self):
         return modul_yukle("denetle", self.kasa)

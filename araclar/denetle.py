@@ -24,8 +24,11 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import os
 import re
+import stat
 import sys
+import unicodedata
 from pathlib import Path
 from typing import NamedTuple
 
@@ -38,7 +41,7 @@ IZLENEN_BOLUMLER = ("50-takip",)
 # Ön bilgi denetimi yapılmayan yerler (şablonlar yer tutucu içerir)
 ONBILGI_HARIC = ("40-sablonlar", ".claude", "docs", "araclar", ".git", ".github")
 # Hiç taranmayan klasörler
-ATLA = (".git", "node_modules", ".sablon-yedek", "__pycache__")
+ATLA = {".git", "node_modules", ".sablon-yedek", "__pycache__", ".obsidian", ".aws", ".codex", ".venv"}
 # Not olmayan, betikle üretilen veri sayfaları (ön bilgi aranmaz)
 VERI_SAYFALARI = ("30-bilgi/mevzuat/kanun-baglantilari.md",)
 # Anonim bölümlerde .md dışında taranan metin dosyaları
@@ -90,17 +93,70 @@ def bolum(p: Path) -> str:
     return p.relative_to(KOK).parts[0]
 
 
-def atlanir(p: Path) -> bool:
-    return any(parca in ATLA for parca in p.relative_to(KOK).parts)
+def atlanan_ad(ad: str) -> bool:
+    k = katla(ad)
+    return k in ATLA or k == ".env" or k.startswith(".env.") or k == "settings.local.json"
+
+
+def _bag_bilgisi(bilgi: os.stat_result) -> bool:
+    return stat.S_ISLNK(bilgi.st_mode) or bool(
+        getattr(bilgi, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+    )
+
+
+def bag_mi(p: Path) -> bool:
+    """Simgesel bağları ve Windows yeniden ayrıştırma noktalarını izlemeyi önler."""
+    try:
+        return _bag_bilgisi(p.lstat())
+    except OSError:
+        return True
+
+
+def guvenli_yol(p: Path, *, klasor: bool = False) -> Path:
+    """Kasa içindeki doğrudan bir dosya veya klasör yolunu doğrular."""
+    try:
+        parcalar = p.relative_to(KOK).parts
+    except ValueError:
+        raise PermissionError("kasa dışı yol") from None
+    yol = KOK
+    for i, parca in enumerate(parcalar):
+        yol /= parca
+        ara_klasor = i < len(parcalar) - 1 or klasor
+        if parca == ".." or atlanan_ad(parca) or anahtar_adi_mi(parca, ara_klasor):
+            raise PermissionError("korunan yol")
+        bilgi = yol.lstat()
+        beklenen_tur = stat.S_ISDIR if ara_klasor else stat.S_ISREG
+        if _bag_bilgisi(bilgi) or not beklenen_tur(bilgi.st_mode):
+            raise PermissionError("simgesel bağ veya beklenmeyen dosya türü")
+    return p
+
+
+def dosya_yollari(kok: Path) -> list[Path]:
+    """Korunan klasörlere ve simgesel bağlara girmeden dosya yollarını toplar."""
+    try:
+        guvenli_yol(kok, klasor=True)
+    except OSError:
+        return []
+    sonuc = []
+    for dizin, klasorler, dosyalar in os.walk(kok, followlinks=False):
+        d = Path(dizin)
+        klasorler[:] = [
+            a for a in klasorler if not atlanan_ad(a) and not anahtar_adi_mi(a, True) and not bag_mi(d / a)
+        ]
+        sonuc.extend(
+            d / a for a in dosyalar
+            if not atlanan_ad(a) and not anahtar_adi_mi(a, False) and not bag_mi(d / a)
+        )
+    return sorted(sonuc)
 
 
 def md_dosyalari() -> list[Path]:
-    return sorted(p for p in KOK.rglob("*.md") if p.is_file() and not atlanir(p))
+    return [p for p in dosya_yollari(KOK) if p.suffix.lower() == ".md"]
 
 
 def oku(p: Path) -> str:
     """UTF-8 metni okur; BOM'u atar, satır sonlarını tekleştirir. UTF-8 değilse hata fırlatır."""
-    metin = p.read_bytes().decode("utf-8")
+    metin = guvenli_yol(p).read_bytes().decode("utf-8")
     return metin.lstrip("﻿").replace("\r\n", "\n").replace("\r", "\n")
 
 
@@ -173,26 +229,72 @@ def onbilgi_oku(metin: str) -> dict[str, str] | None:
         if ":" not in satir or satir.startswith((" ", "\t", "#", "-")):
             continue
         anahtar, _, deger = satir.partition(":")
-        alanlar[anahtar.strip()] = _deger_temizle(deger)
+        alanlar[_deger_temizle(anahtar)] = _deger_temizle(deger)
     return alanlar
 
 
-def onbilgi_dosyadan(p: Path) -> dict[str, str] | None:
-    """Dosyanın yalnızca ön bilgisini okur; gövdeyi belleğe almaz ('yerel' dosyalar için)."""
-    satirlar: list[str] = []
-    try:
-        with p.open(encoding="utf-8-sig", errors="replace", newline=None) as f:
-            ilk = f.readline()
-            if ilk.rstrip("\n") != "---":
+def onbilgi_metni(p: Path) -> str | None:
+    """Dosyanın yalnızca tamamlanmış, sınırlı uzunluktaki ön bilgisini döndürür."""
+    with guvenli_yol(p).open(encoding="utf-8-sig", errors="replace") as f:
+        ilk = f.readline(8193)
+        if ilk.rstrip("\n") != "---":
+            return None
+        satirlar = [ilk]
+        for _ in range(200):
+            satir = f.readline(8193)
+            if not satir or len(satir) > 8192:
                 return None
-            satirlar.append(ilk)
-            for i, satir in enumerate(f):
-                satirlar.append(satir)
-                if satir.startswith("---") or i > 200:
-                    break
+            satirlar.append(satir)
+            if satir.rstrip("\n") == "---":
+                return "".join(satirlar)
+    return None
+
+
+def onbilgi_dosyadan(p: Path) -> dict[str, str] | None:
+    try:
+        metin = onbilgi_metni(p)
     except OSError:
         return None
-    return onbilgi_oku("".join(satirlar))
+    return onbilgi_oku(metin) if metin is not None else None
+
+
+_KUNYE_ALANI = re.compile(r"""([\w-]+|'[\w-]+'|"[\w-]+")\s*:\s*(.*)""")
+_GIZLILIK_DEGERI = re.compile(r"""([\w]+|'[\w]+'|"[\w]+")(?:\s+#.*)?""")
+
+
+def gizlilik_duzeyi(metin: str | None) -> str:
+    """Dosya ön bilgisinde belirsiz veya desteklenmeyen gizlilik ifadelerini yerel sayar."""
+    if metin is None:
+        return "yerel"
+    duzey = "standart"
+    alanlar = set()
+    for satir in metin.splitlines()[1:-1]:
+        if not satir.strip() or satir.lstrip().startswith("#"):
+            continue
+        m = _KUNYE_ALANI.fullmatch(satir)
+        if not m:
+            return "yerel"
+        alan = katla(m[1].strip("\"'"))
+        if alan in alanlar:
+            return "yerel"
+        alanlar.add(alan)
+        if alan == "gizlilik":
+            deger = _GIZLILIK_DEGERI.fullmatch(m[2].strip())
+            if deger is None:
+                return "yerel"
+            duzey = sade(deger[1].strip("\"'"))
+    return duzey if duzey in GECERLI["gizlilik"] else "yerel"
+
+
+def dosya_kunyesi(d: Path) -> Path | None:
+    """Klasördeki tek, doğrudan dosya.md dosyasını bulur."""
+    try:
+        adaylar = [p for p in guvenli_yol(d, klasor=True).iterdir() if katla(p.name) == "dosya.md"]
+        if len(adaylar) == 1:
+            return guvenli_yol(adaylar[0])
+    except OSError:
+        pass
+    return None
 
 
 def tc_gecerli(s: str) -> bool:
@@ -208,7 +310,9 @@ def tc_gecerli(s: str) -> bool:
 def sablon_turleri() -> set[str]:
     """40-sablonlar altındaki şablonların 'tur' değerleri de geçerli tür sayılır."""
     turler = set(ZORUNLU) | {"sablon"}
-    for p in (KOK / "40-sablonlar").rglob("*.md") if (KOK / "40-sablonlar").is_dir() else ():
+    for p in dosya_yollari(KOK / "40-sablonlar"):
+        if p.suffix.lower() != ".md":
+            continue
         alanlar = onbilgi_dosyadan(p)
         if alanlar and alanlar.get("tur"):
             turler.add(alanlar["tur"])
@@ -342,6 +446,12 @@ def ad_listesi() -> list[Ad]:
         if p.name == "README.md" or any(x.startswith("_ornek-") for x in p.relative_to(KOK).parts):
             continue
         alanlar = onbilgi_dosyadan(p) or {}
+        kaynak = "müvekkil notunun ön bilgisi"
+        if alan == "karsi_taraf":
+            dosya_no = alanlar.get("dosya_no", "")
+            kaynak = "dosyanın ön bilgisi"
+            if re.fullmatch(r"[0-9]{4}-[0-9]{3}", dosya_no):
+                kaynak = f"{dosya_no} numaralı dosyanın ön bilgisi"
         for ad in alanlar.get(alan, "").split(";"):
             ad = " ".join(ad.split())
             if len(ad) < 4 or ad.startswith("[") or "[" in ad and "]" in ad:
@@ -351,7 +461,7 @@ def ad_listesi() -> list[Ad]:
                 continue
             gorulen.add(anahtar)
             govde = r"\s+".join(re.escape(x) for x in anahtar.split(" "))
-            adlar.append(Ad(re.compile(rf"(?<!\w){govde}(?!\w)"), goreli(p)))
+            adlar.append(Ad(re.compile(rf"(?<!\w){govde}(?!\w)"), kaynak))
     return adlar
 
 
@@ -384,14 +494,10 @@ def gizlilik_denetle(p: Path, metin: str, adlar: list[Ad] | None = None) -> None
 
 def metin_dosyalari() -> list[Path]:
     """Anonim ve izlenen bölümlerdeki .md dışı metin dosyaları."""
-    sonuc = []
-    for b in ANONIM_BOLUMLER + IZLENEN_BOLUMLER:
-        if (KOK / b).is_dir():
-            sonuc += [
-                p for p in (KOK / b).rglob("*")
-                if p.is_file() and p.suffix.lower() in METIN_UZANTILARI and not atlanir(p)
-            ]
-    return sorted(sonuc)
+    return sorted(
+        p for b in ANONIM_BOLUMLER + IZLENEN_BOLUMLER for p in dosya_yollari(KOK / b)
+        if p.suffix.lower() in METIN_UZANTILARI
+    )
 
 
 # --------------------------------------------------------- maskeleme anahtarı
@@ -402,19 +508,24 @@ _ANAHTAR_KLASOR = re.compile(r"maskeli[_\-. ]?anahtar.*")
 
 def anahtar_adi_mi(ad: str, klasor: bool) -> bool:
     """anahtar.json, tebligat_anahtar.json, anahtar (1).json.bak, Maskeli_Anahtar/ ... (harf duyarsız)."""
-    a = katla(ad)
+    a = katla(unicodedata.normalize("NFC", ad))
     return bool((_ANAHTAR_KLASOR if klasor else _ANAHTAR_DOSYA).fullmatch(a))
 
 
 def anahtar_denetle() -> None:
     """Maskeleme anahtarı kasanın içinde durmamalı: ajan okuyabilir, yedekle dışarı çıkabilir."""
-    for p in sorted(KOK.rglob("*")):
-        if ".git" in p.relative_to(KOK).parts:
-            continue
-        if anahtar_adi_mi(p.name, p.is_dir()):
-            hatalar.append(
-                f"{goreli(p)}: maskeleme anahtarı kasanın içinde; kasanın ve bulut klasörlerinin dışına taşıyın (docs/maskeleme.md)"
-            )
+    for dizin, klasorler, dosyalar in os.walk(KOK, followlinks=False):
+        d = Path(dizin)
+        for ad in sorted(klasorler + dosyalar):
+            p = d / ad
+            klasor = ad in klasorler
+            anahtar = anahtar_adi_mi(ad, klasor)
+            if klasor and (anahtar or atlanan_ad(ad) or bag_mi(p)):
+                klasorler.remove(ad)
+            if anahtar:
+                hatalar.append(
+                    f"{goreli(p)}: maskeleme anahtarı kasanın içinde; kasanın ve bulut klasörlerinin dışına taşıyın (docs/maskeleme.md)"
+                )
 
 
 # ---------------------------------------------------------------- bağlantılar
@@ -450,7 +561,7 @@ def baglanti_denetle(dosyalar: list[Path], metinler: dict[Path, str]) -> None:
             elif re.search(r"\.[A-Za-z0-9]{1,5}$", hedef):
                 # Belgeye (pdf, udf ...) bağlantı: dosya var mı?
                 if tum_dosyalar is None:
-                    tum_dosyalar = {goreli(x) for x in KOK.rglob("*") if x.is_file() and not atlanir(x)}
+                    tum_dosyalar = {goreli(x) for x in dosya_yollari(KOK)}
                 if not any(x == hedef or x.endswith("/" + hedef) for x in tum_dosyalar):
                     uyarilar.append(f"{yol}: kopuk bağlantı [[{ham}]]")
                 continue
@@ -508,9 +619,10 @@ def tablo_oku(p: Path) -> Tablo:
 
     Dosya yoksa boş tablo döner; okunamıyorsa (UTF-8 değil vb.) hata fırlatır.
     """
-    if not p.exists():
+    try:
+        ham = oku(p).splitlines()
+    except FileNotFoundError:
         return Tablo([], [], [])
-    ham = oku(p).splitlines()
     basliklar: list[str] = []
     ilk_basliklar: list[str] = []
     satirlar: list[dict[str, str]] = []
@@ -609,8 +721,13 @@ def _tablo_ac(ad: str) -> Tablo | None:
     yol = f"50-takip/{ad}"
     try:
         t = tablo_oku(KOK / "50-takip" / ad)
-    except (OSError, UnicodeDecodeError):
+    except UnicodeDecodeError:
         ileti = f"{yol}: UTF-8 değil, denetlenemedi"
+        if ileti not in hatalar:
+            hatalar.append(ileti)
+        return None
+    except OSError as e:
+        ileti = f"{yol}: okunamadı ({e.__class__.__name__})"
         if ileti not in hatalar:
             hatalar.append(ileti)
         return None
@@ -703,6 +820,35 @@ def sure_denetle(bugun: dt.date) -> None:
 
 # ------------------------------------------------------------------------ ana
 
+def denetim_metni(p: Path, kunyeler: dict[Path, tuple[Path | None, str]]) -> str | None:
+    """Notu gizlilik düzeyine göre okur; ham ve sınıflanmamış belgeleri açmaz."""
+    parcalar = p.relative_to(KOK).parts
+    bolum_adi = katla(parcalar[0])
+    if bolum_adi == "00-gelen":
+        return None
+    if bolum_adi == "20-muvekkiller":
+        return onbilgi_metni(p) or ""
+    if bolum_adi != "10-dosyalar" or len(parcalar) == 2 and p.name == "README.md":
+        return oku(p)
+    if any(katla(a) in ("belgeler", "taslaklar") for a in parcalar[1:-1]):
+        return None
+    d = KOK / parcalar[0]
+    dosya_bulundu = False
+    for ad in parcalar[1:-1]:
+        d /= ad
+        if d not in kunyeler:
+            kunye = dosya_kunyesi(d)
+            metin = onbilgi_metni(kunye) if kunye is not None else None
+            kunyeler[d] = kunye, gizlilik_duzeyi(metin)
+        kunye, duzey = kunyeler[d]
+        if kunye is None:
+            continue
+        dosya_bulundu = True
+        if duzey == "yerel":
+            return (onbilgi_metni(p) or "") if p == kunye else None
+    return oku(p) if dosya_bulundu else None
+
+
 def _tarih_arg(s: str) -> dt.date:
     try:
         return dt.date.fromisoformat(s)
@@ -723,9 +869,12 @@ def main() -> int:
 
     dosyalar = md_dosyalari()
     metinler: dict[Path, str] = {}
+    kunyeler: dict[Path, tuple[Path | None, str]] = {}
     for p in dosyalar:
         try:
-            metinler[p] = oku(p)
+            metin = denetim_metni(p, kunyeler)
+            if metin is not None:
+                metinler[p] = metin
         except UnicodeDecodeError:
             hatalar.append(f"{goreli(p)}: UTF-8 değil, denetlenemedi")
         except OSError as e:

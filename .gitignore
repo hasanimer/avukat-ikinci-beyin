@@ -7,11 +7,21 @@
 
 10-dosyalar/*
 !10-dosyalar/README.md
-!10-dosyalar/_ornek-*/
+!10-dosyalar/_ornek-2026-001-kira-tahliye/
+10-dosyalar/_ornek-2026-001-kira-tahliye/**
+!10-dosyalar/_ornek-2026-001-kira-tahliye/dosya.md
+!10-dosyalar/_ornek-2026-001-kira-tahliye/kronoloji.md
+!10-dosyalar/_ornek-2026-001-kira-tahliye/yapilacaklar.md
+!10-dosyalar/_ornek-2026-001-kira-tahliye/belgeler/
+!10-dosyalar/_ornek-2026-001-kira-tahliye/belgeler/.gitkeep
+!10-dosyalar/_ornek-2026-001-kira-tahliye/notlar/
+!10-dosyalar/_ornek-2026-001-kira-tahliye/notlar/2026-01-15-muvekkil-gorusmesi.md
+!10-dosyalar/_ornek-2026-001-kira-tahliye/taslaklar/
+!10-dosyalar/_ornek-2026-001-kira-tahliye/taslaklar/.gitkeep
 
 20-muvekkiller/*
 !20-muvekkiller/README.md
-!20-muvekkiller/_ornek-*.md
+!20-muvekkiller/_ornek-muvekkil.md
 
 50-takip/haftalik/
 
@@ -39,6 +49,10 @@ karar-derlemeleri/
 .sablon-durum.json
 
 # Sistem ve araç dosyaları
+.env
+.env.*
+.aws/
+.codex/
 .DS_Store
 __pycache__/
 *.py[cod]

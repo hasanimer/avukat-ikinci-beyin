@@ -25,6 +25,7 @@ içeriği tahmin etmez.
 from __future__ import annotations
 
 import argparse
+import stat
 import sys
 import zipfile
 from pathlib import Path
@@ -40,7 +41,10 @@ BILGI_SINIRI = 500               # --bilgi en çok bu kadar girdi listeler
 
 def _arsiv_ac(yol: Path) -> zipfile.ZipFile | None:
     """Dosya zip arşiviyse açar, değilse None döndürür. Boyut sınırını denetler."""
-    if yol.stat().st_size > AZAMI_ARSIV:
+    bilgi = yol.stat()
+    if not stat.S_ISREG(bilgi.st_mode):
+        raise ValueError("normal dosya değil")
+    if bilgi.st_size > AZAMI_ARSIV:
         raise ValueError("dosya 50 MB'tan büyük")
     if not zipfile.is_zipfile(yol):
         return None
@@ -73,6 +77,8 @@ def content_xml(yol: Path) -> bytes:
         bilgi = adaylar[0]
         if bilgi.flag_bits & 0x1:
             raise ValueError("content.xml şifreli")
+        if bilgi.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+            raise ValueError("content.xml sıkıştırma yöntemi desteklenmiyor")
         if bilgi.file_size > AZAMI_XML:
             raise ValueError("content.xml 30 MB'tan büyük")
         # Beyan edilen boyuta güvenme: akışı parça parça oku, gerçek boyutu say

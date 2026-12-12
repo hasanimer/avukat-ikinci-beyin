@@ -18,8 +18,9 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from yardimci import GeciciKasa, calistir, git, kopyala
+from yardimci import GeciciKasa, calistir, git, kopyala, modul_yukle
 
 REFERANS = ".claude/skills/yazim-kilavuzu/references"
 
@@ -117,6 +118,16 @@ class KontrolUygulaBagi(GuncellemeTemel):
         self.assertIn("BENİM NOTUM", self.oku(".claude/skills/bakim/SKILL.md"))
         self.assertFalse((self.kasa / ".claude/skills/bakim/SKILL.md.yeni").exists())
 
+    def test_kontrolden_sonra_catisan_dosya_yeniden_degisirse_durur(self) -> None:
+        yol = ".claude/skills/bakim/SKILL.md"
+        self.ekle(yol, "\nİlk yerel değişiklik\n")
+        self.assertIn(yol, self.bolum(self.kontrol(), "Siz değiştirmişsiniz"))
+        self.ekle(yol, "\nİkinci yerel değişiklik\n")
+        sonuc = self.g("uygula", "--onay")
+        self.assertEqual(sonuc.returncode, 1)
+        self.assertIn("önce kontrol çalıştırın", sonuc.stderr)
+        self.assertFalse((self.kasa / (yol + ".yeni")).exists())
+
     def test_ayar_degisirse_durur(self) -> None:
         self.kontrol()
         baska = self.tmp / "baska"
@@ -179,6 +190,13 @@ class KorunanIcerik(GuncellemeTemel):
         self.assertEqual(set(sonra) - set(once), {".sablon-durum.json"})
         self.assertEqual({y: sonra[y] for y in once}, once, "kontrol var olan dosyayı değiştirmemeli")
         self.assertEqual(list(self.kasa.rglob("__pycache__")), [])
+
+    def test_kontrol_mevcut_gecici_dosyayi_kullanmaz(self) -> None:
+        onceki = ".sablon-durum.json.tmp"
+        self.yaz(onceki, "Eski geçici dosya\n")
+        self.kontrol()
+        self.assertEqual(self.oku(onceki), "Eski geçici dosya\n")
+        self.assertEqual(list(self.kasa.glob(".sablon-durum.json.*.tmp")), [])
 
     def test_silinenler_ve_buro_verisi(self) -> None:
         # kaynak: korunan bölümlerdeki dosyaları da değiştirir, bir belgeyi siler
@@ -412,6 +430,32 @@ class AyarDogrulama(GuncellemeTemel):
         c = calistir(self.kasa, "araclar/guncelle.py", "kontrol", HOME=str(self.tmp), USERPROFILE=str(self.tmp))
         self.assertEqual(c.returncode, 0, c.stdout + c.stderr)
         self.assertIn("99.0.0", c.stdout)
+
+
+class GuvenlikSinirlari(unittest.TestCase):
+    def test_kaynak_checkout_islemi_git_filtrelerinden_ayrilir(self) -> None:
+        guncelle = modul_yukle("guncelle")
+        hedef = Path.cwd() / "kaynak"
+        adres = "https://ornek.test/sablon.git"
+        sonuclar = [subprocess.CompletedProcess([], 0, s) for s in ("", "", "abc123")]
+        with patch.object(guncelle, "ayar_oku", return_value=(adres, "main")), patch.object(
+            guncelle.subprocess, "run", side_effect=sonuclar,
+        ) as git_calistir:
+            self.assertEqual(guncelle.kaynagi_indir(hedef), (hedef, adres, "main", "abc123"))
+        (indir, ac, _) = git_calistir.call_args_list
+        self.assertIn("--no-checkout", indir.args[0])
+        self.assertEqual(indir.kwargs["env"]["GIT_ALLOW_PROTOCOL"], "https")
+        self.assertIn("checkout", ac.args[0])
+        self.assertEqual(ac.kwargs["env"]["GIT_CONFIG_GLOBAL"], os.devnull)
+        self.assertEqual(ac.kwargs["env"]["GIT_CONFIG_NOSYSTEM"], "1")
+        self.assertEqual(ac.kwargs["env"]["GIT_ALLOW_PROTOCOL"], "")
+
+    def test_ozel_dosyalar_yonetim_kapsamina_girmez(self) -> None:
+        guncelle = modul_yukle("guncelle")
+        for yol in ("docs/.env", "testler/.env.local", "araclar/anahtar.json", "docs/maskeli-anahtar/dosya.md"):
+            with self.subTest(yol=yol):
+                self.assertFalse(guncelle.guvenli_mi(yol))
+        self.assertTrue(guncelle.guvenli_mi("docs/şablon.md"))
 
 
 class ManifestKorumasi(GuncellemeTemel):
