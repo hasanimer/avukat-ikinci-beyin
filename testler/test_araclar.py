@@ -76,6 +76,18 @@ class UdfTaban(GeciciKasa):
 
 
 class UdfBicim(UdfTaban):
+    def test_dosya_ve_sikistirma_bicimi_sinirlari(self) -> None:
+        self.reddedilir(self.oku(self.kasa / "30-bilgi"), "klasör")
+        for yontem in (zipfile.ZIP_STORED, zipfile.ZIP_BZIP2):
+            p = self.kasa / "ornek.udf"
+            with zipfile.ZipFile(p, "w", yontem) as z:
+                z.writestr("content.xml", sar("<content>Örnek metin</content>"))
+            sonuc = self.oku(p)
+            if yontem == zipfile.ZIP_STORED:
+                self.assertEqual(sonuc.stdout, "Örnek metin\n")
+            else:
+                self.reddedilir(sonuc, "desteklenmeyen sıkıştırma")
+
     def test_gercek_bicim(self) -> None:
         for ad, icerik in (("zip.udf", {"content.xml": GERCEK_BICIM, "sign.sgn": "x"}), ("duz.udf", GERCEK_BICIM)):
             c = self.oku(self.udf(ad, icerik))
@@ -287,6 +299,24 @@ class KanunDizini(GeciciKasa):
         self.assertEqual(c.returncode, 0, c.stdout)
         self.assertIn("derlendi. Yeni / not.\n", self.sayfa())
         self.assertNotIn("Legaluga", self.sayfa())
+
+    def test_kanun_adi_duz_metin_yazilir(self) -> None:
+        c = self.calis(self.satir(1, 2, ad="Örnek [ek] <işaret> _ad_ & başlık"), "--zorla")
+        self.assertEqual(c.returncode, 0, c.stdout + c.stderr)
+        self.assertIn(r"Örnek \[ek\] \<işaret\> \_ad\_ \& başlık", self.sayfa())
+
+    def test_bagli_cikti_klasoru_reddedilir(self) -> None:
+        hedef_klasor = (self.kasa / SAYFA).parent
+        dis = hedef_klasor.rename(self.tmp / "ornek-klasor")
+        once = (dis / "kanun-baglantilari.md").read_bytes()
+        try:
+            hedef_klasor.symlink_to(dis, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            self.skipTest("simgesel bağ oluşturulamadı")
+        sonuc = self.calis(self.satir(1, 2), "--zorla")
+        self.assertEqual(sonuc.returncode, 1, sonuc.stdout + sonuc.stderr)
+        self.assertIn("simgesel bağ", sonuc.stdout)
+        self.assertEqual((dis / "kanun-baglantilari.md").read_bytes(), once)
 
     def test_alanlar_dogrulanir(self) -> None:
         self.kucuk_sayfa(2)
@@ -509,6 +539,39 @@ class Ara(UdfTaban):
             self.temiz(c)
             self.assertEqual(c.returncode, 2, secenek)
         self.assertEqual(self.ara("  ").returncode, 2)
+
+    def test_korunan_yollar_kapsam_daraltilinca_da_atlanir(self) -> None:
+        belge = "10-dosyalar/2026-103-standart/belgeler/"
+        self.yaz(belge + "karar.xml.txt", "ortakifade KANARYA-MASKESIZ\n")
+        self.yaz(belge + "maskeli/karar.txt", "ortakifade MASKELI-KARAR\n")
+        self.yaz("30-bilgi/.env.ornek.json", '{"not": "ortakifade KANARYA-AYAR"}')
+        self.yaz("30-bilgi/maskeleme_anahtar.json", '{"not": "ortakifade KANARYA-ANAHTAR"}')
+        self.yaz("00-gelen/siniflanmamis.txt", "ortakifade KANARYA-GELEN\n")
+        self.assertIn("MASKELI-KARAR", self.temiz(self.ara("ortakifade")))
+        for yol in (belge + "karar.xml.txt", "30-bilgi/.env.ornek.json", "00-gelen"):
+            self.temiz(self.ara("ortakifade", "--klasor", yol))
+
+    def test_gizlilik_alani_tirnakli_veya_belirsizse_govde_korunur(self) -> None:
+        for gizlilik in ('"gizlilik": yerel\n', "gizlilik: yerel\ngizlilik: standart\n"):
+            with self.subTest(gizlilik=gizlilik):
+                self.yaz("10-dosyalar/2026-107-ornek/dosya.md", DOSYA.format(
+                    no="2026-107", gizlilik=gizlilik, muvekkil="[[yerel-muvekkil]]",
+                    karsi="K", govde="KANARYA-GIZLILIK"))
+                self.temiz(self.ara("ortakifade", "--klasor", "10-dosyalar/2026-107-ornek"))
+
+    def test_ic_ice_dosyanin_gizliligi_ve_muvekkil_baglanti_adi(self) -> None:
+        alt = "10-dosyalar/2026-103-standart/arsiv/2026-107-ornek"
+        self.yaz(alt + "/dosya.md", DOSYA.format(
+            no="2026-107", gizlilik="gizlilik: yerel\n",
+            muvekkil="[[20-muvekkiller/eski-not|Örnek Birim]]",
+            karsi="K", govde="KANARYA-ALT-KUNYE"))
+        self.yaz(alt + "/notlar/ornek.md", "ortakifade KANARYA-ALT-NOT\n")
+        self.yaz("20-muvekkiller/yeni-not.md", MUVEKKIL.format(ad="Örnek Birim", govde="KANARYA-YENI-NOT"))
+        self.assertIn(alt + "/", self.temiz(self.ara("ortakifade")))
+        for yol in (alt + "/notlar", "20-muvekkiller/yeni-not.md"):
+            c = self.ara("ortakifade", "--klasor", yol)
+            self.assertEqual(c.returncode, 0, c.stderr)
+            self.temiz(c)
 
     def test_yalniz_ad_ve_sonuc_siniri(self) -> None:
         self.yaz("30-bilgi/konular/cok.md", "".join(f"ortakifade satır {i}\n" for i in range(250)))

@@ -16,8 +16,8 @@ alanına göre; bkz. AGENTS.md "Gizlilik düzeyleri"):
 - "yerel" dosya klasörünün tamamı. Yalnızca dosya.md ÖN BİLGİSİ aranır, gövdesi aranmaz.
   dosya.md dosyası olmayan ya da gizlilik alanı tanınmayan dosya klasörü de yerel sayılır.
 - "hassas" dosyanın belgeler/ klasörü (belgeler/maskeli/ aranır).
-- Anahtar dosyaları: anahtar.json ve maskeli_anahtar/ (nerede olursa olsun, büyük/küçük
-  harf fark etmez).
+- "standart" dosyada maskeli kopya klasörü bulunursa belgeler/ içinde yalnız maskeli kopyalar aranır.
+- Sınıflanmamış gelen öğeler, maskeleme anahtarları ve yerel ayar dosyaları.
 - Yerel dosyası olan müvekkilin 20-muvekkiller/ notu: yalnızca ön bilgisi aranır.
   Eşleştirme dosya.md "muvekkil" alanındaki [[bağlantı]] adıyla yapılır.
 - .git, .sablon-yedek, __pycache__, .obsidian ve simgesel bağlar.
@@ -40,10 +40,10 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True  # udf_metin içe aktarılırken __pycache__ oluşmasın
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import denetle  # noqa: E402
 import udf_metin  # noqa: E402
 
 KOK = Path(__file__).resolve().parent.parent
-ATLA = {".git", ".sablon-yedek", "__pycache__", ".obsidian"}
 METIN_TURLERI = {".md", ".txt", ".csv", ".tsv", ".json", ".yml", ".yaml"}
 AZAMI_DOSYA = 5 * 1024 * 1024   # metin dosyası
 AZAMI_SONUC = 200
@@ -68,43 +68,25 @@ def goreli(p: Path) -> str:
 
 
 def on_bilgi(yol: Path) -> tuple[dict[str, str], list[str]] | None:
-    """Dosyanın YAML ön bilgisini okur: (alanlar, ön bilgi satırları). Yoksa None.
-
-    Gövdeyi belleğe almaz: kapanış çizgisinde durur (en çok 200 satır).
-    """
-    satirlar: list[str] = []
-    with open(yol, encoding="utf-8-sig", errors="replace") as f:
-        if f.readline().strip() != "---":
-            return None
-        satirlar.append("---")
-        for _ in range(200):
-            satir = f.readline()
-            if not satir:
-                return None
-            satir = satir.rstrip("\r\n")
-            satirlar.append(satir)
-            if satir.strip() == "---":
-                break
-        else:
-            return None
-    alanlar: dict[str, str] = {}
-    for satir in satirlar[1:-1]:
-        if ":" not in satir or satir.startswith((" ", "\t", "#", "-")):
-            continue
-        anahtar, _, deger = satir.partition(":")
-        alanlar[anahtar.strip()] = deger.strip().strip("\"'").strip()
-    return alanlar, satirlar
+    """Dosyanın YAML ön bilgisini alanlar ve satırlar olarak döndürür."""
+    metin = denetle.onbilgi_metni(yol)
+    if metin is None:
+        return None
+    return denetle.onbilgi_oku(metin) or {}, metin.splitlines()
 
 
 def baglanti_adlari(deger: str) -> set[str]:
-    """ "[[20-muvekkiller/ali-veli|Ali]]" -> {"ali-veli"}; bağlantı yoksa düz değerin kendisi."""
+    """Bağlantının hedef ve görünen adlarını, bağlantı yoksa düz değeri döndürür."""
     adlar = set()
     for m in re.finditer(r"\[\[([^\]]+)\]\]", deger):
-        hedef = m.group(1).split("|")[0].split("#")[0].strip().split("/")[-1]
+        yol, _, gorunen = m.group(1).partition("|")
+        hedef = yol.split("#", 1)[0].strip().split("/")[-1]
         if hedef.lower().endswith(".md"):
             hedef = hedef[:-3]
         if hedef:
             adlar.add(katla(hedef))
+        if gorunen := gorunen.strip():
+            adlar.add(katla(gorunen))
     if not adlar and deger.strip():
         adlar.add(katla(deger.strip()))
     return adlar
@@ -133,7 +115,7 @@ class Arama:
 
     def disla(self, p: Path, neden: str) -> None:
         if self.ilgili(p):
-            self.taranmayan.append((goreli(p) + ("/" if p.is_dir() and not p.is_symlink() else ""), neden))
+            self.taranmayan.append((goreli(p) + ("/" if not denetle.bag_mi(p) and p.is_dir() else ""), neden))
 
     def satirlari_ara(self, yol: Path, satirlar: list[str]) -> None:
         ad = goreli(yol)
@@ -162,6 +144,7 @@ class Arama:
             return
         uzanti = p.suffix.lower()
         try:
+            denetle.guvenli_yol(p)
             if yalniz_on_bilgi:
                 ob = on_bilgi(p)
                 self.taranan += 1
@@ -186,30 +169,29 @@ class Arama:
 
     # --- gezinme -----------------------------------------------------------
 
-    def girdiler(self, d: Path) -> tuple[list[Path], list[Path]]:
+    def girdiler(self, d: Path, *, kapsamli: bool = True) -> tuple[list[Path], list[Path]]:
         """(klasörler, dosyalar); simgesel bağlar ve anahtar dosyaları ayıklanmış."""
         klasorler, dosyalar = [], []
         try:
-            adlar = sorted(os.listdir(d))
+            adlar = sorted(os.listdir(denetle.guvenli_yol(d, klasor=True)))
         except OSError as e:
             self.disla(d, f"okunamadı: {e.strerror or e}")
             return [], []
         for ad in adlar:
             p = d / ad
-            if not self.ilgili(p):
+            if kapsamli and not self.ilgili(p):
                 continue
-            k = katla(ad)
-            if p.is_symlink():
+            if denetle.bag_mi(p):
                 self.disla(p, "simgesel bağ (izlenmedi)")
+            elif denetle.atlanan_ad(ad):
+                self.disla(p, "araç klasörü veya yerel ayar")
             elif p.is_dir():
-                if ad in ATLA:
-                    continue
-                if k == "maskeli_anahtar":
+                if denetle.anahtar_adi_mi(ad, True):
                     self.disla(p, "anahtar dosyası")
                 else:
                     klasorler.append(p)
             elif p.is_file():
-                if k == "anahtar.json":
+                if denetle.anahtar_adi_mi(ad, False):
                     self.disla(p, "anahtar dosyası")
                 elif ad != ".DS_Store":
                     dosyalar.append(p)
@@ -225,95 +207,87 @@ class Arama:
                 self.dosyalar_kutusu(p)
             elif d == KOK and katla(p.name) == "20-muvekkiller":
                 continue  # yerel dosyalar belirlendikten sonra, en sonda
+            elif d == KOK and katla(p.name) == "00-gelen":
+                self.disla(p, "sınıflanmamış gelen öğeler")
             else:
                 self.gez(p)
 
     @staticmethod
-    def dosya_md(d: Path) -> Path | None:
-        try:
-            for ad in sorted(os.listdir(d)):
-                if katla(ad) == "dosya.md" and not (d / ad).is_symlink() and (d / ad).is_file():
-                    return d / ad
-        except OSError:
-            pass
-        return None
-
-    @staticmethod
     def altinda_dosya_md_var(d: Path) -> bool:
-        for _kok, _klasorler, adlar in os.walk(d, followlinks=False):
-            if any(katla(a) == "dosya.md" for a in adlar):
-                return True
-        return False
+        return any(katla(p.name) == "dosya.md" for p in denetle.dosya_yollari(d))
 
-    def duzey(self, d: Path, kunye: Path) -> tuple[str, str]:
+    def duzey(self, kunye: Path) -> tuple[str, str]:
         """(düzey, neden). Okunamayan ya da tanınmayan her durumda 'yerel'. Yerel müvekkilleri de toplar."""
         try:
-            ob = on_bilgi(kunye)
+            metin = denetle.onbilgi_metni(kunye)
         except OSError as e:
             return "yerel", f"dosya.md okunamadı ({e.strerror or e}); yerel sayıldı"
-        if ob is None:
+        if metin is None:
             return "yerel", "dosya.md ön bilgisi okunamadı; gizlilik düzeyi bilinmiyor, yerel sayıldı"
-        alanlar = ob[0]
-        deger = katla(alanlar.get("gizlilik", "").split("#")[0].strip().strip("`\"'"))
-        if deger in ("", "standart"):
-            return "standart", ""
-        if deger == "hassas":
-            return "hassas", ""
+        alanlar = denetle.onbilgi_oku(metin) or {}
+        duzey = denetle.gizlilik_duzeyi(metin)
+        if duzey != "yerel":
+            return duzey, ""
         self.yerel_muvekkiller |= baglanti_adlari(alanlar.get("muvekkil", ""))
-        if deger == "yerel":
+        if katla(alanlar.get("gizlilik", "")) == "yerel":
             return "yerel", "yerel dosya (yalnızca dosya.md ön bilgisi arandı)"
-        return "yerel", f"gizlilik alanı tanınmadı ({alanlar.get('gizlilik', '')[:30]!r}); yerel sayıldı, yalnızca dosya.md ön bilgisi arandı"
+        return "yerel", "gizlilik alanı belirsiz; yerel sayıldı, yalnızca dosya.md ön bilgisi arandı"
 
     def dosyalar_kutusu(self, d: Path) -> None:
         """10-dosyalar/ ve içindeki ara klasörler: her alt klasör bir dosya klasörüdür ya da dosya klasörü içerir."""
         klasorler, dosyalar = self.girdiler(d)
         for p in dosyalar:
-            self.dosya(p)
+            if d.parent == KOK and p.name == "README.md":
+                self.dosya(p)
+            else:
+                self.disla(p, "sınıflanmamış dosya")
         for p in klasorler:
-            kunye = self.dosya_md(p)
+            kunye = denetle.dosya_kunyesi(p)
             if kunye is None:
                 if self.altinda_dosya_md_var(p):
                     self.dosyalar_kutusu(p)
                 else:
                     self.disla(p, "dosya.md yok; gizlilik düzeyi bilinmiyor, yerel sayıldı")
                 continue
-            duzey, neden = self.duzey(p, kunye)
-            if duzey == "yerel":
-                self.disla(p, neden)
-                if "okunamadı" not in neden:
-                    self.dosya(kunye, yalniz_on_bilgi=True)
-            elif duzey == "hassas":
-                self.hassas(p)
-            else:
-                self.gez(p)
+            self.dosya_duzeyiyle_gez(p, kunye, "standart")
 
-    def hassas(self, d: Path) -> None:
+    def dosya_duzeyiyle_gez(self, d: Path, kunye: Path, ust_duzey: str) -> None:
+        duzey, neden = self.duzey(kunye)
+        if duzey == "yerel":
+            self.disla(d, neden)
+            if "okunamadı" not in neden:
+                self.dosya(kunye, yalniz_on_bilgi=True)
+        else:
+            self.dosya_gez(d, "hassas" if ust_duzey == "hassas" else duzey)
+
+    def dosya_gez(self, d: Path, duzey: str) -> None:
         klasorler, dosyalar = self.girdiler(d)
         for p in dosyalar:
             self.dosya(p)
         for p in klasorler:
             if katla(p.name) != "belgeler":
+                kunye = denetle.dosya_kunyesi(p)
+                if kunye is None:
+                    self.dosya_gez(p, duzey)
+                else:
+                    self.dosya_duzeyiyle_gez(p, kunye, duzey)
+                continue
+            maskeli = [a for a in self.girdiler(p, kapsamli=False)[0] if katla(a.name) == "maskeli"]
+            if duzey == "standart" and not maskeli:
                 self.gez(p)
                 continue
-            maskeli = [a for a in self.girdiler(p)[0] if katla(a.name) == "maskeli"]
-            self.disla(p, "hassas dosyanın belgeleri" + (" (belgeler/maskeli/ arandı)" if maskeli else ""))
+            neden = "hassas dosyanın belgeleri" if duzey == "hassas" else "maskeli kopyası bulunan belgeler klasörü"
+            self.disla(p, neden + (" (yalnızca belgeler/maskeli/ aranır)" if maskeli else ""))
             for m in maskeli:
                 self.gez(m)
 
     def yerel_dosyalari_bul(self, d: Path) -> None:
         """Arama 10-dosyalar/ dışına daraltılmış olsa da yerel müvekkilleri belirle (içerik açmadan)."""
-        try:
-            adlar = sorted(os.listdir(d))
-        except OSError:
-            return
-        for ad in adlar:
-            p = d / ad
-            if p.is_symlink() or not p.is_dir() or ad in ATLA:
+        for p in self.girdiler(d, kapsamli=False)[0]:
+            if katla(p.name) == "belgeler":
                 continue
-            kunye = self.dosya_md(p)
-            if kunye is not None:
-                self.duzey(p, kunye)
-            else:
+            kunye = denetle.dosya_kunyesi(p)
+            if kunye is None or self.duzey(kunye)[0] != "yerel":
                 self.yerel_dosyalari_bul(p)
 
     def muvekkiller(self, d: Path) -> None:
@@ -353,7 +327,7 @@ def kok_altinda(ad: str) -> Path | None:
     try:
         for a in sorted(os.listdir(KOK)):
             p = KOK / a
-            if katla(a) == ad and p.is_dir() and not p.is_symlink():
+            if katla(a) == ad and not denetle.bag_mi(p) and p.is_dir():
                 return p
     except OSError:
         pass
@@ -383,8 +357,8 @@ def hedef_coz(verilen: str) -> Path | str:
                 p = None
                 break
             p = p / eslesen[0]
-            if p.is_symlink() or eslesen[0] in ATLA:
-                return f"Bu yol aranmaz (simgesel bağ ya da araç klasörü): {goreli(p)}"
+            if denetle.bag_mi(p) or denetle.atlanan_ad(p.name) or denetle.anahtar_adi_mi(p.name, p.is_dir()):
+                return f"Bu yol aranmaz (simgesel bağ veya korunan yol): {goreli(p)}"
         if p is not None:
             return p
     return f"Klasör bulunamadı ya da kasanın dışında: {verilen}"

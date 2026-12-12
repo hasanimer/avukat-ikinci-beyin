@@ -3,12 +3,13 @@
 Her test deponun geçici bir kopyasında ("kasa") çalışır. Kopya, deponun o anki verisinden
 bağımsız olsun diye şablon hâline indirgenir:
 
-- 00-gelen, 10-dosyalar, 20-muvekkiller: yalnızca README ve _ornek- ile başlayanlar kopyalanır.
+- 00-gelen, 10-dosyalar, 20-muvekkiller: yalnızca dağıtılan README ve örnek öğeler kopyalanır.
 - 30-bilgi/emsal, konular, mevzuat: yalnızca README, .gitkeep, _ornek- notları ve betikle
   üretilen veri sayfası kopyalanır; dizin.md kopyadaki notlara göre yeniden yazılır.
-- 50-takip: bütün dosyalar aşağıdaki sabit içerikle değiştirilir (tablolar boş başlar);
-  haftalik/ kopyalanmaz.
+- 50-takip: gerçek dosyalar okunmaz, aşağıdaki sabit içerik yazılır (tablolar boş başlar).
+- 60-buro: büro profili ve tercihler için kurgusal boş notlar kullanılır.
 - .gitignore'da "ayrı kurulan eklenti" olarak sayılan skill klasörleri kopyalanmaz.
+- Simgesel bağlar, özel dosya türleri, yerel ayarlar ve maskeleme anahtarları kopyalanmaz.
 
 Böylece testler büronun gerçek süre, duruşma, not ve müvekkil kayıtlarını görmez; örnek
 dosyaları silinmiş (kurulumu yapılmış) bir kasada da aynı sonucu verir. Alt süreçler
@@ -23,6 +24,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -34,8 +36,22 @@ YOKSAY = shutil.ignore_patterns(
     ".git", "__pycache__", "*.py[cod]", ".sablon-yedek", ".sablon-durum.json", "*.yeni", "*.tmp",
     ".obsidian", ".DS_Store",
 )
-# Müvekkil verisi taşıyan bölümler: kopyaya yalnızca README ve örnekler girer
+KOK_OGELERI = {
+    ".claude", ".github", ".gitattributes", ".gitignore", ".sablon-manifest.json", ".sablon.json",
+    "00-gelen", "10-dosyalar", "20-muvekkiller", "30-bilgi", "40-sablonlar", "60-buro",
+    "araclar", "docs", "testler", "AGENTS.md", "CLAUDE.md", "CONTRIBUTING.md", "LICENSE",
+    "README.md", "SURUM-NOTLARI.md", "VERSION", "ana-sayfa.md",
+}
 MUVEKKIL = ("00-gelen", "10-dosyalar", "20-muvekkiller")
+ORNEK_DOSYA = "10-dosyalar/_ornek-2026-001-kira-tahliye"
+MUVEKKIL_SABLON_YOLLARI = tuple(map(Path, (
+    *(f"{bolum}/README.md" for bolum in MUVEKKIL),
+    "20-muvekkiller/_ornek-muvekkil.md",
+    *(f"{ORNEK_DOSYA}/{ad}" for ad in (
+        "belgeler/.gitkeep", "dosya.md", "kronoloji.md", "notlar/2026-01-15-muvekkil-gorusmesi.md",
+        "taslaklar/.gitkeep", "yapilacaklar.md",
+    )),
+)))
 BILGI_ALT = ("emsal", "konular", "mevzuat")
 BILGI_KALAN = ("README.md", ".gitkeep", "kanun-baglantilari.md")
 
@@ -60,10 +76,13 @@ TAKIP = {
 }
 
 
-def ek_skiller() -> set[str]:
+def ek_skiller(kok: Path = KOK) -> set[str]:
     """.gitignore'da sayılan, şablonun parçası olmayan (ayrı kurulan) skill klasörleri."""
     try:
-        metin = (KOK / ".gitignore").read_text(encoding="utf-8")
+        yol = kok / ".gitignore"
+        if not stat.S_ISREG(yol.lstat().st_mode):
+            return set()
+        metin = yol.read_text(encoding="utf-8")
     except OSError:
         return set()
     return set(re.findall(r"^\.claude/skills/([^/\s*]+)/?$", metin, re.M))
@@ -82,34 +101,51 @@ def bakim_kipi() -> bool:
     return os.environ.get("SABLON_BAKIM", "").strip() not in ("", "0")
 
 
-def kopyala(hedef: Path) -> Path:
+def kopyala(hedef: Path, *, kaynak: Path = KOK) -> Path:
     """Deponun şablon hâline indirgenmiş kopyasını 'hedef' klasörüne yazar."""
-    ekler = ek_skiller()
+    ekler = ek_skiller(kaynak)
+    denetle = modul_yukle("denetle")
 
     def yoksay(klasor: str, adlar: list[str]) -> set[str]:
         k = Path(klasor)
         atla = set(YOKSAY(klasor, adlar))
-        try:
-            parcalar = k.resolve().relative_to(KOK).parts
-        except ValueError:
-            return atla
-        if len(parcalar) == 1 and parcalar[0] in MUVEKKIL:
-            atla |= {a for a in adlar if a != "README.md" and not a.startswith("_ornek-")}
+        goreli = k.relative_to(kaynak)
+        parcalar = goreli.parts
+        for ad in set(adlar) - atla:
+            bilgi = (k / ad).lstat()
+            dizin = stat.S_ISDIR(bilgi.st_mode)
+            if (denetle._bag_bilgisi(bilgi) or not (dizin or stat.S_ISREG(bilgi.st_mode)) or denetle.atlanan_ad(ad)
+                    or denetle.anahtar_adi_mi(ad, dizin)):
+                atla.add(ad)
+        if not parcalar:
+            atla |= set(adlar) - KOK_OGELERI
+        elif parcalar[0] in MUVEKKIL:
+            izinli = {p.parts[len(parcalar)] for p in MUVEKKIL_SABLON_YOLLARI if goreli in p.parents}
+            atla |= set(adlar) - izinli
+        elif parcalar == ("30-bilgi",):
+            atla |= set(adlar) - {"README.md", *BILGI_ALT}
         elif len(parcalar) == 2 and parcalar[0] == "30-bilgi" and parcalar[1] in BILGI_ALT:
             atla |= {a for a in adlar if a not in BILGI_KALAN and not a.startswith("_ornek-")}
-        elif parcalar == ("50-takip",):
-            atla |= {a for a in adlar if a not in TAKIP}
+        elif parcalar == ("60-buro",):
+            atla |= set(adlar) - {
+                "README.md", "dosya-kapanis-kontrol-listesi.md", "is-alma-kontrol-listesi.md",
+                "saklama-ve-imha.md", "yapay-zeka-kullanim-politikasi.md",
+            }
         elif parcalar == (".claude", "skills"):
             atla |= ekler & set(adlar)
-        elif parcalar[-2:] == ("yazim-kilavuzu", "references"):
-            atla |= {a for a in adlar if re.match(r"\d\d-|ek-kisaltmalar|KURULUM|ek-2023", a)}
+        elif parcalar[:4] == (".claude", "skills", "yazim-kilavuzu", "references"):
+            atla |= {a for a in adlar if a.endswith(".pdf") or re.match(r"\d\d-|ek-kisaltmalar|KURULUM|ek-2023", a)}
         return atla
 
-    shutil.copytree(KOK, hedef, ignore=yoksay)
+    shutil.copytree(kaynak, hedef, symlinks=True, ignore=yoksay)
     takip = hedef / "50-takip"
     takip.mkdir(exist_ok=True)
     for ad, metin in TAKIP.items():
         (takip / ad).write_text(metin, encoding="utf-8")
+    buro = hedef / "60-buro"
+    buro.mkdir(exist_ok=True)
+    (buro / "buro-profili.md").write_text("# Büro profili\n", encoding="utf-8")
+    (buro / "tercihler.md").write_text("# Tercihler\n", encoding="utf-8")
     bilgi = hedef / "30-bilgi"
     notlar = sorted(
         p.stem for alt in BILGI_ALT if (bilgi / alt).is_dir() for p in (bilgi / alt).glob("*.md") if p.name != "README.md"

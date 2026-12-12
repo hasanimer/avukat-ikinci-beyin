@@ -26,7 +26,7 @@ python3 araclar/guncelle.py kontrol
 python3 araclar/guncelle.py uygula --onay
 ```
 
-`kontrol` kaynağı ağdan geçici bir klasöre indirir ve neyin değişeceğini gösterir. Çalışma dosyalarınızı değiştirmez; yalnızca `.sablon-durum.json` dosyasını yazar. Bu dosyada kontrol edilen kaynağın commit kimliği ve gösterilen listenin özeti durur.
+`kontrol` kaynağı geçici bir klasöre alır ve neyin değişeceğini gösterir. Git, kaynak çalışma kopyasını açarken yerel içerik filtrelerini çalıştırmaz. Betik yalnızca `.sablon-durum.json` dosyasını yazar. Bu dosyada kaynak commit kimliği ile gösterilen işlemlerin ve ilgili yerel dosyaların özeti durur.
 
 `uygula` yalnızca **son kontrolde gösterileni** uygular. Kaynak ya da sizin dosyalarınız kontrolden sonra değiştiyse "Kaynak kontrolden sonra değişti; önce kontrol çalıştırın" diyerek durur ve hiçbir dosyayı değiştirmez. Bitince yazdığı her dosyayı adıyla listeler.
 
@@ -73,7 +73,7 @@ Betik önce bütün dosyaları `.sablon-yedek/` altında hazırlar ve yazma izin
 
 Taşıma sırasında bir hata olursa betik "GÜNCELLEME YARIM KALDI" der, yazılan ve yazılamayan dosyaları ve yedeğin yerini listeler. Kurulu sürüm kaydı eski hâlinde kalır. Nedeni giderin, sonra sırayla `kontrol` ve `uygula --onay` çalıştırın; kalan dosyalar tamamlanır.
 
-Geri almak için `.sablon-yedek/<tarih>/` altındaki eski hâlleri yerine kopyalayın ya da git kullanıyorsanız güncelleme commit'ini geri alın.
+Geri almak için aracın gösterdiği `.sablon-yedek/` altındaki eski hâlleri yerine kopyalayın ya da git kullanıyorsanız güncelleme commit'ini geri alın.
 
 ## Neden tam otomatik değil
 

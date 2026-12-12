@@ -140,18 +140,23 @@ def durusmalar(d, bugun: dt.date, o: Ozet) -> None:
 
 def gelen(d, bugun: dt.date, o: Ozet) -> None:
     klasor = d.KOK / "00-gelen"
-    if klasor.is_dir():
-        bekleyen = [p for p in klasor.iterdir() if p.name not in ("README.md", ".DS_Store", ".gitkeep")]
-        if bekleyen:
-            o.diger.append(f"Gelen klasöründe bekleyen öğe: {len(bekleyen)}")
+    try:
+        girdiler = list(d.guvenli_yol(klasor, klasor=True).iterdir())
+    except FileNotFoundError:
+        return
+    bekleyen = [p for p in girdiler if p.name not in ("README.md", ".DS_Store", ".gitkeep")]
+    if bekleyen:
+        o.diger.append(f"Gelen klasöründe bekleyen öğe: {len(bekleyen)}")
 
 
 def son_oturum(d, bugun: dt.date, o: Ozet) -> None:
     p = d.KOK / "50-takip" / "son-oturum.md"
-    if not p.exists():
+    try:
+        satirlar = d.guvenli_yol(p).read_text(encoding="utf-8", errors="replace").splitlines()
+    except FileNotFoundError:
         return
     kart: list[str] = []
-    for satir in p.read_text(encoding="utf-8", errors="replace").splitlines():
+    for satir in satirlar:
         if satir.startswith("## "):
             if kart:
                 break
@@ -168,11 +173,13 @@ def d_surum(s: object) -> tuple[int, ...]:
 
 def surum(d, bugun: dt.date, o: Ozet) -> None:
     p = d.KOK / ".sablon-durum.json"
-    if not p.exists():
+    try:
+        metin = d.guvenli_yol(p).read_text(encoding="utf-8", errors="replace")
+    except FileNotFoundError:
         return
     import json
 
-    v = json.loads(p.read_text(encoding="utf-8", errors="replace"))
+    v = json.loads(metin)
     if not isinstance(v, dict):
         raise ValueError("beklenmeyen yapı")
     if v.get("degisecek") and d_surum(v.get("kaynak", "")) > d_surum(v.get("kurulu", "")):

@@ -292,6 +292,13 @@ class OrnekSatirlar(Kasa):
 
 
 class OnBilgi(Kasa):
+    def setUp(self) -> None:
+        super().setUp()
+        self.yaz(
+            "10-dosyalar/2026-090-x/dosya.md",
+            "---\ntur: dosya\ndosya_no: 2026-090\ndurum: acik\nis_turu: dava\n"
+            "muvekkil: ornek\nacilis: 2026-01-01\n---\n",
+        )
     """#6, #59: ön bilgi denetimi."""
 
     def emsal(self, on_bilgi: str, bas: str = "") -> subprocess.CompletedProcess:
@@ -475,11 +482,12 @@ class TarafAdlari(Kasa):
         c = self.denetle()
         self.assertEqual(c.returncode, 1, c.stdout)
         self.assertIn(
-            "30-bilgi/konular/ad-sizintisi.md: müvekkil veya karşı taraf adı (kaynak: 20-muvekkiller/zeynep-karadeniz.md) satır 6 içinde geçiyor",
+            "30-bilgi/konular/ad-sizintisi.md: müvekkil veya karşı taraf adı "
+            "(kaynak: müvekkil notunun ön bilgisi) satır 6 içinde geçiyor",
             c.stdout,
         )
-        self.assertIn("(kaynak: 10-dosyalar/2026-090-alacak/dosya.md) satır 7 içinde geçiyor", c.stdout)
-        self.assertNotIn("Karadeniz", c.stdout, "ad çıktıya yazılmaz; kaynak dosya gösterilir")
+        self.assertIn("(kaynak: 2026-090 numaralı dosyanın ön bilgisi) satır 7 içinde geçiyor", c.stdout)
+        self.assertNotIn("karadeniz", c.stdout.lower(), "ad ve müvekkil notunun yolu çıktıya yazılmaz")
 
     def test_takipte_uyari(self) -> None:
         self.ekle("50-takip/gunluk.md", "\nZeynep Karadeniz arandı.\n")
@@ -585,13 +593,72 @@ class Saglamlik(Kasa):
     """#48, #61: yol ayırıcısı, UTF-8 olmayan dosya, bozuk --bugun."""
 
     def test_utf8_olmayan_dosya_cokertmez(self) -> None:
-        (self.kasa / "00-gelen" / "telefon-notu.md").write_bytes("görüşme notu öçşğü".encode("cp1254"))
+        (self.kasa / "30-bilgi" / "telefon-notu.md").write_bytes("görüşme notu öçşğü".encode("cp1254"))
         self.sureler(satir())
         c = self.denetle()
         self.assertEqual(c.returncode, 1)
         self.assertNotIn("Traceback", c.stderr)
-        self.assertIn("00-gelen/telefon-notu.md: UTF-8 değil, denetlenemedi", c.stdout)
+        self.assertIn("30-bilgi/telefon-notu.md: UTF-8 değil, denetlenemedi", c.stdout)
         self.assertIn("GEÇMİŞ", c.stdout, "öbür denetimler sürmeli")
+
+    def test_ham_ve_yerel_belgeler_denetim_ciktisina_girmez(self) -> None:
+        self.yaz(
+            "10-dosyalar/2026-090-yerel/dosya.md",
+            "---\ntur: dosya\ndosya_no: 2026-090\ndurum: acik\nis_turu: dava\n"
+            "muvekkil: ornek\ngizlilik: yerel\nacilis: 2026-01-01\n---\n[[ornek-hedef]]\n",
+        )
+        for yol in (
+            "00-gelen/deneme.md", "10-dosyalar/2026-090-yerel/kronoloji.md",
+            "10-dosyalar/2026-090-yerel/belgeler/deneme.md", "20-muvekkiller/ornek.md",
+        ):
+            self.yaz(yol, "---\ntur: muvekkil\nad: ornek\n---\n[[ornek-hedef]]\n")
+        c = self.denetle()
+        self.assertNotIn("ornek-hedef", c.stdout)
+
+    def test_bagli_takip_dosyasi_okunmadan_bildirilir(self) -> None:
+        gercek = self.yaz("00-gelen/deneme.md", "# Bu kart okunmamalı\n\n## Sınıflanmamış kart\n")
+        kart = self.kasa / "50-takip" / "son-oturum.md"
+        kart.rename(kart.with_suffix(".md.tmp"))
+        try:
+            kart.symlink_to(gercek)
+        except OSError:
+            self.skipTest("simgesel bağ oluşturulamadı")
+        c = calistir(self.kasa, "araclar/oturum_basi.py", "--bugun", BUGUN)
+        self.assertIn("50-takip/son-oturum.md okunamadı", c.stdout)
+        self.assertNotIn("Sınıflanmamış kart", c.stdout)
+
+    def test_yeniden_ayristirma_noktasi_izlenmez(self) -> None:
+        self.yaz("30-bilgi/ayristirma/ornek.md", "Örnek dosya\n")
+        kod = """
+import stat
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+sys.path.insert(0, "araclar")
+import denetle
+
+hedef = denetle.KOK / "30-bilgi" / "ayristirma"
+gercek_bilgi = Path.lstat
+
+def lstat(yol):
+    if yol == hedef:
+        return SimpleNamespace(st_mode=stat.S_IFDIR, st_file_attributes=stat.FILE_ATTRIBUTE_REPARSE_POINT)
+    return gercek_bilgi(yol)
+
+with patch.object(Path, "lstat", lstat):
+    assert denetle.bag_mi(hedef)
+    assert hedef / "ornek.md" not in denetle.dosya_yollari(denetle.KOK)
+    try:
+        denetle.guvenli_yol(hedef / "ornek.md")
+    except PermissionError:
+        pass
+    else:
+        raise AssertionError("yeniden ayrıştırma noktası izlenmemeli")
+"""
+        c = calistir(self.kasa, "-c", kod)
+        self.assertEqual(c.returncode, 0, c.stderr)
 
     def test_utf8_olmayan_sure_tablosu(self) -> None:
         (self.kasa / "50-takip" / "sureler.md").write_bytes((SURE_BASLIK + satir(durum="açık")).encode("cp1254"))

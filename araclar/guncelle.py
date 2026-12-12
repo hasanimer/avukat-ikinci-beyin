@@ -39,6 +39,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -104,6 +105,9 @@ KURAL_DOSYALAR = ("AGENTS.md", "CLAUDE.md")
 KURAL_ONEKLER = (".claude/",)
 
 DAL_DESENI = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,99}")
+SURUM_DESENI = re.compile(r"[0-9]{1,9}(?:\.[0-9]{1,9}){0,4}")
+ANAHTAR_DOSYA = re.compile(r"(?:.*[_\-. ])?anahtar(?:[_\-. (].*)?\.json(?:\..*)?")
+ANAHTAR_KLASOR = re.compile(r"maskeli[_\-. ]?anahtar.*")
 
 
 class Kalem(NamedTuple):
@@ -111,6 +115,7 @@ class Kalem(NamedTuple):
     yol: str
     ozet: str  # kaynaktaki dosyanın özeti (kaynakta yoksa boş)
     calisir: bool
+    yerel_ozet: str | None = None
 
 
 def sha(p: Path) -> str:
@@ -134,8 +139,18 @@ def yonetilen_mi(yol: str) -> bool:
     return "__pycache__" not in yol and not yol.endswith((".pyc", ".yeni", ".DS_Store"))
 
 
+def ozel_ad_mi(ad: str, klasor: bool) -> bool:
+    k = katla(ad)
+    anahtar = ANAHTAR_KLASOR if klasor else ANAHTAR_DOSYA
+    return (k in (".git", ".env", "settings.local.json") or k.startswith(".env.")
+            or anahtar.fullmatch(k) is not None)
+
+
 def guvenli_mi(yol: str) -> bool:
-    if yol.startswith("/") or "\\" in yol or ".." in Path(yol).parts:
+    if yol.startswith("/") or "\\" in yol or gorunur_metin(yol) != yol:
+        return False
+    parcalar = Path(yol).parts
+    if any(p == ".." or ozel_ad_mi(p, i < len(parcalar) - 1) for i, p in enumerate(parcalar)):
         return False
     if yol in YONETILEN_DOSYALAR:
         return True
@@ -172,19 +187,49 @@ def kural_mi(yol: str) -> bool:
     return yol in KURAL_DOSYALAR or yol.startswith(KURAL_ONEKLER)
 
 
+def gorunur_metin(metin: str, cok_satir: bool = False) -> str:
+    """Kaynak metni önizlemenin satırlarını veya terminal çıktısını gizleyemesin."""
+    return "".join(
+        c if (c == "\n" and cok_satir) or unicodedata.category(c) not in {"Cc", "Cf", "Cs", "Zl", "Zp"}
+        else ascii(c)[1:-1]
+        for c in metin
+    )
+
+
+def bag_istatisigi_mi(bilgi: os.stat_result) -> bool:
+    return stat.S_ISLNK(bilgi.st_mode) or bool(
+        getattr(bilgi, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+    )
+
+
+def bag_mi(yol: Path) -> bool:
+    try:
+        return bag_istatisigi_mi(yol.lstat())
+    except (FileNotFoundError, NotADirectoryError):
+        return False
+
+
+def normal_dosya_mi(yol: Path) -> bool:
+    try:
+        bilgi = yol.lstat()
+        return stat.S_ISREG(bilgi.st_mode) and not bag_istatisigi_mi(bilgi)
+    except OSError:
+        return False
+
+
 def bag_var(kok: Path, yol: str) -> bool:
     """Yolun kendisi ya da üst klasörlerinden biri simgesel bağ mı."""
     p = kok
     for parca in Path(yol).parts:
         p = p / parca
-        if p.is_symlink():
+        if bag_mi(p):
             return True
     return False
 
 
 def diskteki_adi(kok: Path, yol: str, onbellek: dict[str, list[str]]) -> str | None:
-    """Yol diskte yalnızca farklı büyük/küçük harfle varsa o yazımı, yoksa None döndürür."""
-    klasor, gercek, farkli = kok, [], False
+    """Yolun veya üst klasörünün diskteki farklı harf yazımını bulur."""
+    klasor = kok
     for parca in Path(yol).parts:
         anahtar = str(klasor)
         if anahtar not in onbellek:
@@ -193,16 +238,11 @@ def diskteki_adi(kok: Path, yol: str, onbellek: dict[str, list[str]]) -> str | N
             except OSError:
                 onbellek[anahtar] = []
         adlar = onbellek[anahtar]
-        if parca in adlar:
-            ad = parca
-        else:
+        if parca not in adlar:
             ad = next((a for a in adlar if katla(a) == katla(parca)), None)
-            if ad is None:
-                return None  # buradan sonrası diskte yok: yeni yol
-            farkli = True
-        gercek.append(ad)
-        klasor = klasor / ad
-    return "/".join(gercek) if farkli else None
+            return (klasor / ad).relative_to(kok).as_posix() if ad is not None else None
+        klasor = klasor / parca
+    return None
 
 
 def yonetilenler(kok: Path) -> dict[str, str]:
@@ -216,18 +256,22 @@ def yonetilenler(kok: Path) -> dict[str, str]:
     adaylar = [kok / d for d in YONETILEN_DOSYALAR]
     for onek in YONETILEN_ONEKLER:
         klasor = kok / onek
-        if klasor.is_dir() and not bag_var(kok, onek.rstrip("/")):
-            adaylar += [p for p in klasor.rglob("*")]
+        if not bag_var(kok, onek.rstrip("/")) and klasor.is_dir():
+            for ust, dizinler, adlar in os.walk(klasor):
+                ust_yol = Path(ust)
+                dizinler[:] = [ad for ad in dizinler if not ozel_ad_mi(ad, True) and not bag_mi(ust_yol / ad)]
+                adaylar.extend(ust_yol / ad for ad in adlar)
     for p in adaylar:
-        if p.is_symlink() or not p.is_file():
-            continue
         yol = p.relative_to(kok).as_posix()
-        if guvenli_mi(yol) and not bag_var(kok, yol) and diskteki_adi(kok, yol, onbellek) is None:
+        if (guvenli_mi(yol) and not bag_var(kok, yol) and normal_dosya_mi(p)
+                and diskteki_adi(kok, yol, onbellek) is None):
             sonuc[yol] = sha(p)
     return sonuc
 
 
 def json_oku(p: Path) -> dict:
+    if not normal_dosya_mi(p):
+        return {}
     try:
         veri = json.loads(p.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -236,27 +280,39 @@ def json_oku(p: Path) -> dict:
 
 
 def json_yaz(p: Path, veri: dict, girinti: int = 2) -> None:
-    """Önce yanına yazar, sonra yerine taşır: yarım kalmış JSON bırakmaz."""
-    gecici = p.with_name(p.name + ".tmp")
-    gecici.write_text(
-        json.dumps(veri, ensure_ascii=False, indent=girinti, sort_keys=True) + "\n", encoding="utf-8"
-    )
-    os.replace(gecici, p)
+    """Yalnızca bu işleme ait bir dosyaya yazar, sonra yerine taşır."""
+    metin = json.dumps(veri, ensure_ascii=False, indent=girinti, sort_keys=True) + "\n"
+    gecici = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", prefix=p.name + ".", suffix=".tmp", dir=p.parent, delete=False,
+        ) as dosya:
+            gecici = Path(dosya.name)
+            dosya.write(metin)
+        os.replace(gecici, p)
+    finally:
+        if gecici is not None:
+            gecici.unlink(missing_ok=True)
 
 
 def surum_oku(kok: Path) -> str:
-    try:
-        return (kok / "VERSION").read_text(encoding="utf-8").strip()
-    except OSError:
+    dosya = kok / "VERSION"
+    if not normal_dosya_mi(dosya):
         return "0"
+    try:
+        with dosya.open(encoding="utf-8") as f:
+            surum = f.read(100).strip()
+    except (OSError, UnicodeError):
+        surum = ""
+    if not SURUM_DESENI.fullmatch(surum):
+        sys.exit("VERSION dosyasında geçerli bir sürüm numarası yok.")
+    return surum
 
 
 def surum_sayi(s: str) -> tuple[int, ...]:
-    parcalar = []
-    for x in s.split("."):
-        rakam = "".join(c for c in x if c.isdigit())
-        parcalar.append(int(rakam) if rakam else 0)
-    return tuple(parcalar)
+    if not SURUM_DESENI.fullmatch(s):
+        return (0,)
+    return tuple(int(parca) for parca in s.split("."))
 
 
 def ayar_oku() -> tuple[str, str]:
@@ -283,7 +339,7 @@ def ayar_oku() -> tuple[str, str]:
 def kaynak_coz(kaynak: str) -> str:
     """Kaynağı doğrular ve git'e verilecek biçimini döndürür."""
     ret = "Kaynak yalnızca https:// adresi veya var olan bir yerel klasör olabilir."
-    if any(ord(c) < 32 or ord(c) == 127 for c in kaynak):
+    if gorunur_metin(kaynak) != kaynak:
         sys.exit(ret + " Adreste denetim karakteri var.")
     if kaynak.startswith("https://"):
         try:
@@ -291,9 +347,9 @@ def kaynak_coz(kaynak: str) -> str:
             u.port  # geçersiz kapı numarasında ValueError verir
         except ValueError:
             sys.exit(ret + " Adres çözümlenemedi.")
-        if not u.hostname or " " in kaynak or "\\" in kaynak or u.query or u.fragment:
+        if not u.hostname or " " in kaynak or "\\" in kaynak or "?" in kaynak or "#" in kaynak:
             sys.exit(ret + " Adres 'https://sunucu/yol' biçiminde olmalı; boşluk, '?' ve '#' içeremez.")
-        if u.username or u.password:
+        if u.username is not None or u.password is not None:
             sys.exit(ret + " Adrese kullanıcı adı, parola veya erişim anahtarı yazmayın.")
         return kaynak
     yerel = Path(kaynak).expanduser()
@@ -302,10 +358,15 @@ def kaynak_coz(kaynak: str) -> str:
     sys.exit(ret)
 
 
-def git(*arg: str, sure: int = 120) -> str:
-    ortam = dict(os.environ, GIT_TERMINAL_PROMPT="0")
-    komut = ["git", "-c", "core.hooksPath=/dev/null", *arg]
-    c = subprocess.run(komut, check=True, env=ortam, capture_output=True, text=True, timeout=sure)
+def git(*arg: str, kok: Path, protokol: str = "", sure: int = 120) -> str:
+    # İndirmede kullanıcının ulaşım ayarları geçerli. Checkout yerel filtreleri kullanmaz.
+    korunan = {"GIT_CONFIG_GLOBAL", "GIT_CONFIG_SYSTEM", "GIT_CONFIG_NOSYSTEM", "GIT_SSL_CAINFO"}
+    ortam = {k: v for k, v in os.environ.items() if not k.startswith("GIT_") or k in korunan}
+    ortam.update(GIT_ALLOW_PROTOCOL=protokol, GIT_TERMINAL_PROMPT="0", GIT_CEILING_DIRECTORIES=str(kok.parent))
+    if not protokol:
+        ortam.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1", GIT_ATTR_NOSYSTEM="1")
+    komut = ["git", "-c", f"core.hooksPath={os.devnull}", *arg]
+    c = subprocess.run(komut, cwd=kok, check=True, env=ortam, capture_output=True, text=True, timeout=sure)
     return c.stdout.strip()
 
 
@@ -313,15 +374,20 @@ def kaynagi_indir(hedef: Path) -> tuple[Path, str, str, str]:
     """Kaynağı hedefe indirir: (kaynak kökü, kaynak adresi, dal, commit kimliği)."""
     kaynak, dal = ayar_oku()
     adres = kaynak_coz(kaynak)
+    protokol = "https" if adres.startswith("https://") else "file"
     try:
-        git("clone", "--quiet", "--depth", "1", "--branch", dal, "--", adres, str(hedef))
-        commit = git("-C", str(hedef), "rev-parse", "--verify", "HEAD", sure=30)
+        git(
+            "clone", "--quiet", "--no-checkout", "--no-local", "--template=", "--depth", "1",
+            "--branch", dal, "--", adres, str(hedef), kok=hedef.parent, protokol=protokol,
+        )
+        git("checkout", "--quiet", "--detach", "HEAD", kok=hedef)
+        commit = git("rev-parse", "--verify", "HEAD", kok=hedef, sure=30)
     except FileNotFoundError:
         sys.exit("git bulunamadı.")
     except subprocess.TimeoutExpired:
         sys.exit("Kaynak 120 saniyede indirilemedi.")
     except subprocess.CalledProcessError as e:
-        sys.exit(f"Kaynak indirilemedi: {(e.stderr or '').strip() or e}")
+        sys.exit(f"Kaynak indirilemedi: {gorunur_metin((e.stderr or '').strip(), cok_satir=True)}")
     return hedef, kaynak, dal, commit
 
 
@@ -333,6 +399,8 @@ def plan_cikar(kaynak_kok: Path) -> tuple[list[Kalem], dict[str, str]]:
     yukari = yonetilenler(kaynak_kok)
     yerel = yonetilenler(KOK)
     taban = json_oku(KOK / MANIFEST).get("dosyalar", {})
+    if not isinstance(taban, dict):
+        taban = {}
     plan: list[Kalem] = []
     yeni_manifest: dict[str, str] = {}
     onbellek: dict[str, list[str]] = {}
@@ -359,10 +427,11 @@ def plan_cikar(kaynak_kok: Path) -> tuple[list[Kalem], dict[str, str]]:
             durum = "catisma"
         if durum in YAZILAN or durum == "yerelde-silinmis":
             engel = None
-            if sayim[katla(yol)] > 1 or diskteki_adi(KOK, yol, onbellek) is not None:
-                engel = "harf-farki"
-            elif bag_var(KOK, yol) or (KOK / (yol + ".yeni")).is_symlink():
+            hedef = yol + ".yeni" if durum == "catisma" else yol
+            if bag_var(KOK, yol) or bag_mi(KOK / (yol + ".yeni")):
                 engel = "simgesel-bag"
+            elif sayim[katla(yol)] > 1 or diskteki_adi(KOK, hedef, onbellek) is not None:
+                engel = "harf-farki"
             if engel:
                 # yazılmadı: taban eski hâlinde kalır, sonraki kontrolde yeniden bildirilir
                 durum = engel
@@ -370,16 +439,16 @@ def plan_cikar(kaynak_kok: Path) -> tuple[list[Kalem], dict[str, str]]:
                     del yeni_manifest[yol]
                 else:
                     yeni_manifest[yol] = base
-        plan.append(Kalem(durum, yol, up, calisir_mi(yol, kaynak_kok / yol)))
+        plan.append(Kalem(durum, yol, up, calisir_mi(yol, kaynak_kok / yol), loc))
     for yol in sorted(set(taban) - set(yukari)):
         if yol in yerel:
-            plan.append(Kalem("kaynakta-silinmis", yol, "", calisir_mi(yol)))
+            plan.append(Kalem("kaynakta-silinmis", yol, "", calisir_mi(yol), yerel[yol]))
     return plan, yeni_manifest
 
 
 def plan_ozeti(plan: list[Kalem]) -> str:
-    satirlar = sorted(f"{k.durum}\t{k.yol}\t{k.ozet}" for k in plan)
-    return hashlib.sha256("\n".join(satirlar).encode("utf-8")).hexdigest()
+    metin = json.dumps(sorted(plan, key=lambda k: (k.yol, k.durum)), ensure_ascii=False)
+    return hashlib.sha256(metin.encode("utf-8")).hexdigest()
 
 
 ACIKLAMA = {
@@ -436,16 +505,18 @@ def plan_yazdir(plan: list[Kalem], basliklar: dict[str, str] = ACIKLAMA) -> None
 
 def surum_notu(kaynak_kok: Path, yerel_surum: str) -> str:
     p = kaynak_kok / "SURUM-NOTLARI.md"
-    if p.is_symlink() or not p.is_file():
+    if not normal_dosya_mi(p):
         return ""
     satirlar, al = [], False
-    for s in p.read_text(encoding="utf-8", errors="replace").splitlines():
+    with p.open(encoding="utf-8", errors="replace") as f:
+        notlar = f.read(65536)
+    for s in notlar.splitlines():
         if s.startswith("## "):
             baslik = s[3:].split()[0] if s[3:].split() else ""
             al = surum_sayi(baslik) > surum_sayi(yerel_surum)
         if al:
             satirlar.append(s)
-    return "\n".join(satirlar[:60]).strip()
+    return "\n".join(f"  | {gorunur_metin(s)}" for s in satirlar[:60])
 
 
 def kontrol(_args) -> int:
@@ -487,6 +558,8 @@ def yazilabilir_mi(hedef: Path) -> str | None:
     """Hedefe yazılamayacaksa nedenini döndürür (hiçbir şey yazmadan)."""
     if hedef.is_dir():
         return "aynı adda klasör var"
+    if hedef.exists() and not normal_dosya_mi(hedef):
+        return "normal dosya değil"
     ust = hedef.parent
     while not ust.exists():
         ust = ust.parent
@@ -513,7 +586,7 @@ def uygula(args) -> int:
         if (onceki.get("kaynak_adresi"), onceki.get("dal"), onceki.get("commit")) != (kaynak, dal, commit):
             sys.exit(
                 "Kaynak kontrolden sonra değişti; önce kontrol çalıştırın. "
-                f"(kontrol edilen: {str(onceki.get('commit'))[:12]}, şimdiki: {commit[:12]}) "
+                f"(kontrol edilen: {gorunur_metin(str(onceki['commit'])[:12])}, şimdiki: {commit[:12]}) "
                 "Hiçbir dosya değiştirilmedi."
             )
         if onceki.get("plan_ozeti") != plan_ozeti(plan):
@@ -528,9 +601,18 @@ def uygula(args) -> int:
             print("Şablon güncel; yapılacak bir şey yok.")
             return 0
 
-        damga = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
-        yedek_kok = KOK / YEDEK / damga
-        hazirlik = KOK / YEDEK / (damga + ".hazirlik")
+        yedek_ana = KOK / YEDEK
+        if bag_mi(yedek_ana):
+            sys.exit(f"Yedek klasörü simgesel bağ: {YEDEK}. Hiçbir dosya değiştirilmedi.")
+        if diskteki_adi(KOK, YEDEK, {}) is not None:
+            sys.exit(f"Yedek klasöründe harf farkı var: {YEDEK}. Hiçbir dosya değiştirilmedi.")
+        try:
+            yedek_ana.mkdir(mode=0o700, exist_ok=True)
+            damga = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+            yedek_kok = Path(tempfile.mkdtemp(prefix=damga + "-", dir=yedek_ana))
+        except OSError as e:
+            sys.exit(f"Yedek klasörü oluşturulamadı: {e}. Hiçbir dosya değiştirilmedi.")
+        hazirlik = yedek_kok / ".hazirlik"
         # VERSION en sona: yarıda kalırsa kurulu sürüm eski görünmeye devam etsin
         isler = sorted((k for k in plan if k.durum in YAZILAN), key=lambda k: (k.yol == "VERSION", k.yol))
 
@@ -543,7 +625,7 @@ def uygula(args) -> int:
                 hedef = KOK / k.yol
                 if k.durum == "catisma":
                     hedef = hedef.with_name(hedef.name + ".yeni")
-                    if hedef.is_symlink():
+                    if bag_mi(hedef):
                         sys.exit(f"Simgesel bağ reddedildi: {k.yol}.yeni. Hiçbir dosya değiştirilmedi.")
                 neden = yazilabilir_mi(hedef)
                 if neden:
@@ -554,15 +636,16 @@ def uygula(args) -> int:
                 hazir = hazirlik / k.yol
                 hazir.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(kaynak_kok / k.yol, hazir, follow_symlinks=False)
-                if hazir.is_symlink() or sha(hazir) != k.ozet:
+                if not normal_dosya_mi(hazir) or sha(hazir) != k.ozet:
                     sys.exit(f"Hazırlanan dosya plandakiyle aynı değil: {k.yol}. Hiçbir dosya değiştirilmedi.")
                 if k.durum == "guncellenecek":
                     (yedek_kok / k.yol).parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(hedef, yedek_kok / k.yol)
+                    shutil.copy2(hedef, yedek_kok / k.yol, follow_symlinks=False)
                     shutil.copymode(hedef, hazir)  # dosya izinleri sizdeki gibi kalır
                 hedefler[k.yol] = hedef
+            if json_oku(KOK / DURUM) != onceki:
+                sys.exit("Son kontrol kaydı değişti, önce kontrol çalıştırın. Hiçbir dosya değiştirilmedi.")
         except (OSError, SystemExit) as e:
-            shutil.rmtree(hazirlik, ignore_errors=True)
             shutil.rmtree(yedek_kok, ignore_errors=True)  # hiçbir şey değişmedi; yedeğe gerek yok
             if isinstance(e, SystemExit):
                 raise
@@ -573,6 +656,12 @@ def uygula(args) -> int:
         try:
             for k in isler:
                 hedef = hedefler[k.yol]
+                yerel = KOK / k.yol
+                yerel_ozet = sha(yerel) if not bag_var(KOK, k.yol) and normal_dosya_mi(yerel) else None
+                hedef_yolu = hedef.relative_to(KOK).as_posix()
+                if (yerel_ozet != k.yerel_ozet or bag_var(KOK, hedef_yolu)
+                        or diskteki_adi(KOK, hedef_yolu, {}) is not None):
+                    raise OSError(f"Hazırlık sırasında hedef değişti: {hedef_yolu}")
                 hedef.parent.mkdir(parents=True, exist_ok=True)
                 os.replace(hazirlik / k.yol, hedef)
                 yazilan.append(k)
@@ -595,6 +684,8 @@ def uygula(args) -> int:
             shutil.rmtree(hazirlik, ignore_errors=True)
             return 1
         shutil.rmtree(hazirlik, ignore_errors=True)
+        if not any(k.durum == "guncellenecek" for k in yazilan):
+            shutil.rmtree(yedek_kok, ignore_errors=True)
         (KOK / DURUM).unlink(missing_ok=True)
 
         print(f"Sürüm {yerel_s} -> {kaynak_s} (commit: {commit[:12]})")
@@ -632,7 +723,7 @@ def manifest(args) -> int:
     metin = json.dumps(veri, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
     hedef = KOK / MANIFEST
     if args.kontrol:
-        if not hedef.exists() or hedef.read_text(encoding="utf-8") != metin:
+        if not normal_dosya_mi(hedef) or hedef.read_text(encoding="utf-8") != metin:
             print(
                 "Manifest güncel değil. Şablon bakımcısıysanız: "
                 "python3 araclar/guncelle.py manifest --bakimci"
@@ -649,7 +740,7 @@ def manifest(args) -> int:
             "Gerçekten şablonun bakımını yapıyorsanız --bakimci ekleyin."
         )
         return 1
-    hedef.write_text(metin, encoding="utf-8")
+    json_yaz(hedef, veri, girinti=1)
     print(f"{MANIFEST} yazıldı: {len(veri['dosyalar'])} dosya, sürüm {veri['surum']}")
     return 0
 

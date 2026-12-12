@@ -23,14 +23,19 @@ import html
 import json
 import os
 import re
+import secrets
 import shutil
 import ssl
+import stat
 import subprocess
 import sys
 import tempfile
 import urllib.error
 import urllib.request
+from contextlib import ExitStack, suppress
 from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urlsplit
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VARSAYILAN_HEDEF = os.path.join(KOK, "references")
@@ -83,10 +88,21 @@ class IndirmeHatasi(RuntimeError):
     pass
 
 
+class _HttpsYonlendirme(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if urlsplit(newurl).scheme != "https":
+            fp.close()
+            raise IndirmeHatasi("HTTPS dışındaki yönlendirme reddedildi")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def indir(url: str, zaman_asimi: int) -> bytes:
+    if urlsplit(url).scheme != "https":
+        raise IndirmeHatasi("İndirme adresi HTTPS kullanmalı")
     istek = urllib.request.Request(url, headers={"User-Agent": UA})
     try:
-        with urllib.request.urlopen(istek, timeout=zaman_asimi) as yanit:
+        acici = urllib.request.build_opener(_HttpsYonlendirme())
+        with acici.open(istek, timeout=zaman_asimi) as yanit:
             return yanit.read()
     except urllib.error.URLError as hata:
         sertifika = isinstance(getattr(hata, "reason", None), ssl.SSLError) or "CERTIFICATE" in str(hata)
@@ -101,7 +117,8 @@ def indir(url: str, zaman_asimi: int) -> bytes:
 
 def _curl(url: str, zaman_asimi: int) -> bytes:
     sonuc = subprocess.run(
-        ["curl", "-sSL", "--fail", "-m", str(zaman_asimi), "-A", UA, url],
+        ["curl", "--disable", "-sSL", "--fail", "--proto", "=https", "--proto-redir", "=https",
+         "-m", str(zaman_asimi), "-A", UA, "--", url],
         capture_output=True,
     )
     if sonuc.returncode != 0:
@@ -381,18 +398,72 @@ def _sha256(yol: str) -> str:
     return h.hexdigest()
 
 
-def _tasi(gecici: str, hedef: str) -> list[str]:
-    """Geçici klasördeki dosyaları hedefe taşır; hedefteki depo dosyalarına dokunmaz."""
-    tasinan = []
-    for kok, _, dosyalar in os.walk(gecici):
-        for ad in dosyalar:
-            kaynak = os.path.join(kok, ad)
-            goreli = os.path.relpath(kaynak, gecici)
-            varis = os.path.join(hedef, goreli)
-            os.makedirs(os.path.dirname(varis), exist_ok=True)
-            shutil.move(kaynak, varis)
-            tasinan.append(goreli)
-    return sorted(tasinan)
+def _klasoru_denetle(yol: Path) -> None:
+    try:
+        bilgi = yol.lstat()
+    except FileNotFoundError:
+        return
+    # Windows junction'ları da hedef ağacının dışına yönlendirebilir.
+    yeniden_yonlendirme = getattr(bilgi, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+    if not stat.S_ISDIR(bilgi.st_mode) or yeniden_yonlendirme:
+        raise OSError(f"Kurulum hedefi bağımsız bir klasör olmalı: {yol}")
+
+
+def _atomik_yaz(kaynak: Path, varis: Path, klasor_fd: int | None) -> None:
+    """Hedefteki dosyayı açmadan, aynı klasörde hazırlanan kopyayla değiştir."""
+    gecici_ad = f".yazim-{secrets.token_hex(16)}.tmp"
+    gecici_yol = gecici_ad if klasor_fd is not None else varis.with_name(gecici_ad)
+    hedef_yol = varis.name if klasor_fd is not None else varis
+    with kaynak.open("rb") as giris:
+        kip = stat.S_IMODE(os.fstat(giris.fileno()).st_mode)
+        gecici_fd = os.open(gecici_yol, os.O_CREAT | os.O_EXCL | os.O_WRONLY, kip, dir_fd=klasor_fd)
+        try:
+            with os.fdopen(gecici_fd, "wb") as cikis:
+                shutil.copyfileobj(giris, cikis)
+            os.replace(gecici_yol, hedef_yol, src_dir_fd=klasor_fd, dst_dir_fd=klasor_fd)
+        except BaseException:
+            with suppress(FileNotFoundError):
+                os.unlink(gecici_yol, dir_fd=klasor_fd)
+            raise
+
+
+def _tasi(gecici: Path, hedef: Path, yollar: list[str]) -> None:
+    """Hedef klasörlerini yazmadan önce denetle, kurulum kaydını en son yaz."""
+    varislar = [hedef / yol for yol in yollar]
+    klasorler = dict.fromkeys(
+        klasor for varis in varislar for klasor in reversed(varis.parents)
+        if klasor == hedef or hedef in klasor.parents
+    )
+    for klasor in klasorler:
+        _klasoru_denetle(klasor)
+    for varis in varislar:
+        if not varis.is_symlink() and varis.is_dir():
+            raise OSError(f"Kurulum dosyasının yerinde klasör var: {varis}")
+    # POSIX'te alt yolları açık klasör tanıtıcılarına göre aç ve değiştir.
+    # Windows'ta dir_fd yok: her yazımdan önce klasörleri yeniden denetle.
+    fd_kullan = {os.open, os.mkdir, os.rename, os.unlink} <= os.supports_dir_fd
+    with ExitStack() as kapanis:
+        klasor_fdleri: dict[Path, int] = {}
+        for klasor in klasorler:
+            ust_fd = klasor_fdleri.get(klasor.parent)
+            if ust_fd is None:
+                klasor.mkdir(exist_ok=True)
+            else:
+                try:
+                    os.mkdir(klasor.name, dir_fd=ust_fd)
+                except FileExistsError:
+                    pass
+            if fd_kullan:
+                yol = klasor if ust_fd is None else klasor.name
+                fd = os.open(yol, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=ust_fd)
+                kapanis.callback(os.close, fd)
+                klasor_fdleri[klasor] = fd
+        for yol, varis in zip(yollar, varislar):
+            if not fd_kullan:
+                for klasor in klasorler:
+                    if klasor in varis.parents:
+                        _klasoru_denetle(klasor)
+            _atomik_yaz(gecici / yol, varis, klasor_fdleri.get(varis.parent))
 
 
 # --------------------------------------------------------------------------- ana akış
@@ -407,8 +478,7 @@ def main(argv: list[str] | None = None) -> int:
     secenek = ayr.parse_args(argv)
 
     tarih = _dt.date.today().strftime("%d.%m.%Y")
-    hedef = os.path.abspath(secenek.hedef)
-    os.makedirs(hedef, exist_ok=True)
+    hedef = Path(os.path.abspath(secenek.hedef))
     manifest: dict = {"kurulum_tarihi": tarih, "kaynaklar": {}, "dosyalar": {}, "uyarilar": []}
 
     with tempfile.TemporaryDirectory(prefix="yazim-kur-") as gecici:
@@ -450,9 +520,13 @@ def main(argv: list[str] | None = None) -> int:
             for ad in dosyalar:
                 yol = os.path.join(kok, ad)
                 manifest["dosyalar"][os.path.relpath(yol, gecici)] = _sha256(yol)
-        _tasi(gecici, hedef)
-
-    _yaz(os.path.join(hedef, "KURULUM.json"), json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
+        _yaz(os.path.join(gecici, "KURULUM.json"), json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
+        try:
+            hedef.parent.mkdir(parents=True, exist_ok=True)
+            _tasi(Path(gecici), hedef, [*manifest["dosyalar"], "KURULUM.json"])
+        except OSError as hata:
+            print(f"HATA: Kurulum dosyaları yazılamadı: {hata}", file=sys.stderr)
+            return 1
     print(f"Tamam: {len(manifest['dosyalar'])} dosya {hedef} altına kuruldu.")
     if manifest["uyarilar"]:
         print(f"{len(manifest['uyarilar'])} uyarı var; ayrıntı için KURULUM.json dosyasına bakın.")
