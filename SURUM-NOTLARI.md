@@ -2,6 +2,11 @@
 
 Her sürüm bir başlıktır; en yeni en üstte. `araclar/guncelle.py kontrol` kurulu sürümden yeni olan başlıkları gösterir.
 
+## 0.14.0
+- **`/dilekce-kontrol`** mevcut dilekçenin sunulacağı mercii, süreleri, taraf sıfatlarını, istemleri, vakıaları, ekleri, hukuki kaynakları ve yazımı incelemek için eklendi. Bulgular konum ve dayanaklarıyla önem sırasına göre gösterilir.
+- **Yerel ön kontrol** için `araclar/dilekce_kontrol.py` eklendi. Taslak veya takip kayıtlarında değişiklik yapmadan çalışır. Dış kaynak denetimini ajan ayrıca yapar.
+- Mevcut taslakları veya takip tablolarını dönüştürmek gerekmez.
+
 ## 0.13.1
 - **Ceza dilekçelerinde yazım ve anlatım** düzeltildi. Ad ve soyadı alanları ile dosya numarası başlıkları tutarlı hâle getirildi. Temyiz şablonunda daire sıra sayısının noktası korundu.
 - Şikâyet dilekçesinde isteğe bağlı tedbir talebi ayrı bir cümleye taşındı. Savunma şablonundaki iptal kararı daha açık ifade edildi. Şablonlarda ve seçim rehberinde “zaman aşımı” ve “ön ödeme” yazımları kullanıldı.

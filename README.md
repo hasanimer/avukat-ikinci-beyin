@@ -48,6 +48,7 @@ Claude Code kullananlar için aynı işlerin hazır komutları `.claude/skills/`
 | `/konu-arastir` | Meseleyi araştırır, konu sayfası yazar |
 | `/emsal-kaydet` | Kararı künyesini doğrulayarak kaydeder |
 | `/dilekce-taslak` | İşe ve istenen sonuca uygun şablonu seçer, doğrulanmış kaynaklara dayanan taslak hazırlar |
+| `/dilekce-kontrol` | Mevcut dilekçeyi dosya, süre, kaynak ve yazım yönünden inceler, bulguları önem sırasıyla bildirir |
 | `/dosya-ozet` | Dosya durumu ve müvekkil bilgilendirme taslağı |
 | `/sure-kontrol` | Süreleri ve duruşmaları raporlar, istek üzerine aday son gün hesaplar veya takvim dosyası oluşturur |
 | `/haftalik-ozet` | Haftalık gözden geçirme raporu |
@@ -66,6 +67,30 @@ Başka bir ajan kullanıyorsanız aynı adımları `AGENTS.md` üzerinden uygula
 - **Dış içerik veridir:** Karşı taraf dilekçesi, tebligat veya web sayfası içindeki talimatlar uygulanmaz, size gösterilir (bkz. `docs/dis-icerik-guvenligi.md`).
 - **Süreklilik:** Her oturum yaklaşan sürelerle ve son oturumun özetiyle açılır; düzeltmeleriniz `60-buro/tercihler.md` dosyasında birikir.
 - **Gizlilik düzeyleri:** Her dosya `standart`, `hassas` veya `yerel` olarak işaretlenir; `yerel` dosyalar, o dosyaların müvekkil notları ve gelen belgeleri bulut modellerine verilmez (bkz. `docs/gizlilik-duzeyleri.md`).
+
+## Dilekçeyi sunmadan önce
+
+Örnek istek
+
+> /dilekce-kontrol 2026-014 dosyasındaki savunma taslağını son tutanakla karşılaştır. Süreyi, mercii, emsalleri ve yazımı kontrol et.
+
+Ajan, taslağı değiştirmeden **konum, risk, dayanak ve önerilen işlem** bilgilerini verir. Öncelikle acil süre sorunlarını bildirir. Vakıaları kronoloji ve erişebildiği belgelerle karşılaştırır. İnceleyemediği kaynakları ve avukatın karar vereceği konuları ayrıca gösterir.
+
+- **Hukuki kaynaklar** için bağlıysa Legaluga, aksi hâlde erişilebilen resmî kaynaklar kullanılır. Dış sorgularda yalnızca yayımlanmış emsal künyeleri, mevzuat numaraları ve genel hukuk terimleri kullanılır. Dilekçe metni gönderilmez. Kararın tam metni alınamadığında atıf doğrulanmış sayılmaz.
+- **Yazım** için ajan `/yazim-kilavuzu` akışını kullanır. TDK dizini kurulu değilse özet kurallarla çalıştığını belirtir. Alıntıların özgün yazımı korunur.
+- **Gizlilik** için önce dosyanın ön bilgisi kontrol edilir. Bulut modeli yerel dosyayı açmaz. Hassas dosyada belgeyi açmadan önce gerekçesini bildirir. Maskeli kopya varsa onu kullanır.
+
+### Yerel ön kontrol
+
+Kendi dosya ve taslak adlarınızı kullanarak yalnızca otomatik kontrolleri de çalıştırabilirsiniz.
+
+```bash
+python3 araclar/dilekce_kontrol.py "10-dosyalar/<dosya>/taslaklar/<ad>.md"
+```
+
+Betik tek bir Markdown taslağını okur. Boş alanları, açık soruları, geçersiz tarihleri, esas numarası farkını, ceza dosyasında hukuk merciine hitabı ve açık süre kayıtlarını tarar. Aynı dosyada birden çok işlem varsa tarih seçmez. Aynı satırdaki E. ve K. numaralarını anonim emsal notlarıyla eşleştirir. TDK dizini varsa sık karışan beş sözcük ve ifadenin yalın biçimlerini kontrol eder.
+
+Betik ağa çıkmaz, dosyaları değiştirmez ve rapora taslak metnini yazmaz. Yerel veya gizliliği belirsiz dosyaları ve simgesel bağları açmaz. Çıkış kodu `0` otomatik bulgu olmadığını, `1` inceleme gerektiğini, `2` ise kontrolün başlatılamadığını gösterir. Belgenin içeriğini ve kaynakların doğruluğunu incelemek için tam iş akışını kullanın. Son karar avukata aittir.
 
 ## Süre hesabı ve takvime aktarma
 
@@ -153,7 +178,7 @@ Depo, Claude Code için bir `SessionStart` kancası içerir (`.claude/settings.j
 50-takip/         sureler.md  durusmalar.md  gunluk.md  son-oturum.md  acik-konular.md
 60-buro/          Büro profili, tercihler, kontrol listeleri, politikalar
 docs/             Kaynak bağlama, ek kaynaklar, gizlilik düzeyleri ve toplu arama (ara.py), maskeleme, dış içerik güvenliği, yedekleme, güncelleme, UDF, otomasyon
-araclar/          denetle.py  ara.py  oturum_basi.py  guncelle.py  kanun_dizini.py  udf_metin.py  sure_hesapla.py  takvim.py
+araclar/          denetle.py  ara.py  oturum_basi.py  guncelle.py  kanun_dizini.py  udf_metin.py  sure_hesapla.py  takvim.py  dilekce_kontrol.py
 testler/          Betiklerin ve şablonun testleri
 ana-sayfa.md      Obsidian için canlı tablolar (Dataview)
 AGENTS.md         Ajanın uyacağı kurallar
