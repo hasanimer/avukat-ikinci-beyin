@@ -2,6 +2,11 @@
 
 Her sürüm bir başlıktır; en yeni en üstte. `araclar/guncelle.py kontrol` kurulu sürümden yeni olan başlıkları gösterir.
 
+## 0.15.0
+- **`/dosya-analiz`** dosyayı talep ve savunma bazında değerlendirir. Güçlü ve zayıf yönleri, olası karşı görüşleri ve delil boşluklarını kaynaklarıyla gösterir. Öncelikli işleri ve incelenemeyen hususları ayrı bildirir.
+- **`araclar/dosya_analiz.py`** delil tablosu ile kronolojideki ortak kaynak yollarını ve eksik kayıtları tarar. Görev tarihlerini, açık süreleri ve duruşmaları ayırır. Dosya içeriklerini değiştirmez.
+- Mevcut not ve tabloların biçimi korundu.
+
 ## 0.14.0
 - **`/dilekce-kontrol`** mevcut dilekçenin sunulacağı mercii, süreleri, taraf sıfatlarını, istemleri, vakıaları, ekleri, hukuki kaynakları ve yazımı incelemek için eklendi. Bulgular konum ve dayanaklarıyla önem sırasına göre gösterilir.
 - **Yerel ön kontrol** için `araclar/dilekce_kontrol.py` eklendi. Taslak veya takip kayıtlarında değişiklik yapmadan çalışır. Dış kaynak denetimini ajan ayrıca yapar.

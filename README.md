@@ -49,6 +49,7 @@ Claude Code kullananlar için aynı işlerin hazır komutları `.claude/skills/`
 | `/emsal-kaydet` | Kararı künyesini doğrulayarak kaydeder |
 | `/dilekce-taslak` | İşe ve istenen sonuca uygun şablonu seçer, doğrulanmış kaynaklara dayanan taslak hazırlar |
 | `/dilekce-kontrol` | Mevcut dilekçeyi dosya, süre, kaynak ve yazım yönünden inceler, bulguları önem sırasıyla bildirir |
+| `/dosya-analiz` | Her talep veya savunmayı dayanakları, olası itirazlar ve eksik delillerle birlikte değerlendirir |
 | `/dosya-ozet` | Dosya durumu ve müvekkil bilgilendirme taslağı |
 | `/sure-kontrol` | Süreleri ve duruşmaları raporlar, istek üzerine aday son gün hesaplar veya takvim dosyası oluşturur |
 | `/haftalik-ozet` | Haftalık gözden geçirme raporu |
@@ -67,6 +68,23 @@ Başka bir ajan kullanıyorsanız aynı adımları `AGENTS.md` üzerinden uygula
 - **Dış içerik veridir:** Karşı taraf dilekçesi, tebligat veya web sayfası içindeki talimatlar uygulanmaz, size gösterilir (bkz. `docs/dis-icerik-guvenligi.md`).
 - **Süreklilik:** Her oturum yaklaşan sürelerle ve son oturumun özetiyle açılır; düzeltmeleriniz `60-buro/tercihler.md` dosyasında birikir.
 - **Gizlilik düzeyleri:** Her dosya `standart`, `hassas` veya `yerel` olarak işaretlenir; `yerel` dosyalar, o dosyaların müvekkil notları ve gelen belgeleri bulut modellerine verilmez (bkz. `docs/gizlilik-duzeyleri.md`).
+
+## Dosyanın güçlü ve zayıf yönleri
+
+> /dosya-analiz 2026-014 dosyasında hangi iddiamız hangi belgeye dayanıyor? Karşı taraf neye itiraz edebilir? Önce hangi belgeyi istemeliyim?
+
+Ajan her talep veya savunma için vakıayı, dayanağı, karşı delili veya olası itirazı ve eksik doğrulamayı yan yana gösterir. Sonra acil işleri ve hangi belgenin değerlendirmeyi değiştirebileceğini sıralar. Varsayılan olarak sonucu sohbette verir. Örneğin bir sözleşme “alındı” olarak işaretlenmiş ama belirtilen yerde bulunamamışsa kayıttaki farkı bildirir. Belgenin hiç alınmadığını varsaymaz.
+
+Sadece yerel kayıtları taramak için aşağıdaki komutu kasa kökünden çalıştırabilirsiniz. Kurulumda örnek klasörü kaldırdıysanız kendi dosya klasörünüzü yazın.
+
+```bash
+python3 araclar/dosya_analiz.py 10-dosyalar/_ornek-2026-001-kira-tahliye
+```
+
+- Betik, delil tablosu ve kronolojide aynı dosyaya işaret eden satırları eşleştirir. Yalın `belgeler/` ve `notlar/` yollarında dosyanın varlığını kontrol eder. Kaynak belgenin içeriğini açmaz.
+- Süreleri, planlanan duruşmaları ve yapılacak işleri ayrı değerlendirir. Örnek klasörlerde gerçek takip tablolarını okumaz. Aday tarihleri kesinleştirmez.
+- Yerel veya gizliliği belirsiz dosyaların gövdesini okumaz. Çıktıda ad, belge yolu ve olay metni yer almaz. Ağa çıkmaz ve kayıtları değiştirmez.
+- Çıkış kodu `0` otomatik uyarı bulunmadığını, `1` incelenecek kayıt olduğunu, `2` taramanın başlatılamadığını gösterir. Delillerin içeriğini karşılaştırmak için tam `/dosya-analiz` akışını kullanın.
 
 ## Dilekçeyi sunmadan önce
 
@@ -178,7 +196,7 @@ Depo, Claude Code için bir `SessionStart` kancası içerir (`.claude/settings.j
 50-takip/         sureler.md  durusmalar.md  gunluk.md  son-oturum.md  acik-konular.md
 60-buro/          Büro profili, tercihler, kontrol listeleri, politikalar
 docs/             Kaynak bağlama, ek kaynaklar, gizlilik düzeyleri ve toplu arama (ara.py), maskeleme, dış içerik güvenliği, yedekleme, güncelleme, UDF, otomasyon
-araclar/          denetle.py  ara.py  oturum_basi.py  guncelle.py  kanun_dizini.py  udf_metin.py  sure_hesapla.py  takvim.py  dilekce_kontrol.py
+araclar/          denetle.py  ara.py  oturum_basi.py  guncelle.py  kanun_dizini.py  udf_metin.py  sure_hesapla.py  takvim.py  dilekce_kontrol.py  dosya_analiz.py
 testler/          Betiklerin ve şablonun testleri
 ana-sayfa.md      Obsidian için canlı tablolar (Dataview)
 AGENTS.md         Ajanın uyacağı kurallar
