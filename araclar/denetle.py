@@ -614,15 +614,21 @@ def _ayirici_mi(hucreler: list[str]) -> bool:
     return any(h for h in hucreler) and all(re.fullmatch(r":?-+:?", h) or not h for h in hucreler)
 
 
-def tablo_oku(p: Path) -> Tablo:
+def tablo_oku(p: Path, *, tek_tablo: bool = False) -> Tablo:
     """Markdown tablosunu okur. Hücre sayısı tutmayan satır atılmaz, 'okunamayan' olarak döner.
 
     Dosya yoksa boş tablo döner; okunamıyorsa (UTF-8 değil vb.) hata fırlatır.
     """
     try:
-        ham = oku(p).splitlines()
+        metin = oku(p)
     except FileNotFoundError:
         return Tablo([], [], [])
+    return tablo_coz(metin, tek_tablo=tek_tablo)
+
+
+def tablo_coz(metin: str, *, tek_tablo: bool = False) -> Tablo:
+    """Yazılacak satırı da aynı metin üzerinden çözmek için dosya okumadan ayrıştırır."""
+    ham = metin.splitlines()
     basliklar: list[str] = []
     ilk_basliklar: list[str] = []
     satirlar: list[dict[str, str]] = []
@@ -641,6 +647,8 @@ def tablo_oku(p: Path) -> Tablo:
             continue
         sonraki = ham[i + 1].strip() if i + 1 < len(ham) else ""
         if cizgili and any(hucreler) and sonraki.startswith("|") and _ayirici_mi(_hucreler(sonraki)):
+            if tek_tablo and basliklar:
+                raise ValueError("Birden fazla tablo başlığı bulundu.")
             basliklar = hucreler
             ilk_basliklar = ilk_basliklar or hucreler
             continue
@@ -677,6 +685,13 @@ def tarih_bul(s: str) -> dt.date | None:
         except ValueError:
             continue
     return None
+
+
+def tam_tarih(metin: str) -> dt.date | None:
+    """Yalnızca tek tarih kabul et. Nokta ve eğik çizgi aynı tarihte karışmasın."""
+    if not _TARIH.fullmatch(metin) or ("." in metin and "/" in metin):
+        return None
+    return tarih_bul(metin)
 
 
 def hucre_bos(deger: str) -> bool:

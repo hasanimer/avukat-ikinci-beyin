@@ -29,7 +29,9 @@ Süreler `50-takip/sureler.md` tablosunda tutulur; sütunların biçimi ve geçe
 
 - **Ne zaman açılır.** Bir belge veya kullanıcının anlattığı olay (tebliğ, tefhim, ihtar, fesih, arabuluculuk başvurusu vb.) süre başlatıyorsa ya da başlatabilecek türdense satır açılır ve kullanıcı cevabın en başında ayrıca uyarılır. Kullanıcı süre bildirmemiş olsa da olay takipsiz kalmaz.
 - **Bilinmeyen boş kalır.** Süre uzunluğu ve dayanağı belgeden, kullanıcıdan veya bağlı bir mevzuat kaynağından alınır. Hiçbiri yoksa Süre ve Son gün boş, Dayanak `[teyit edilecek]`, Doğrulama `dogrulanmadi` yazılır; dosyanın `yapilacaklar.md` dosyasına "süre ve dayanağı avukat teyit edecek" maddesi eklenir. Başlangıç olayını belge veya kullanıcı göstermiyorsa Başlangıç da `[teyit edilecek]` olur; hafızadaki genel kural olgu gibi yazılmaz.
-- **Aday son gün.** Son günü ancak süre uzunluğu ve başlangıç tarihi yazılıysa hesapla. Hücre tarihle başlar, ardından parantezle not gelir: `21.12.2026 (aday; tatil etkisi kontrol edilmedi)`. Hesabı hangi araçla ya da elle yaptığını Doğrulama hücresinde parantez içinde belirt: `dogrulanmadi (hesap: elle, başlangıç + ara karardaki süre)`. Hesaplayamıyorsan boş bırak ve bunu söyle. Aday tarihi `dosya.md` içindeki `sonraki_islem_tarihi` alanına yazarsan `sonraki_islem` metninde aday olduğunu belirt.
+- **Aday son gün.** Yalnızca süre uzunluğu ve başlangıç tarihi yazılıysa hesapla. Gün, hafta, ay ve yıl için `python3 araclar/sure_hesapla.py <tarih> <sayı> <birim>` kullan. Hesap biçimi işe uygun olmalı. İlk iş gününe uzamayı ancak dayanak gösteriyorsa `--ilk-is-gunu` ile seç. Yarım günü, adli tatili ve özel kuralları ayrıca bildir. Hesaplayamıyorsan Son gün hücresini boş bırak ve nedenini söyle.
+- **Kayıt.** Son gün hücresine yalnızca bir tarih ve parantez içinde aday notu yaz. Doğrulama hücresine yöntemi ekle, örneğin `dogrulanmadi (hesap: sure_hesapla.py, başlangıç + süre)`. Aday tarihi `dosya.md` içindeki `sonraki_islem_tarihi` alanına yazarsan `sonraki_islem` metninde aday olduğunu belirt. Yalnızca hesap sorulduğunda tabloyu değiştirme.
+- **Takvim.** Yalnızca kullanıcı istediğinde `python3 araclar/takvim.py` ile yerel dosya üret. Uyarıları ve atlanan satırları bildir. Dosyayı bir takvim hizmetine gönderme. Ayrıntılar `docs/sure-ve-takvim.md` dosyasındadır.
 - **Var olan satır.** Aynı dosya ve işlem için satır varsa yenisini açma, olanı güncelle. Başlangıç, Süre veya Son gün hücresini değiştirirsen Doğrulama `dogrulanmadi` olur ve eski değer hücrede parantez içinde not edilir. `dogrulandi` bir satırda bu değişiklik, her satırda da durum değişikliği onay kapısına tabidir.
 
 ## Onay kapısı
@@ -114,7 +116,7 @@ UYAP belgeleri çoğunlukla `.udf` biçimindedir (ayrıntı: `docs/udf.md`).
 | `50-takip/` | Süreler, duruşmalar, işlem günlüğü, son oturum, açık konular; `haftalik/` altında haftalık ve bakım raporları |
 | `60-buro/` | Büro profili, tercihler, kontrol listeleri ve politikalar |
 | `docs/` | Bu deponun kullanımına ilişkin belgeler |
-| `araclar/` | Denetim, toplu arama, oturum başı, güncelleme, kanun dizini ve UDF okuma betikleri |
+| `araclar/` | Denetim, toplu arama, süre hesabı, takvim, oturum başı, güncelleme, kanun dizini ve UDF okuma betikleri |
 | `testler/` | Betiklerin ve şablonun iç tutarlılık testleri |
 
 ## Adlandırma
@@ -158,7 +160,7 @@ Her iş akışının adımları `.claude/skills/<ad>/SKILL.md` dosyasındadır. 
 | Emsal kaydetme | `emsal-kaydet` |
 | Dilekçe ve sözleşme taslağı | `dilekce-taslak` |
 | Dosya durumu, müvekkil bilgilendirmesi | `dosya-ozet` |
-| Süre ve duruşma kontrolü | `sure-kontrol` |
+| Süre ve duruşma kontrolü, aday tarih hesabı, takvim dosyası | `sure-kontrol` |
 | Haftalık gözden geçirme | `haftalik-ozet` |
 | Dosya kapatma | `dosya-kapat` |
 | Depo bakımı | `bakim` |

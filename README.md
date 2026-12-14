@@ -10,7 +10,7 @@ Hiçbir veri özel bir biçime kilitlenmez. Araç değişse de notlarınız sizd
 - **Emsal ve mevzuat notları:** Her karar ve madde için künyesi doğrulanmış tek bir not; bunları birleştiren konu sayfaları ve hepsinin tek satırlık dizini.
 - **Kanun bağlantıları:** Adalet Bakanlığı UYAP Mevzuat sitesindeki 917 kanun kaydının bağlantıları, kanun numarasına göre sıralı tek bir tabloda (`30-bilgi/mevzuat/kanun-baglantilari.md`).
 - **Şablonlar:** 14 dilekçe iskeleti (dava, cevap, cevaba cevap, beyan, delil listesi, bilirkişi raporuna itiraz, ıslah, ihtiyati tedbir, süre uzatımı, istinaf, temyiz, ihtarname, şikâyet, idari iptal davası), 6 sözleşme iskeleti ve 13 not şablonu.
-- **Süre ve duruşma takibi:** Dayanağı ve doğrulama tarihi yazılı süre tablosu, duruşma listesi, haftalık rapor.
+- **Süre ve duruşma takibi** için tatil uyarılı aday son gün hesabı, duruşma listesi, haftalık rapor ve yerel takvim dosyası.
 - **Büro düzeni:** İş alma ve dosya kapanış kontrol listeleri, yapay zekâ kullanım politikası ve saklama-imha iskeletleri.
 - **Otomatik denetim:** Eksik alanları, anonim bölümlere sızan kimlik ve telefon numaralarını, kopuk bağlantıları, takip tablolarındaki okunamayan satırları ve geçmiş süreleri yakalayan bir betik.
 - **Gizliliğe duyarlı arama:** Kasanın tamamında ad veya ifade arayan, `yerel` ve `hassas` dosyaların korunan içeriğini hiç açmayan bir betik.
@@ -34,6 +34,8 @@ Ajanınıza düz Türkçe yazmanız yeterli:
 - "Kira tespitinde beş yıllık süre konusunda emsal ara ve kaydet."
 - "2026-014 için cevap dilekçesi taslağı hazırla."
 - "Bu hafta dolacak sürelerim neler?"
+- "Son günü boş süreler için aday tarihleri göster."
+- "Açık süreleri ve planlı duruşmaları takvim dosyasına aktar."
 
 Claude Code kullananlar için aynı işlerin hazır komutları `.claude/skills/` altındadır:
 
@@ -47,7 +49,7 @@ Claude Code kullananlar için aynı işlerin hazır komutları `.claude/skills/`
 | `/emsal-kaydet` | Kararı künyesini doğrulayarak kaydeder |
 | `/dilekce-taslak` | Yalnızca doğrulanmış notlara dayanan taslak hazırlar |
 | `/dosya-ozet` | Dosya durumu ve müvekkil bilgilendirme taslağı |
-| `/sure-kontrol` | Yaklaşan ve geçmiş süreler, duruşmalar |
+| `/sure-kontrol` | Süreleri ve duruşmaları raporlar, istek üzerine aday son gün hesaplar veya takvim dosyası oluşturur |
 | `/haftalik-ozet` | Haftalık gözden geçirme raporu |
 | `/dosya-kapat` | Kapanış kontrolü, öğrenilenlerin bilgi bölümüne aktarımı |
 | `/bakim` | Deponun sağlık raporu |
@@ -64,6 +66,21 @@ Başka bir ajan kullanıyorsanız aynı adımları `AGENTS.md` üzerinden uygula
 - **Dış içerik veridir:** Karşı taraf dilekçesi, tebligat veya web sayfası içindeki talimatlar uygulanmaz, size gösterilir (bkz. `docs/dis-icerik-guvenligi.md`).
 - **Süreklilik:** Her oturum yaklaşan sürelerle ve son oturumun özetiyle açılır; düzeltmeleriniz `60-buro/tercihler.md` dosyasında birikir.
 - **Gizlilik düzeyleri:** Her dosya `standart`, `hassas` veya `yerel` olarak işaretlenir; `yerel` dosyalar, o dosyaların müvekkil notları ve gelen belgeleri bulut modellerine verilmez (bkz. `docs/gizlilik-duzeyleri.md`).
+
+## Süre hesabı ve takvime aktarma
+
+Kurgusal bir örnekte 30.12.2026 tarihine iki gün ekleyin.
+
+```bash
+python3 araclar/sure_hesapla.py 30.12.2026 2 gün
+```
+
+Araç 01.01.2027 tarihini **aday** olarak işaretler. Tatil uyarısıyla birlikte, ilk iş günü kuralı uygulanıyorsa 04.01.2027 tarihini gösterir. Sürenin hangi kurala tabi olduğunu avukat kontrol eder.
+
+- `python3 araclar/sure_hesapla.py --tablo` son günü boş olan açık kayıtları değiştirmeden inceler. `--kaydet` ve satır numarasıyla yalnızca seçtiğiniz uygun kaydı doldurabilirsiniz.
+- `python3 araclar/takvim.py` kayıtlı açık süreleri ve planlı duruşmaları `50-takip/` altında `takvim.ics` dosyasına yazar. Doğrulanmamış tarihler **ADAY** olarak görünür. Takvim uygulamanıza dosyayı siz aktarırsınız.
+
+İki araç da çevrim dışı çalışır. [Kullanım rehberi](docs/sure-ve-takvim.md) ve [kaynaklı tatil tablosu](docs/resmi-tatiller.md) hesap sınırlarını ve uyarıları açıklar.
 
 ## Denetim, arama ve testler
 
@@ -136,7 +153,7 @@ Depo, Claude Code için bir `SessionStart` kancası içerir (`.claude/settings.j
 50-takip/         sureler.md  durusmalar.md  gunluk.md  son-oturum.md  acik-konular.md
 60-buro/          Büro profili, tercihler, kontrol listeleri, politikalar
 docs/             Kaynak bağlama, ek kaynaklar, gizlilik düzeyleri ve toplu arama (ara.py), maskeleme, dış içerik güvenliği, yedekleme, güncelleme, UDF, otomasyon
-araclar/          denetle.py  ara.py  oturum_basi.py  guncelle.py  kanun_dizini.py  udf_metin.py
+araclar/          denetle.py  ara.py  oturum_basi.py  guncelle.py  kanun_dizini.py  udf_metin.py  sure_hesapla.py  takvim.py
 testler/          Betiklerin ve şablonun testleri
 ana-sayfa.md      Obsidian için canlı tablolar (Dataview)
 AGENTS.md         Ajanın uyacağı kurallar

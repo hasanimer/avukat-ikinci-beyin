@@ -24,6 +24,8 @@
 !20-muvekkiller/_ornek-muvekkil.md
 
 50-takip/haftalik/
+# Takvim dışa aktarımları büro dosya numaralarını içerir.
+*.[iI][cC][sS]
 
 # Maskeleme anahtarları asla depoya girmez (asıl kişisel verileri içerir).
 # Git desenleri büyük/küçük harfe duyarlıdır; bu yüzden harfler köşeli parantezle yazıldı.

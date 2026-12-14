@@ -2,6 +2,13 @@
 
 Her sürüm bir başlıktır; en yeni en üstte. `araclar/guncelle.py kontrol` kurulu sürümden yeni olan başlıkları gösterir.
 
+## 0.12.0
+- **Aday son gün hesabı.** `araclar/sure_hesapla.py` başlangıç tarihine gün, hafta, ay veya yıl ekler; son gün hafta sonuna, resmî tatile, arifeye ya da adli tatile denk gelirse işaretler. İlk iş gününe uzama yalnızca `--ilk-is-gunu` ile seçilir. `--tablo` son günü boş açık süreleri dosyayı değiştirmeden gösterir; `--kaydet <satır>` yalnızca o satırın Son gün ve Doğrulama hücrelerini doldurur. Kayıt her durumda `dogrulanmadi` kalır.
+- **Kaynaklı tatil tablosu.** `docs/resmi-tatiller.md` 2026–2030 resmî tatillerini Diyanet kaynağı ve kontrol tarihiyle tutar. Tablo eksik veya bozuksa ya da yıl kapsam dışındaysa hesap yapılmaz.
+- **Takvime aktarma.** `araclar/takvim.py` açık süreleri ve planlı duruşmaları `50-takip/takvim.ics` dosyasına yazar. Etkinlikte yalnızca dosya numarası bulunur; müvekkil, mahkeme ve notlar aktarılmaz. Doğrulanmamış son günler **ADAY** başlığı taşır. Var olan dosyanın üzerine yazılmaz, `.ics` dosyaları Git dışında kalır.
+- `/sure-kontrol`, `/gelen-isle` ve `/yeni-dosya` aday gün hesabında bu aracı kullanır. Ayrıntılar `docs/sure-ve-takvim.md` içindedir.
+- **Elle yapılacak:** Yok. Süre ve duruşma tablolarınızın biçimi değişmedi.
+
 ## 0.11.0
 - **Kaynak adreslerinin tazeliği.** Konu notuna isteğe bağlı `kaynak_kontrolu` alanı: notta yazılı adreslerin son açılıp kontrol edildiği gün. 30 günden eskiyse `denetle.py` uyarır; `/bakim` bu notlardaki adresleri açıp kontrol eder ve tarihi ancak adresleri açtıktan sonra yeniler. Konu şablonuna alan eklendi.
 - **Mahkeme adının biçimi.** `50-takip/durusmalar.md` Mahkeme hücresi yer, numara ve türle, kısaltmasız yazılır (`Bakırköy 8. Asliye Ceza Mahkemesi`). Planlı duruşmada bu biçimde olmayan ya da boş hücreyi `denetle.py` uyarır; izinli hakim listeleriyle eşleştirme bu biçime dayanır.

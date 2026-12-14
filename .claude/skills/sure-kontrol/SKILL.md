@@ -1,9 +1,19 @@
 ---
 name: sure-kontrol
-description: Yaklaşan ve geçmiş süreleri, duruşmaları raporlar. Kullanıcı "sürelerim", "bu hafta ne var", "süre kontrolü", "yaklaşan duruşmalar", "ajanda" dediğinde kullan.
+description: Süreleri ve duruşmaları raporlar, aday son gün hesaplar ve istek üzerine yerel takvim dosyası üretir. Kullanıcı "sürelerim", "bu hafta ne var", "süre hesapla", "takvime aktar", "ics oluştur" veya "ajanda" dediğinde kullan.
 ---
 
 # Süre ve duruşma kontrolü
+
+Yalnızca hesap veya takvim dosyası istendiyse ilgili işlemi yap. Tam rapor için aşağıdaki kontrol adımlarına geç.
+
+## Aday gün hesabı ve takvim
+
+- Tek hesap için başlangıç ve uzunluğu kullanıcıdan veya kaynaktan al. `AGENTS.md` içindeki "Süre kaydı" kurallarına uy. `python3 araclar/sure_hesapla.py <tarih> <sayı> <birim>` ile çıkan aday tarihi, tatil işaretini ve varsa koşullu ilk iş gününü ayrı belirt.
+- Son günü boş kayıtları görmek için `python3 araclar/sure_hesapla.py --tablo` çalıştır. Kayıt da istendiyse ilgili satırı ve dayanağı yeniden kontrol et. `python3 araclar/sure_hesapla.py --kaydet <satır>` yalnızca o satırın aday son gününü ve yöntemini yazar. `--ilk-is-gunu` seçeneğini ancak kuralın uygulanacağı açıkken kullan. Hesaplanamayanları nedenleriyle bildir.
+- Takvim istenirse kayıt işlemlerinden sonra `python3 araclar/takvim.py` çalıştır. Dosya zaten varsa `--cikti` ile yeni bir ad seç. Dosyanın yerini, etkinlik ve aday sayılarını, varsa uyarıları bildir. Boş sonuçta dosya oluştuğunu söyleme. Aktarım tek seferliktir. Takvim uygulamasına yükleme yapma. Ayrıntılar `docs/sure-ve-takvim.md` içindedir.
+
+## Kontrol raporu
 
 1. `50-takip/sureler.md` ve `50-takip/durusmalar.md` dosyalarını oku. Bugünün tarihini esas al. Biçim kuralları o dosyaların başındadır: durum değerleri büyük/küçük harf ve Türkçe harf farkı gözetmeden karşılaştırılır (`açık` = `acik`, `planlı` = `planli`).
 2. Önce izlenemeyen satırları ayrı başlıkla, en üstte bildir; bunları sessizce atlama:

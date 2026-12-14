@@ -9,7 +9,8 @@ permissions:
 
 jobs:
   denetle:
-    runs-on: ubuntu-latest
+    # ubuntu-latest (26.04) için Python 3.9 yapısı yok; desteklenen en eski sürüm burada sınanır.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
