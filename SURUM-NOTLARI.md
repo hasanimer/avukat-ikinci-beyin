@@ -2,6 +2,12 @@
 
 Her sürüm bir başlıktır; en yeni en üstte. `araclar/guncelle.py kontrol` kurulu sürümden yeni olan başlıkları gösterir.
 
+## 0.13.0
+- **On yeni ceza dilekçesi** eklendi. Kovuşturmaya yer olmadığına dair karara itiraz, kamu davasının açılmasının ertelenmesine itiraz, sanık savunması, tutuklamaya itiraz, tahliye, adli kontrole itiraz, adli kontrol yükümlülüklerinin değiştirilmesi veya kaldırılması, genel itiraz, ceza istinafı ve ceza temyizi için ayrı şablonlar bulunur. Mevcut şikâyet şablonuyla birlikte seçim tablosu `40-sablonlar/README.md` içindedir.
+- **Ceza şablonlarındaki kontroller** fiil ve failin öğrenilme tarihlerini, ek savunma bildirimlerini, savcılık kararının dayanağını ve koruma tedbirlerinin inceleme tarihlerini ayırır. Rehberde ilk HAGB kararı ile sonradan açıklanan hüküm için ayrı kanun yolu kontrolleri bulunur.
+- **Dosya açma ve taslak hazırlama** akışları ceza işlerini tanır. `/yeni-dosya` için `is_turu: ceza` seçeneği eklendi. `/dilekce-taslak` eski kayıtlarda da başvurunun türüne göre şablon seçer.
+- **Geçiş** için mevcut dosyaları değiştirmeniz gerekmez.
+
 ## 0.12.0
 - **Aday son gün hesabı.** `araclar/sure_hesapla.py` başlangıç tarihine gün, hafta, ay veya yıl ekler; son gün hafta sonuna, resmî tatile, arifeye ya da adli tatile denk gelirse işaretler. İlk iş gününe uzama yalnızca `--ilk-is-gunu` ile seçilir. `--tablo` son günü boş açık süreleri dosyayı değiştirmeden gösterir; `--kaydet <satır>` yalnızca o satırın Son gün ve Doğrulama hücrelerini doldurur. Kayıt her durumda `dogrulanmadi` kalır.
 - **Kaynaklı tatil tablosu.** `docs/resmi-tatiller.md` 2026–2030 resmî tatillerini Diyanet kaynağı ve kontrol tarihiyle tutar. Tablo eksik veya bozuksa ya da yıl kapsam dışındaysa hesap yapılmaz.

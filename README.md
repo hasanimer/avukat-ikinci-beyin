@@ -9,7 +9,7 @@ Hiçbir veri özel bir biçime kilitlenmez. Araç değişse de notlarınız sizd
 - **Dosya ve müvekkil düzeni:** Her iş için aynı yapıda klasör: özet, kronoloji, yapılacaklar, görüşme ve duruşma notları, belgeler, taslaklar.
 - **Emsal ve mevzuat notları:** Her karar ve madde için künyesi doğrulanmış tek bir not; bunları birleştiren konu sayfaları ve hepsinin tek satırlık dizini.
 - **Kanun bağlantıları:** Adalet Bakanlığı UYAP Mevzuat sitesindeki 917 kanun kaydının bağlantıları, kanun numarasına göre sıralı tek bir tabloda (`30-bilgi/mevzuat/kanun-baglantilari.md`).
-- **Şablonlar:** 14 dilekçe iskeleti (dava, cevap, cevaba cevap, beyan, delil listesi, bilirkişi raporuna itiraz, ıslah, ihtiyati tedbir, süre uzatımı, istinaf, temyiz, ihtarname, şikâyet, idari iptal davası), 6 sözleşme iskeleti ve 13 not şablonu.
+- **Şablonlar** arasında 24 dilekçe, 6 sözleşme ve 13 not iskeleti bulunur. [Ceza dilekçeleri](40-sablonlar/README.md#ceza-dilekçeleri) için şikâyet, savunma, tutuklama ve adli kontrol başvuruları, savcılık kararlarına itiraz, genel itiraz, istinaf ve temyiz seçenekleri vardır.
 - **Süre ve duruşma takibi** için tatil uyarılı aday son gün hesabı, duruşma listesi, haftalık rapor ve yerel takvim dosyası.
 - **Büro düzeni:** İş alma ve dosya kapanış kontrol listeleri, yapay zekâ kullanım politikası ve saklama-imha iskeletleri.
 - **Otomatik denetim:** Eksik alanları, anonim bölümlere sızan kimlik ve telefon numaralarını, kopuk bağlantıları, takip tablolarındaki okunamayan satırları ve geçmiş süreleri yakalayan bir betik.
@@ -47,7 +47,7 @@ Claude Code kullananlar için aynı işlerin hazır komutları `.claude/skills/`
 | `/gelen-isle` | Gelen belgeyi dosyaya işler, süre başlatan belgeyi yakalar; `yerel` dosyanın belgesini açmadan taşır |
 | `/konu-arastir` | Meseleyi araştırır, konu sayfası yazar |
 | `/emsal-kaydet` | Kararı künyesini doğrulayarak kaydeder |
-| `/dilekce-taslak` | Yalnızca doğrulanmış notlara dayanan taslak hazırlar |
+| `/dilekce-taslak` | İşe ve istenen sonuca uygun şablonu seçer, doğrulanmış kaynaklara dayanan taslak hazırlar |
 | `/dosya-ozet` | Dosya durumu ve müvekkil bilgilendirme taslağı |
 | `/sure-kontrol` | Süreleri ve duruşmaları raporlar, istek üzerine aday son gün hesaplar veya takvim dosyası oluşturur |
 | `/haftalik-ozet` | Haftalık gözden geçirme raporu |

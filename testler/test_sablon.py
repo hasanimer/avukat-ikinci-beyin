@@ -258,6 +258,95 @@ class Statik(unittest.TestCase):
         for p in sablonlar:
             self.assertTrue(p.read_text(encoding="utf-8").startswith("---\ntur:"), str(p.relative_to(KOK)))
 
+    def test_ceza_dosyasi_ve_sablon_secimi(self) -> None:
+        dosya = self.denetle.onbilgi_oku(oku("40-sablonlar/notlar/dosya.md"))
+        self.assertIn("ceza", re.findall(r"[a-z]+", dosya["is_turu"]))
+        self.assertIn("is_turu: ceza", oku(".claude/skills/yeni-dosya/SKILL.md"))
+        self.assertIn("40-sablonlar/README.md", oku(".claude/skills/dilekce-taslak/SKILL.md"))
+
+    @unittest.skipUnless(bakim_kipi(), BAKIM)
+    def test_ceza_dilekceleri_dagitimda(self) -> None:
+        """Seçim tablosu her başvuruyu ayrı ve güncellemeyle gelen bir iskelete bağlar."""
+        tablo = oku("40-sablonlar/README.md").split("## Ceza dilekçeleri\n", 1)[1]
+        yollar = re.findall(r"\]\((dilekceler/[a-z-]+\.md)\)", tablo)
+        self.assertEqual(len(yollar), len(set(yollar)))
+        manifest = json.loads(oku(".sablon-manifest.json"))["dosyalar"]
+        for ad in ("sikayet-dilekcesi", "kyok-itiraz", "kdae-itiraz",
+                   "ceza-savunma-dilekcesi", "tutuklamaya-itiraz",
+                   "tahliye-talebi", "adli-kontrole-itiraz", "adli-kontrol-degisiklik-talebi",
+                   "ceza-itiraz-dilekcesi", "ceza-istinaf-dilekcesi", "ceza-temyiz-dilekcesi"):
+            self.assertIn(f"dilekceler/{ad}.md", yollar)
+        for yol in yollar:
+            with self.subTest(yol=yol):
+                self.assertIn("40-sablonlar/" + yol, manifest)
+                metin = oku("40-sablonlar/" + yol)
+                bilgi = self.denetle.onbilgi_oku(metin)
+                self.assertEqual(bilgi["tur"], "sablon")
+                self.assertEqual(bilgi["belge"], Path(yol).stem)
+                self.assertIn("doğrula", bilgi["not"])
+                self.assertIn("## SONUÇ VE İSTEM", metin)
+                self.assertNotRegex(metin, r"\b(?:\d+|bir|iki|yedi|on)\s+(?:gün|hafta|ay)\b")
+
+    @unittest.skipUnless(bakim_kipi(), BAKIM)
+    def test_savcilik_itirazi_genel_itirazdan_ayri(self) -> None:
+        for ad in ("kyok-itiraz", "kdae-itiraz"):
+            metin = oku(f"40-sablonlar/dilekceler/{ad}.md")
+            self.assertIn("SULH CEZA HÂKİMLİĞİ", metin)
+            self.assertIn("**TEBLİĞ:**", metin)
+            self.assertNotIn("KARARI VEREN HÂKİMLİĞİN", metin)
+        erteleme = oku("40-sablonlar/dilekceler/kdae-itiraz.md")
+        self.assertIn("Şüpheli adına", erteleme)
+        self.assertIn("Suçtan zarar gören adına", erteleme)
+
+    @unittest.skipUnless(bakim_kipi(), BAKIM)
+    def test_sikayet_ve_savunma_ayri_kayitlar(self) -> None:
+        sikayet = oku("40-sablonlar/dilekceler/sikayet-dilekcesi.md")
+        for alan in ("SUÇ TARİHİ VE YERİ", "FİİLİN ÖĞRENİLDİĞİ TARİH",
+                     "FAİLİN KİMLİĞİNİN ÖĞRENİLDİĞİ TARİH"):
+            self.assertIn(f"**{alan}:**", sikayet)
+        self.assertNotIn("**ÖĞRENME TARİHİ:**", sikayet)
+        savunma = oku("40-sablonlar/dilekceler/ceza-savunma-dilekcesi.md")
+        inceleme, istem = savunma.split("## SONUÇ VE İSTEM")
+        self.assertIn("EK SAVUNMA", inceleme)
+        self.assertIn("ara kararı", inceleme)
+        self.assertIn("226/3", istem)
+        self.assertIn("süre", istem)
+
+    @unittest.skipUnless(bakim_kipi(), BAKIM)
+    def test_savcilik_kararlarinda_dayanaga_gore_secim(self) -> None:
+        kyok = oku("40-sablonlar/dilekceler/kyok-itiraz.md")
+        kdae = oku("40-sablonlar/dilekceler/kdae-itiraz.md")
+        for metin in (kyok, kdae):
+            self.assertIn("AĞIR CEZA MAHKEMESİNİN BULUNDUĞU YER", metin)
+            self.assertIn("gider riski", metin)
+        self.assertIn("173/5", kyok)
+        self.assertIn("SYOK", kyok)
+        self.assertIn("TCK m. 191/2", kdae)
+        self.assertIn("**ERTELEMENİN DAYANAĞI:**", kdae)
+        self.assertIn("uzlaştırma", kdae)
+        self.assertIn("önödeme", kdae)
+
+    @unittest.skipUnless(bakim_kipi(), BAKIM)
+    def test_hagb_karar_turu_ve_gecis_kontrolu(self) -> None:
+        rehber = oku("40-sablonlar/README.md")
+        tablo = rehber.split("### HAGB\n", 1)[1].split("\n### ", 1)[0]
+        self.assertIn("01.06.2024 öncesi", tablo)
+        self.assertIn("272/3", tablo)
+        self.assertIn("231/11", tablo)
+        for yol in ("itiraz", "istinaf"):
+            metin = oku(f"40-sablonlar/dilekceler/ceza-{yol}-dilekcesi.md")
+            self.assertIn("İlk HAGB kararının tarihi", metin)
+            self.assertIn("geçici m. 6/2", metin)
+
+    def test_ceza_kanun_yollari_hukuk_sablonlarindan_ayri(self) -> None:
+        for yol in ("istinaf", "temyiz"):
+            ceza = oku(f"40-sablonlar/dilekceler/ceza-{yol}-dilekcesi.md")
+            hukuk = oku(f"40-sablonlar/dilekceler/{yol}-dilekcesi.md")
+            self.assertIn("CEZA DAİRESİNE", ceza)
+            self.assertNotIn("HUKUK DAİRESİNE", ceza)
+            self.assertIn("HUKUK DAİRESİNE", hukuk)
+            self.assertNotIn("CEZA DAİRESİNE", hukuk)
+
     def test_not_sablonlari_zorunlu_alanlari_tasir(self) -> None:
         """40-sablonlar/notlar şablonundan açılan not, denetimin o tür için istediği alanları taşır."""
         d = self.denetle

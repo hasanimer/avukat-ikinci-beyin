@@ -3,7 +3,7 @@ tur: dosya
 dosya_no: [YYYY-NNN]
 durum: acik
 gizlilik: standart
-is_turu: [dava | icra | danismanlik | sozlesme | arabuluculuk]
+is_turu: [dava | ceza | icra | danismanlik | sozlesme | arabuluculuk]
 mahkeme: "[Mahkeme veya merci]"
 esas_no: "[YYYY/NNN]"
 muvekkil: "[[muvekkil-notu]]"
@@ -19,9 +19,9 @@ sonraki_islem_tarihi: [YYYY-AA-GG]
 [Üç dört cümle: kim, ne istiyor, neden.]
 
 ## Taraflar
-| Sıfat | Ad | Vekil |
+| Sıfat | Ad | Vekil / Müdafi |
 |---|---|---|
-| [Müvekkilin sıfatı: davacı, davalı, alacaklı, borçlu vb.] | | |
+| [Müvekkilin sıfatı: davacı, davalı, şüpheli, sanık, müşteki, katılan, alacaklı, borçlu vb.] | | |
 | | | |
 
 ## Talepler
