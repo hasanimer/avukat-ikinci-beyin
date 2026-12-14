@@ -1,18 +1,18 @@
 ---
 tur: sablon
 belge: sikayet-dilekcesi
-not: "Şikâyete bağlılığı, özel süreyi ve dava zamanaşımını doğrulayın. TCK m. 73/2 uyarınca hem fiilin hem failin kimliğinin bilindiği tarihi belirleyin. Şikâyete bağlı hakarette fiil tarihinden başlayan üst sınırı ve CMK geçici m. 7/1 hükmünü ayrıca kontrol edin."
+not: "Şikâyete bağlılığı, özel süreyi ve dava zaman aşımını doğrulayın. TCK m. 73/2 uyarınca hem fiilin hem failin kimliğinin bilindiği tarihi belirleyin. Şikâyete bağlı hakarette fiil tarihinden başlayan üst sınırı ve CMK geçici m. 7/1 hükmünü ayrıca kontrol edin."
 ---
 
 **[İL / İLÇE] CUMHURİYET BAŞSAVCILIĞINA**
 
-**MÜŞTEKİ:** [Ad Soyad veya tüzel kişinin ünvanı], [Gerekli kimlik bilgileri], [Adres]
+**MÜŞTEKİ:** [Adı ve soyadı veya tüzel kişinin ünvanı], [Gerekli kimlik bilgileri], [Adres]
 
 **KANUNİ TEMSİLCİ:** [Varsa adı, sıfatı ve temsil yetkisinin dayanağı]
 
-**VEKİLİ:** Av. [Ad Soyad], [Adres]
+**VEKİLİ:** Av. [Adı Soyadı], [Adres]
 
-**ŞÜPHELİ:** [Ad Soyad / kimlik bilgileri biliniyorsa; bilinmiyorsa "Meçhul"]
+**ŞÜPHELİ:** [Biliniyorsa adı, soyadı ve kimlik bilgileri. Bilinmiyorsa “Meçhul” yazın.]
 
 **SUÇ:** [Suçun adı]
 
@@ -36,9 +36,11 @@ not: "Şikâyete bağlılığı, özel süreyi ve dava zamanaşımını doğrula
 
 ## SONUÇ VE İSTEM
 
-Açıklanan nedenlerle şüpheli hakkında soruşturma yapılarak kamu davası açılmasını, [varsa koruma tedbiri talebi] vekâleten saygıyla arz ve talep ederiz.
+[Varsa koruma tedbiri talebini gerekçesiyle ayrı bir cümlede belirtin.]
+
+Açıklanan nedenlerle şüpheli hakkında soruşturma yapılarak kamu davası açılmasını vekâleten saygıyla arz ve talep ederiz.
 
 [gg.aa.yyyy]
 
 Müşteki Vekili
-Av. [Ad Soyad]
+Av. [Adı Soyadı]

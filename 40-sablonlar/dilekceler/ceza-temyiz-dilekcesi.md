@@ -8,13 +8,13 @@ not: "Bölge adliye mahkemesi ceza dairesi hükmüne karşı temyiz içindir. Ba
 
 Gönderilmek üzere
 
-**[İL] BÖLGE ADLİYE MAHKEMESİ [NO.] CEZA DAİRESİNE**
+**[İL] BÖLGE ADLİYE MAHKEMESİ [SIRA SAYISI]. CEZA DAİRESİNE**
 
-**DOSYA NO:** [YYYY/NNN] E., [YYYY/NNN] K.
+**DOSYA NUMARASI:** [YYYY/NNN] E., [YYYY/NNN] K.
 
-**BAŞVURAN:** [Ad Soyad veya ünvan, dosyadaki sıfatı ve başvuru hakkının dayanağı]
+**BAŞVURAN:** [Adı ve soyadı veya ünvanı, dosyadaki sıfatı ve başvuru hakkının dayanağı]
 
-**[MÜDAFİİ / VEKİLİ]:** Av. [Ad Soyad], [Adres]
+**[MÜDAFİİ / VEKİLİ]:** Av. [Adı Soyadı], [Adres]
 
 **TEMYİZ EDİLEN HÜKÜM:** [Daire, tarih ve hüküm sonucu]
 
@@ -46,6 +46,6 @@ Gönderilmek üzere
 [gg.aa.yyyy]
 
 [Başvuranın sıfatı] [Müdafii / Vekili]
-Av. [Ad Soyad]
+Av. [Adı Soyadı]
 
 **EKLER:** [Varsa numaralı belge listesi]

@@ -6,11 +6,11 @@ not: "Bağımsız salıverilme istemi içindir. Dosyanın bulunduğu aşamayı, 
 
 **[DOSYANIN BULUNDUĞU EVREYE GÖRE YETKİLİ MERCİİN TAM ADI, YÖNELME EKİYLE]**
 
-**DOSYA NO:** [Soruşturma, sorgu, değişik iş veya esas numarası]
+**DOSYA NUMARASI:** [Soruşturma, sorgu, değişik iş veya esas numarası]
 
-**[ŞÜPHELİ / SANIK]:** [Ad Soyad]
+**[ŞÜPHELİ / SANIK]:** [Adı Soyadı]
 
-**MÜDAFİİ:** Av. [Ad Soyad], [Adres]
+**MÜDAFİİ:** Av. [Adı Soyadı], [Adres]
 
 **TUTUKLAMA:** [Kararı veren merci, karar tarihi ve sayısı, tutukluluğun başlangıcı]
 
@@ -35,6 +35,6 @@ not: "Bağımsız salıverilme istemi içindir. Dosyanın bulunduğu aşamayı, 
 [gg.aa.yyyy]
 
 [Şüpheli / Sanık] Müdafii
-Av. [Ad Soyad]
+Av. [Adı Soyadı]
 
 **EKLER:** [Varsa numaralı belge listesi]

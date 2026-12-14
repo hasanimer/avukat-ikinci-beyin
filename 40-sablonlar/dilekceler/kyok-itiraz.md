@@ -8,7 +8,7 @@ not: "CMK m. 173/1 için kararı veren savcının görev yaptığı yargı çevr
 
 **İTİRAZ EDEN:** [Suçtan zarar görenin adı veya ünvanı ve adresi]
 
-**VEKİLİ:** Av. [Ad Soyad], [Adres]
+**VEKİLİ:** Av. [Adı Soyadı], [Adres]
 
 **ŞÜPHELİ:** [Kararda yer alan bilgi]
 
@@ -34,6 +34,6 @@ not: "CMK m. 173/1 için kararı veren savcının görev yaptığı yargı çevr
 [gg.aa.yyyy]
 
 Suçtan Zarar Gören Vekili
-Av. [Ad Soyad]
+Av. [Adı Soyadı]
 
 **EKLER:** [Varsa numaralı belge listesi]

@@ -10,11 +10,11 @@ Gönderilmek üzere
 
 **[KARARI VEREN HÂKİMLİĞİN VEYA MAHKEMENİN TAM ADI, YÖNELME EKİYLE]**
 
-**DOSYA NO:** [Soruşturma, sorgu, değişik iş veya esas numarası]
+**DOSYA NUMARASI:** [Soruşturma, sorgu, değişik iş veya esas numarası]
 
-**BAŞVURAN:** [Ad Soyad veya ünvan, dosyadaki sıfatı ve başvuru hakkının dayanağı]
+**BAŞVURAN:** [Adı ve soyadı veya ünvanı, dosyadaki sıfatı ve başvuru hakkının dayanağı]
 
-**[MÜDAFİİ / VEKİLİ]:** Av. [Ad Soyad], [Adres]
+**[MÜDAFİİ / VEKİLİ]:** Av. [Adı Soyadı], [Adres]
 
 **İTİRAZ EDİLEN KARAR:** [Merci, tarih, sayı ve kararın türü]
 
@@ -37,6 +37,6 @@ Gönderilmek üzere
 [gg.aa.yyyy]
 
 [Başvuranın sıfatı] [Müdafii / Vekili]
-Av. [Ad Soyad]
+Av. [Adı Soyadı]
 
 **EKLER:** [Varsa numaralı belge listesi]

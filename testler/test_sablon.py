@@ -285,6 +285,8 @@ class Statik(unittest.TestCase):
                 self.assertEqual(bilgi["belge"], Path(yol).stem)
                 self.assertIn("doğrula", bilgi["not"])
                 self.assertIn("## SONUÇ VE İSTEM", metin)
+                self.assertNotIn("[Ad Soyad", metin)
+                self.assertNotIn("**DOSYA NO:**", metin)
                 self.assertNotRegex(metin, r"\b(?:\d+|bir|iki|yedi|on)\s+(?:gün|hafta|ay)\b")
 
     @unittest.skipUnless(bakim_kipi(), BAKIM)
@@ -305,6 +307,8 @@ class Statik(unittest.TestCase):
                      "FAİLİN KİMLİĞİNİN ÖĞRENİLDİĞİ TARİH"):
             self.assertIn(f"**{alan}:**", sikayet)
         self.assertNotIn("**ÖĞRENME TARİHİ:**", sikayet)
+        self.assertIn("dava zaman aşımını", sikayet)
+        self.assertIn("dava zaman aşımını", oku("40-sablonlar/README.md"))
         savunma = oku("40-sablonlar/dilekceler/ceza-savunma-dilekcesi.md")
         inceleme, istem = savunma.split("## SONUÇ VE İSTEM")
         self.assertIn("EK SAVUNMA", inceleme)
@@ -324,7 +328,7 @@ class Statik(unittest.TestCase):
         self.assertIn("TCK m. 191/2", kdae)
         self.assertIn("**ERTELEMENİN DAYANAĞI:**", kdae)
         self.assertIn("uzlaştırma", kdae)
-        self.assertIn("önödeme", kdae)
+        self.assertIn("ön ödeme", kdae)
 
     @unittest.skipUnless(bakim_kipi(), BAKIM)
     def test_hagb_karar_turu_ve_gecis_kontrolu(self) -> None:

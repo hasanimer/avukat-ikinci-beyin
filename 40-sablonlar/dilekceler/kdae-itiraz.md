@@ -6,9 +6,9 @@ not: "CMK m. 173/1 için kararı veren savcının görev yaptığı yargı çevr
 
 **[İLGİLİ AĞIR CEZA MAHKEMESİNİN BULUNDUĞU YERDEKİ SULH CEZA HÂKİMLİĞİNİN TAM ADI, YÖNELME EKİYLE]**
 
-**İTİRAZ EDEN:** [Şüpheli / Suçtan zarar gören], [Ad Soyad veya ünvan], [Adres]
+**İTİRAZ EDEN:** [Şüpheli / Suçtan zarar gören], [Adı ve soyadı veya ünvanı], [Adres]
 
-**[MÜDAFİİ / VEKİLİ]:** Av. [Ad Soyad], [Adres]
+**[MÜDAFİİ / VEKİLİ]:** Av. [Adı Soyadı], [Adres]
 
 **İTİRAZ EDİLEN KARAR:** [Cumhuriyet başsavcılığı, soruşturma ve karar numaraları, tarih]
 
@@ -22,11 +22,11 @@ not: "CMK m. 173/1 için kararı veren savcının görev yaptığı yargı çevr
 
 [İsnat edilen fiil, savcılığın erteleme gerekçesi, dayandığı olgular ve ilgili belgeler.]
 
-[Yalnız genel ertelemede CMK m. 171/2–3 ve 6 uyarınca uzlaştırma, önödeme, kapsam dışı suçlar ve erteleme koşullarını inceleyin. Özel hükümde yalnız o düzenlemenin koşullarını ele alın.]
+[Yalnız genel ertelemede CMK m. 171/2–3 ve 6 uyarınca uzlaştırma, ön ödeme, kapsam dışı suçlar ve erteleme koşullarını inceleyin. Özel hükümde yalnız o düzenlemenin koşullarını ele alın.]
 
 ### [Şüpheli adına başvuruda]
 
-[İsnada ve yeterli şüpheye ilişkin itirazlar, lehe deliller, varsa kovuşturma engeli. Dosyaya göre KYOK, uzlaştırma veya önödeme yolunun neden değerlendirilmesi gerektiğini açıklayın.]
+[İsnada ve yeterli şüpheye ilişkin itirazlar, lehe deliller, varsa kovuşturma engeli. Dosyaya göre KYOK, uzlaştırma veya ön ödeme yolunun neden değerlendirilmesi gerektiğini açıklayın.]
 
 ### [Suçtan zarar gören adına başvuruda]
 
@@ -39,6 +39,6 @@ not: "CMK m. 173/1 için kararı veren savcının görev yaptığı yargı çevr
 [gg.aa.yyyy]
 
 [Başvuranın sıfatı] [Müdafii / Vekili]
-Av. [Ad Soyad]
+Av. [Adı Soyadı]
 
 **EKLER:** [Varsa numaralı belge listesi]

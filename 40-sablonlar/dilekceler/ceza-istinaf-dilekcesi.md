@@ -10,11 +10,11 @@ Gönderilmek üzere
 
 **[HÜKMÜ VEREN İLK DERECE CEZA MAHKEMESİNİN TAM ADI, YÖNELME EKİYLE]**
 
-**DOSYA NO:** [YYYY/NNN] E., [YYYY/NNN] K.
+**DOSYA NUMARASI:** [YYYY/NNN] E., [YYYY/NNN] K.
 
-**BAŞVURAN:** [Ad Soyad veya ünvan, dosyadaki sıfatı ve başvuru hakkının dayanağı]
+**BAŞVURAN:** [Adı ve soyadı veya ünvanı, dosyadaki sıfatı ve başvuru hakkının dayanağı]
 
-**[MÜDAFİİ / VEKİLİ]:** Av. [Ad Soyad], [Adres]
+**[MÜDAFİİ / VEKİLİ]:** Av. [Adı Soyadı], [Adres]
 
 **İSTİNAF EDİLEN HÜKÜM:** [Mahkeme, tarih, sanık ve suç bazında hüküm sonucu]
 
@@ -43,6 +43,6 @@ Gönderilmek üzere
 [gg.aa.yyyy]
 
 [Başvuranın sıfatı] [Müdafii / Vekili]
-Av. [Ad Soyad]
+Av. [Adı Soyadı]
 
 **EKLER:** [Varsa numaralı belge listesi]

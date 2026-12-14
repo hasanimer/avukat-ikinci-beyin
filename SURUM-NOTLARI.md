@@ -2,6 +2,10 @@
 
 Her sürüm bir başlıktır; en yeni en üstte. `araclar/guncelle.py kontrol` kurulu sürümden yeni olan başlıkları gösterir.
 
+## 0.13.1
+- **Ceza dilekçelerinde yazım ve anlatım** düzeltildi. Ad ve soyadı alanları ile dosya numarası başlıkları tutarlı hâle getirildi. Temyiz şablonunda daire sıra sayısının noktası korundu.
+- Şikâyet dilekçesinde isteğe bağlı tedbir talebi ayrı bir cümleye taşındı. Savunma şablonundaki iptal kararı daha açık ifade edildi. Şablonlarda ve seçim rehberinde “zaman aşımı” ve “ön ödeme” yazımları kullanıldı.
+
 ## 0.13.0
 - **On yeni ceza dilekçesi** eklendi. Kovuşturmaya yer olmadığına dair karara itiraz, kamu davasının açılmasının ertelenmesine itiraz, sanık savunması, tutuklamaya itiraz, tahliye, adli kontrole itiraz, adli kontrol yükümlülüklerinin değiştirilmesi veya kaldırılması, genel itiraz, ceza istinafı ve ceza temyizi için ayrı şablonlar bulunur. Mevcut şikâyet şablonuyla birlikte seçim tablosu `40-sablonlar/README.md` içindedir.
 - **Ceza şablonlarındaki kontroller** fiil ve failin öğrenilme tarihlerini, ek savunma bildirimlerini, savcılık kararının dayanağını ve koruma tedbirlerinin inceleme tarihlerini ayırır. Rehberde ilk HAGB kararı ile sonradan açıklanan hüküm için ayrı kanun yolu kontrolleri bulunur.

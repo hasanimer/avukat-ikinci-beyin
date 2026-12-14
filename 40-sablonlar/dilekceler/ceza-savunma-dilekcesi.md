@@ -1,16 +1,16 @@
 ---
 tur: sablon
 belge: ceza-savunma-dilekcesi
-not: "Kovuşturma evresinde sanık savunması içindir. İsnadı ve varsa esas hakkındaki mütalaayı dosyadan, uygulanacak hükümleri güncel mevzuattan doğrulayın. Her mütalaa ek savunma gerektirmez. CMK m. 226/4 üçüncü cümleye ilişkin iptalin yürürlük tarihini (16.04.2027) ve işlem tarihinde geçerli bildirim kuralını kontrol edin."
+not: "Kovuşturma evresinde sanık savunması içindir. İsnadı ve varsa esas hakkındaki mütalaayı dosyadan, uygulanacak hükümleri güncel mevzuattan doğrulayın. Her mütalaa ek savunma gerektirmez. CMK’nın 226. maddesinin dördüncü fıkrasındaki üçüncü cümlenin iptaline ilişkin kararın yürürlük tarihini (16.04.2027) ve işlem tarihinde geçerli bildirim kuralını kontrol edin."
 ---
 
 **[YARGILAMAYI YAPAN CEZA MAHKEMESİNİN TAM ADI, YÖNELME EKİYLE]**
 
-**DOSYA NO:** [YYYY/NNN] E.
+**DOSYA NUMARASI:** [YYYY/NNN] E.
 
-**SANIK:** [Ad Soyad]
+**SANIK:** [Adı Soyadı]
 
-**MÜDAFİİ:** Av. [Ad Soyad], [Adres]
+**MÜDAFİİ:** Av. [Adı Soyadı], [Adres]
 
 **KONU:** [Savunmanın kapsamı ve varsa cevap verilen mütalaanın tarihi]
 
@@ -41,6 +41,6 @@ not: "Kovuşturma evresinde sanık savunması içindir. İsnadı ve varsa esas h
 [gg.aa.yyyy]
 
 Sanık Müdafii
-Av. [Ad Soyad]
+Av. [Adı Soyadı]
 
 **EKLER:** [Varsa numaralı belge listesi]

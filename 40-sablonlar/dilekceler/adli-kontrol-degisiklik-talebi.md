@@ -6,11 +6,11 @@ not: "Mevcut yükümlülüklerin yeniden değerlendirilmesi içindir. Tedbirin a
 
 **[DOSYANIN BULUNDUĞU EVREYE GÖRE YETKİLİ MERCİİN TAM ADI, YÖNELME EKİYLE]**
 
-**DOSYA NO:** [Soruşturma, sorgu, değişik iş veya esas numarası]
+**DOSYA NUMARASI:** [Soruşturma, sorgu, değişik iş veya esas numarası]
 
-**[ŞÜPHELİ / SANIK]:** [Ad Soyad]
+**[ŞÜPHELİ / SANIK]:** [Adı Soyadı]
 
-**MÜDAFİİ:** Av. [Ad Soyad], [Adres]
+**MÜDAFİİ:** Av. [Adı Soyadı], [Adres]
 
 **ADLİ KONTROL KARARI:** [Merci, tarih, sayı ve varsa sonraki değişiklikler]
 
@@ -33,6 +33,6 @@ not: "Mevcut yükümlülüklerin yeniden değerlendirilmesi içindir. Tedbirin a
 [gg.aa.yyyy]
 
 [Şüpheli / Sanık] Müdafii
-Av. [Ad Soyad]
+Av. [Adı Soyadı]
 
 **EKLER:** [Varsa numaralı belge listesi]
