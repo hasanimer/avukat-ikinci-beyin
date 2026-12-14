@@ -160,6 +160,7 @@ Her iş akışının adımları `.claude/skills/<ad>/SKILL.md` dosyasındadır. 
 | Emsal kaydetme | `emsal-kaydet` |
 | Dilekçe ve sözleşme taslağı | `dilekce-taslak` |
 | Mevcut dilekçenin sunum öncesi kontrolü ve risk raporu | `dilekce-kontrol` |
+| Dosyanın güçlü ve zayıf yönleri, karşı görüş ve delil eksikleri | `dosya-analiz` |
 | Dosya durumu, müvekkil bilgilendirmesi | `dosya-ozet` |
 | Süre ve duruşma kontrolü, aday tarih hesabı, takvim dosyası | `sure-kontrol` |
 | Haftalık gözden geçirme | `haftalik-ozet` |
