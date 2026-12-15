@@ -11,6 +11,7 @@ Notlar Markdown biçiminde düz metin dosyalarıdır. Bir metin düzenleyiciyle 
 | İhtiyacınız | Nereden başlayabilirsiniz? |
 |---|---|
 | Eski yorumların ilk okumayı yönlendirmesini önlemek | [Bağımsız incelemeyle](docs/bagimsiz-inceleme.md) önce seçilen belgeleri okuyun. İlk yanıtı saklayıp eski itirazları sonradan karşılaştırın. |
+| İnceleme yöntemlerinin etkisini ölçmek | [Kurgusal değerlendirme](docs/inceleme-degerlendirme.md) aynı belgeleri üç yöntemle karşılaştırır; insan puanlarını yerelde raporlar. Model çağrısı yapmaz. |
 | Duruşmadan önce eksikleri görmek | [Dosya analizi](#dosyanın-güçlü-ve-zayıf-yönleri) her iddiayı dayanağı, olası itirazlar ve eksik delillerle birlikte gösterir. |
 | Dilekçeyi sunmadan önce incelemek | [Dilekçe kontrolü](#dilekçeyi-sunmadan-önce) taslağı değiştirmeden süre, merci, ek ve atıf sorunlarını önem sırasına koyar. |
 | Haftayı planlamak | [Süre ve takvim araçları](#süre-hesabı-ve-takvime-aktarma) aday son günleri hesaplar, süreleri ve duruşmaları takvim dosyasına aktarır. |
@@ -239,7 +240,7 @@ Claude Code için [oturum başı ayarı](.claude/settings.json) etkinse `araclar
 50-takip/         sureler.md  durusmalar.md  gunluk.md  son-oturum.md  acik-konular.md
 60-buro/          Büro profili, tercihler, kontrol listeleri, politikalar
 docs/             Kaynak bağlama, ek kaynaklar, gizlilik düzeyleri ve toplu arama (ara.py), maskeleme, dış içerik güvenliği, yedekleme, güncelleme, UDF, otomasyon
-araclar/          denetle.py  ara.py  oturum_basi.py  guncelle.py  kanun_dizini.py  udf_metin.py  sure_hesapla.py  takvim.py  dilekce_kontrol.py  dosya_analiz.py  bagimsiz_inceleme.py  emsal_bul.py
+araclar/          denetle.py  ara.py  oturum_basi.py  guncelle.py  kanun_dizini.py  udf_metin.py  sure_hesapla.py  takvim.py  dilekce_kontrol.py  dosya_analiz.py  bagimsiz_inceleme.py  inceleme_degerlendirme.py  emsal_bul.py
 testler/          Betiklerin ve şablonun testleri
 ana-sayfa.md      Obsidian için canlı tablolar (Dataview)
 AGENTS.md         Ajanın uyacağı kurallar

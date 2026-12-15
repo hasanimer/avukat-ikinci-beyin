@@ -2,6 +2,8 @@
 
 Eski görüşü en başta okuyan biri, farkında olmadan onu doğrulayacak kanıtlar arayabilir. Bu akışta ilk görüşü ayrı alır, daha sonra eski itirazların hangilerinin hâlâ geçerli olduğunu sınarsınız.
 
+Bu ayrımın sonucu iyileştirip iyileştirmediğini ölçmek için [üç yöntemli kurgusal değerlendirmeyi](inceleme-degerlendirme.md) kullanabilirsiniz. Yerel araç model çağırmaz; insan puanlarını toplar ve eksik deneyleri başarı saymaz.
+
 ## Komut kullanmadan deneyin
 
 1. **Yeni ve ayrı bir oturum açın.** Kasanın dışında çalışın. Proje notlarına, diğer sohbetlere, kişisel belleğe ve bağlı araçlara erişim olmasın. Kasa içinde açılan oturum son çalışma notunu alabilir. Bu ayrımı sağlayamıyorsanız ilk görüşü bağımsız saymayın.
