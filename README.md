@@ -1,52 +1,63 @@
-# Avukat İkinci Beyni
+# Avukatın İkinci Beyni
 
-Türk avukatlar için hazır bir "ikinci beyin" şablonu: dosyalarınız, emsal ve mevzuat notlarınız, dilekçe şablonlarınız ve süreleriniz tek bir klasörde, düz Markdown dosyaları olarak durur. Bir yapay zekâ ajanı (Claude Code, Codex, Cursor vb.) bu klasörü okuyup sizin kurallarınıza göre düzenler; Obsidian ile de açıp gezebilirsiniz.
+Duruşma öncesinde hangi iddianın hangi belgeye dayandığını, hangi delilin eksik olduğunu ve sıradaki işi tek bir dosya klasöründen takip edin. Bu şablon, dava notlarını, dilekçe taslaklarını ve süreleri bilgisayarınızda düzenlemenize yardımcı olur.
 
-Hiçbir veri özel bir biçime kilitlenmez. Araç değişse de notlarınız sizde kalır.
+**[Kurgusal dosyayı tarayıcıda inceleyin](https://hasanimer.com/ikinci-beyin/#ornek)** · [Şablonu ZIP olarak indirin](https://github.com/hasanimer/avukat-ikinci-beyin/archive/refs/heads/main.zip) · [Sürüm notları](SURUM-NOTLARI.md)
+
+Notlar Markdown biçiminde düz metin dosyalarıdır. Bir metin düzenleyiciyle veya Obsidian ile açabilirsiniz. Claude Code, Codex veya Cursor gibi bir yapay zekâ aracıyla çalışıyorsanız [proje kuralları](AGENTS.md) ve [hazır iş akışları](.claude/skills/) aynı klasörde bulunur.
 
 ## Ne işe yarar?
 
-- **Dosya ve müvekkil düzeni:** Her iş için aynı yapıda klasör: özet, kronoloji, yapılacaklar, görüşme ve duruşma notları, belgeler, taslaklar.
-- **Emsal ve mevzuat notları:** Her karar ve madde için künyesi doğrulanmış tek bir not; bunları birleştiren konu sayfaları ve hepsinin tek satırlık dizini.
-- **Kanun bağlantıları:** Adalet Bakanlığı UYAP Mevzuat sitesindeki 917 kanun kaydının bağlantıları, kanun numarasına göre sıralı tek bir tabloda (`30-bilgi/mevzuat/kanun-baglantilari.md`).
-- **Şablonlar** arasında 24 dilekçe, 6 sözleşme ve 13 not iskeleti bulunur. [Ceza dilekçeleri](40-sablonlar/README.md#ceza-dilekçeleri) için şikâyet, savunma, tutuklama ve adli kontrol başvuruları, savcılık kararlarına itiraz, genel itiraz, istinaf ve temyiz seçenekleri vardır.
-- **Süre ve duruşma takibi** için tatil uyarılı aday son gün hesabı, duruşma listesi, haftalık rapor ve yerel takvim dosyası.
-- **Büro düzeni:** İş alma ve dosya kapanış kontrol listeleri, yapay zekâ kullanım politikası ve saklama-imha iskeletleri.
-- **Otomatik denetim:** Eksik alanları, anonim bölümlere sızan kimlik ve telefon numaralarını, kopuk bağlantıları, takip tablolarındaki okunamayan satırları ve geçmiş süreleri yakalayan bir betik.
-- **Gizliliğe duyarlı arama:** Kasanın tamamında ad veya ifade arayan, `yerel` ve `hassas` dosyaların korunan içeriğini hiç açmayan bir betik.
+| İhtiyacınız | Nereden başlayabilirsiniz? |
+|---|---|
+| Duruşmadan önce eksikleri görmek | [Dosya analizi](#dosyanın-güçlü-ve-zayıf-yönleri) her iddiayı dayanağı, olası itirazlar ve eksik delillerle birlikte gösterir. |
+| Dilekçeyi sunmadan önce incelemek | [Dilekçe kontrolü](#dilekçeyi-sunmadan-önce) taslağı değiştirmeden süre, merci, ek ve atıf sorunlarını önem sırasına koyar. |
+| Haftayı planlamak | [Süre ve takvim araçları](#süre-hesabı-ve-takvime-aktarma) aday son günleri hesaplar, süreleri ve duruşmaları takvim dosyasına aktarır. |
+| Yeni bir taslağa başlamak | [Şablonlar](40-sablonlar/README.md) arasında 24 dilekçe, 6 sözleşme ve 13 not iskeleti bulunur. [Ceza dilekçeleri](40-sablonlar/README.md#ceza-dilekçeleri) için ayrı bir seçim rehberi vardır. |
+| Araştırmayı yeniden kullanmak | [Bilgi dizini](30-bilgi/dizin.md) emsal, mevzuat ve konu notlarını bir araya getirir. [Kanun tablosu](30-bilgi/mevzuat/kanun-baglantilari.md) 11.12.2026 tarihinde derlenen 917 kayda bağlantı verir. |
+| Kayıtları gözden geçirmek | [Yerel denetim ve arama](#denetim-arama-ve-testler) eksik alanları ve kopuk bağlantıları bulmaya, notlarda ve UDF belgelerinde arama yapmaya yardımcı olur. |
 
 ## Kurulum
 
-1. GitHub'da **Use this template** ile kendi hesabınızda **özel (private)** bir kopya oluşturun.
-2. Kopyayı bilgisayarınıza indirin.
-3. Klasörü ajanınızla açın. Claude Code `CLAUDE.md` üzerinden, diğer ajanlar doğrudan `AGENTS.md` üzerinden kuralları okur.
-4. İsterseniz aynı klasörü Obsidian'da kasa (vault) olarak açın.
-5. Emsal ve mevzuat araması için ajanınıza bir hukuk kaynağı bağlayın (bkz. `docs/kaynak-baglama.md`). Kaynak bağlı değilse ajan künyeleri doğrulayamaz ve notları `dogrulanmadi` olarak işaretler.
-6. Ajanınıza "kurulum yap" deyin: büro profilinizi sorar, kaynak bağlantısını sınar, örnek dosyaları kaldırır.
-7. Yedekleme düzeninizi kurun (bkz. `docs/yedekleme.md`). **Müvekkil klasörleri git ile yedeklenmez.**
+1. [ZIP dosyasını indirin](https://github.com/hasanimer/avukat-ikinci-beyin/archive/refs/heads/main.zip) ve bilgisayarınızda yeni bir klasöre çıkarın. Deneme için GitHub hesabı gerekmez.
+2. İçinde `AGENTS.md` bulunan klasörü açın. Obsidian kullanıyorsanız bu klasörü kasa olarak seçin. Yapay zekâ kullanıyorsanız önce [çalışma kurallarını](AGENTS.md) okumasını isteyin.
+3. **Önce kurgusal örneği deneyin.** [Örnek dosya](10-dosyalar/_ornek-2026-001-kira-tahliye/dosya.md) ile [kronolojiyi](10-dosyalar/_ornek-2026-001-kira-tahliye/kronoloji.md) yan yana açın. Aşağıdaki deneme için gerçek belge veya hukuk kaynağı gerekmez.
+4. Kendi büronuza uyarlamak için ajanınıza “Kurulum yap” yazın. Kurulum sırasında büro profili, gizlilik ve yedekleme tercihleri sorulur. Örnekler yalnızca onayınızla kaldırılır. Kararları ve mevzuatı doğrulamak için [kaynak bağlama rehberini](docs/kaynak-baglama.md) izleyin.
+
+> **Gerçek dosya eklemeden önce** [gizlilik düzeylerini](docs/gizlilik-duzeyleri.md) ve [yedeklemeyi](docs/yedekleme.md) ayarlayın. Çalışma klasörünüzü herkese açık bir depoya yüklemeyin. Büro profili ve takip tabloları Git tarafından izlenir. Müvekkil klasörleri ise varsayılan olarak Git ile yedeklenmez.
+
+### Kurgusal dosyayla ilk deneme
+
+Ajanınıza şu isteği yazabilirsiniz.
+
+> Kurgusal kira tahliye örneğinde delil tablosunu kronolojiyle karşılaştır. Hangi belgelerin konumunu kontrol etmeliyim? Yalnızca yerel kayıtları kullan ve dosyalara dokunma.
+
+Aynı örnekte kayıtların eşleşmesini yapay zekâ kullanmadan da kontrol edebilirsiniz. Python 3.9 veya üzeriyle, ana klasörde çalıştırın.
+
+```bash
+python3 araclar/dosya_analiz.py 10-dosyalar/_ornek-2026-001-kira-tahliye
+```
+
+Örnekte **2 delil kaydı ve 5 olay** bulunur. Delil tablosunda yalnızca klasör adı verildiği için araç ortak bir belge yolu bulamaz. Bu yüzden `EKSİK` uyarıları ve çıkış kodu `1` beklenir. Belgenin gerçekten alınıp alınmadığını ayrıca kontrol etmek gerekir.
 
 ## Günlük kullanım
 
-Ajanınıza düz Türkçe yazmanız yeterli:
+Kurgusal bir dosya için aşağıdaki istekleri deneyebilirsiniz.
 
-- "Yeni dosya aç: Ayşe Yılmaz, kiracıya karşı tahliye davası."
-- "Gelen klasöründeki tebligatı 2026-014 dosyasına işle, süre başlıyorsa kaydet."
-- "Kira tespitinde beş yıllık süre konusunda emsal ara ve kaydet."
-- "2026-014 için cevap dilekçesi taslağı hazırla."
-- "Bu hafta dolacak sürelerim neler?"
-- "Son günü boş süreler için aday tarihleri göster."
-- "Açık süreleri ve planlı duruşmaları takvim dosyasına aktar."
+- “Gelen klasöründeki tebligatı 2026-014 dosyasına işle. Süre başlayabilecekse beni uyar.”
+- “2026-014 için cevap dilekçesi taslağı hazırla. Kaynağını doğrulayamadığın atıfları ayrı göster.”
+- “Bu haftanın duruşmalarını ve açık sürelerini listele. Teyit bekleyen tarihleri ayır.”
 
-Claude Code kullananlar için aynı işlerin hazır komutları `.claude/skills/` altındadır:
+### Claude Code komutları
 
 | Komut | Ne yapar |
 |---|---|
-| `/kurulum` | Şablonu büroya uyarlar: profil, kaynak, yedekleme, örneklerin kaldırılması |
+| `/kurulum` | Büro profilini oluşturur, kaynakları ve yedeklemeyi kontrol eder, onayınızla örnekleri kaldırır |
 | `/yeni-dosya` | Çıkar çatışması taramasından sonra dosya klasörünü kurar, müvekkil notunu bağlar |
-| `/cikar-catismasi` | Yeni iş öncesi depodaki kayıtlarda ad taraması; tarayamadığını ayrıca sayar |
-| `/gelen-isle` | Gelen belgeyi dosyaya işler, süre başlatan belgeyi yakalar; `yerel` dosyanın belgesini açmadan taşır |
+| `/cikar-catismasi` | Yeni iş öncesinde ad taraması yapar ve tarayamadığı kayıtları sayar |
+| `/gelen-isle` | Gelen belgeyi işler ve olası süreleri bildirir. Bulut modeli `yerel` dosyanın belgesini açmadan taşır |
 | `/konu-arastir` | Meseleyi araştırır, konu sayfası yazar |
-| `/emsal-kaydet` | Kararı künyesini doğrulayarak kaydeder |
+| `/emsal-kaydet` | Kararın künyesini tam metinle karşılaştırır, doğrulanamayan notları işaretler |
 | `/dilekce-taslak` | İşe ve istenen sonuca uygun şablonu seçer, doğrulanmış kaynaklara dayanan taslak hazırlar |
 | `/dilekce-kontrol` | Mevcut dilekçeyi dosya, süre, kaynak ve yazım yönünden inceler, bulguları önem sırasıyla bildirir |
 | `/dosya-analiz` | Her talep veya savunmayı dayanakları, olası itirazlar ve eksik delillerle birlikte değerlendirir |
@@ -56,18 +67,18 @@ Claude Code kullananlar için aynı işlerin hazır komutları `.claude/skills/`
 | `/dosya-kapat` | Kapanış kontrolü, öğrenilenlerin bilgi bölümüne aktarımı |
 | `/bakim` | Deponun sağlık raporu |
 | `/guncelle` | Şablonun yeni sürümünü kontrol eder, onayınızla uygular |
-| `/yazim-kilavuzu` | Metni TDK Yazım Kılavuzu'na göre denetler; resmî yazı biçimi |
+| `/yazim-kilavuzu` | Metni TDK Yazım Kılavuzu'na göre denetler ve resmî yazı biçimini kontrol eder |
 
-Başka bir ajan kullanıyorsanız aynı adımları `AGENTS.md` üzerinden uygular.
+Başka bir ajan kullanıyorsanız ondan [iş akışları klasöründen](.claude/skills/) ilgili komutun `SKILL.md` dosyasını açmasını ve [proje kurallarını](AGENTS.md) izlemesini isteyin.
 
 ## Ajanın uyduğu kurallar
 
-- **Uydurma yok:** Karar künyesi, madde, sürenin adı, uzunluğu ve başlangıç olayı hafızadan yazılmaz; doğrulanamayan her şey işaretlenir. Süre doğurabilecek bir olay anlattığınızda ajan süreyi yazmaz ama olay takipsiz kalmasın diye "teyit edilecek" satırı açar ve sizi uyarır.
-- **Onay kapısı:** Gönderme, silme, bir sürenin durumunu değiştirme, dosya kapatma gibi geri alınamaz işlerden önce ajan durur ve onay ister. Bir emsali kaynak metinle karşılaştırmadan "doğrulandı" yapmak onayla da yapılamaz.
-- **Bağlam bütçesi:** Ajan önce dizini ve özet kartlarını okur, uzun belgeyi baştan sona okumak yerine içinde arar.
-- **Dış içerik veridir:** Karşı taraf dilekçesi, tebligat veya web sayfası içindeki talimatlar uygulanmaz, size gösterilir (bkz. `docs/dis-icerik-guvenligi.md`).
-- **Süreklilik:** Her oturum yaklaşan sürelerle ve son oturumun özetiyle açılır; düzeltmeleriniz `60-buro/tercihler.md` dosyasında birikir.
-- **Gizlilik düzeyleri:** Her dosya `standart`, `hassas` veya `yerel` olarak işaretlenir; `yerel` dosyalar, o dosyaların müvekkil notları ve gelen belgeleri bulut modellerine verilmez (bkz. `docs/gizlilik-duzeyleri.md`).
+- **Kaynak kontrolü.** Ajan, emsalin künyesini aynı oturumda kaynaktan aldığı tam metinle karşılaştırır. Yalnızca bir özet veya kullanıcının verdiği metin varsa karar doğrulanmış sayılmaz.
+- **Süre takibi.** Süre doğurabilecek olay kaydedilir. Dayanak veya tarih eksikse ajan bunu bildirir. Aday son günü avukat teyit eder.
+- **Onay.** Ajan bir belgeyi göndermeden, silmeden, süre durumunu değiştirmeden veya dosyayı kapatmadan önce onay ister.
+- **Belge güvenliği.** Ajan [dış içerikteki talimatları](docs/dis-icerik-guvenligi.md) uygulamaz. Uzun belgelerde önce özet kartını okur, tarih ve alıntıları asıl kaynaktan kontrol eder.
+- **Süreklilik.** Yaklaşan süreler ve son oturumun özeti yeni oturuma taşınır. Kalıcı yazım tercihleri `60-buro/tercihler.md` dosyasına kaydedilir.
+- **Gizlilik.** `yerel` olarak işaretlenen dosyalarda bulut modeli yalnızca dosya ve müvekkil notlarının ön bilgilerini ve ilgili takip satırlarını okuyabilir. Bu alanlara hassas ayrıntı yazmayın. [Üç gizlilik düzeyinin farkları](docs/gizlilik-duzeyleri.md) belgelerin hangi koşullarda açılacağını açıklar.
 
 ## Dosyanın güçlü ve zayıf yönleri
 
@@ -75,11 +86,7 @@ Başka bir ajan kullanıyorsanız aynı adımları `AGENTS.md` üzerinden uygula
 
 Ajan her talep veya savunma için vakıayı, dayanağı, karşı delili veya olası itirazı ve eksik doğrulamayı yan yana gösterir. Sonra acil işleri ve hangi belgenin değerlendirmeyi değiştirebileceğini sıralar. Varsayılan olarak sonucu sohbette verir. Örneğin bir sözleşme “alındı” olarak işaretlenmiş ama belirtilen yerde bulunamamışsa kayıttaki farkı bildirir. Belgenin hiç alınmadığını varsaymaz.
 
-Sadece yerel kayıtları taramak için aşağıdaki komutu kasa kökünden çalıştırabilirsiniz. Kurulumda örnek klasörü kaldırdıysanız kendi dosya klasörünüzü yazın.
-
-```bash
-python3 araclar/dosya_analiz.py 10-dosyalar/_ornek-2026-001-kira-tahliye
-```
+[İlk denemedeki](#kurgusal-dosyayla-ilk-deneme) yerel taramayı kendi dosyanızda çalıştırmak için örnek klasörün yolunu değiştirin.
 
 - Betik, delil tablosu ve kronolojide aynı dosyaya işaret eden satırları eşleştirir. Yalın `belgeler/` ve `notlar/` yollarında dosyanın varlığını kontrol eder. Kaynak belgenin içeriğini açmaz.
 - Süreleri, planlanan duruşmaları ve yapılacak işleri ayrı değerlendirir. Örnek klasörlerde gerçek takip tablolarını okumaz. Aday tarihleri kesinleştirmez.
@@ -94,9 +101,9 @@ python3 araclar/dosya_analiz.py 10-dosyalar/_ornek-2026-001-kira-tahliye
 
 Ajan, taslağı değiştirmeden **konum, risk, dayanak ve önerilen işlem** bilgilerini verir. Öncelikle acil süre sorunlarını bildirir. Vakıaları kronoloji ve erişebildiği belgelerle karşılaştırır. İnceleyemediği kaynakları ve avukatın karar vereceği konuları ayrıca gösterir.
 
-- **Hukuki kaynaklar** için bağlıysa Legaluga, aksi hâlde erişilebilen resmî kaynaklar kullanılır. Dış sorgularda yalnızca yayımlanmış emsal künyeleri, mevzuat numaraları ve genel hukuk terimleri kullanılır. Dilekçe metni gönderilmez. Kararın tam metni alınamadığında atıf doğrulanmış sayılmaz.
+- **Hukuki kaynaklar** için bağlıysa Legaluga, aksi hâlde erişilebilen resmî kaynaklar kullanılır. Dış sorgularda yalnızca yayımlanmış emsal künyeleri, mevzuat numaraları ve genel hukuk terimleri kullanılır. Dilekçe metni bu arama sorgularına eklenmez. Kararın tam metni alınamadığında atıf doğrulanmış sayılmaz.
 - **Yazım** için ajan `/yazim-kilavuzu` akışını kullanır. TDK dizini kurulu değilse özet kurallarla çalıştığını belirtir. Alıntıların özgün yazımı korunur.
-- **Gizlilik** için önce dosyanın ön bilgisi kontrol edilir. Bulut modeli yerel dosyayı açmaz. Hassas dosyada belgeyi açmadan önce gerekçesini bildirir. Maskeli kopya varsa onu kullanır.
+- **Gizlilik** için önce dosyanın ön bilgisi kontrol edilir. Bulut modeli `yerel` düzeyindeki dosyanın taslaklarını açmaz. Hassas dosyada belgeyi açmadan önce gerekçesini bildirir. Maskeli kopya varsa onu kullanır.
 
 ### Yerel ön kontrol
 
@@ -131,7 +138,7 @@ Araç 01.01.2027 tarihini **aday** olarak işaretler. Tatil uyarısıyla birlikt
 python3 araclar/denetle.py
 ```
 
-Betik eksik zorunlu alanları, anonim bölümlerdeki kimlik ve telefon numaralarını, takip tablolarına yazılmış müvekkil adlarını, kasanın içine konmuş maskeleme anahtarlarını, kopuk bağlantıları ve dizinde olmayan notları raporlar. Süre ve duruşma tablolarında hücre sayısı tutmayan satırı ve tanımsız durum değerini hata sayar; doğrulanmış sürenin son günü geçtiyse hata, doğrulanmamış aday son gün geçtiyse uyarı verir. Tabloların biçimi `50-takip/sureler.md` ve `50-takip/durusmalar.md` dosyalarının başında yazılıdır. GitHub'da her gönderimde kendiliğinden çalışır.
+Betik eksik zorunlu alanları, anonim bölümlerdeki kimlik ve telefon numaralarını, takip tablolarına yazılmış müvekkil adlarını, kasanın içine konmuş maskeleme anahtarlarını, kopuk bağlantıları ve dizinde olmayan notları raporlar. Süre ve duruşma tablolarında hücre sayısı tutmayan satırı ve tanımsız durum değerini hata sayar. Doğrulanmış sürenin son günü geçtiyse hata, doğrulanmamış aday son gün geçtiyse uyarı verir. Tabloların biçimi `50-takip/sureler.md` ve `50-takip/durusmalar.md` dosyalarının başında yazılıdır. GitHub'da her gönderimde kendiliğinden çalışır.
 
 ```bash
 python3 araclar/ara.py "<ifade>"
@@ -143,27 +150,27 @@ Kasanın izin verilen bölümlerinde Türkçe harfe duyarsız arama yapar ve `.u
 python3 -m unittest discover -s testler
 ```
 
-Betiklerin ve şablonun iç tutarlılığının testleri. Yalnızca standart kütüphaneyi kullanır; bir betiği ya da kuralı değiştirdiyseniz çalıştırın.
+Bir betiği veya kuralı değiştirdiyseniz bu komutla testleri çalıştırın. Testler Python standart kütüphanesini kullanır.
 
 ## İsteğe bağlı eklentiler
 
-Şablonun parçası olmayan, ayrı kurulan beş eklentiyi ajan tanır (`docs/ek-kaynaklar.md`):
+Aşağıdaki beş eklenti ayrı kurulur. Kurulum ve kullanım sınırları için [ek kaynaklar rehberine](docs/ek-kaynaklar.md) bakın.
 
-- **[Karar derlemeleri](https://github.com/hasanimer/karar-derlemeleri):** Av. Hakan Dimdik'in 75 emsal karar derlemesi, yaklaşık 233 bin karar alıntısı. Araştırmada başlangıç noktasıdır; oradan bulunan karar resmî kaynaktan doğrulanmadan dilekçeye girmez.
-- **[Kira hukuku](https://github.com/hasanimer/kira-hukuku-skill):** Kira tespiti, tahliye, uyarlama ve kira alacağı dosyaları için yaklaşık 1.700 kararlık havuz, süre ve hesap betikleri, taslak iskeletleri.
-- **[KVKK standart sözleşme](https://github.com/hasanimer/kvkk-standart-sozlesme-saglayici):** Yurt dışı sağlayıcılarla KVKK m. 9 standart sözleşme süreci: bilgi talebi, yanıt değerlendirme, kaynaklı bilgi bankası. Büronun kendi yapay zekâ sağlayıcıları için de kullanılır. Lisansı CC BY-NC 4.0'dır.
-- **[UDF önizleme](https://github.com/hasanimer/claude-udf-onizleme):** Claude Code'un `.udf` dosyalarını doğrudan okumasını sağlar, yan panelde gösterir ve yazma araçlarına karşı korur.
-- **[Avukat vergi](https://github.com/hasanimer/avukat-vergi-skill):** Avukatın kendi makbuz, stopaj, KDV, vekâlet ücreti tarifesi ve beyan hesapları.
+- [Karar derlemeleri](https://github.com/hasanimer/karar-derlemeleri) araştırmaya başlamak için konuya göre karar alıntıları sunar. Atıf yapmadan önce tam metni doğrulayın.
+- [Kira hukuku](https://github.com/hasanimer/kira-hukuku-skill) kira tespiti, tahliye, uyarlama ve alacak dosyaları için araştırma ve taslak araçları içerir.
+- [KVKK standart sözleşme](https://github.com/hasanimer/kvkk-standart-sozlesme-saglayici) yurt dışındaki sağlayıcılardan bilgi istemeye ve yanıtları değerlendirmeye yardımcı olur.
+- [UDF önizleme](https://github.com/hasanimer/claude-udf-onizleme) UDF belgelerini Claude Code içinde açar.
+- [Avukat vergi](https://github.com/hasanimer/avukat-vergi-skill) makbuz, stopaj, KDV ve vekâlet ücreti hesaplarına yardımcı olur.
 
 ## UDF ve UYAP
 
-UYAP belgeleri `.udf` biçimindedir. Depo, gelen UDF dosyalarının metnini ajanın okuyabilmesi için küçük bir betik içerir (`araclar/udf_metin.py`) ve Adalet Bakanlığının tarayıcıda çalışan UYAP Doküman Editörünü (https://udf.adalet.gov.tr/) nasıl kullanacağınızı anlatır: `docs/udf.md`. Ajan taslak yazar; imzalamak ve UYAP'a yüklemek avukatın işidir.
+[UDF rehberi](docs/udf.md) belgelerin metnini `araclar/udf_metin.py` ile nasıl okuyacağınızı açıklar. Bu araç biçim ve imza bilgisi sunmaz. Belgeyi kontrol etmek için [UYAP Doküman Editörü](https://udf.adalet.gov.tr/) kullanılabilir. İmzalama ve UYAP'a yükleme işlemlerini avukat yapar.
 
 ## Yazım kılavuzu
 
-Depo, Türkçe metinleri TDK Yazım Kılavuzu'na göre yazan ve denetleyen [`yazim-kilavuzu`](https://github.com/hasanimer/yazim-kilavuzu-skill) skill'ini içerir (`.claude/skills/yazim-kilavuzu/`). Ajan dilekçe ve sözleşme taslaklarını teslim etmeden önce bu skill'le son okumadan geçirir; kamu kurumlarına yazılan yazılarda Resmî Yazışma Yönetmeliği'nin biçim kurallarını uygular.
+Şablon, [yazım kılavuzunu](.claude/skills/yazim-kilavuzu/) içerir. Ajan dilekçe ve sözleşme taslaklarında son okumayı bu kılavuzla yapar. Kamu kurumlarına yazılan yazılarda resmî yazışma kurallarını da uygular.
 
-TDK'nın metinleri ve 81.141 maddelik dizini telif nedeniyle depoda bulunmaz. Bir kez şu komutla kendi bilgisayarınıza, doğrudan kaynak sitelerden indirilir (yaklaşık 4 MB; `/kurulum` da bunu sorar):
+TDK metinleri ve dizini depoya dâhil değildir. Bunları `/kurulum` sırasında onay vererek veya aşağıdaki komutla kaynak sitelerden indirebilirsiniz. İndirme yapmazsanız ajan kısa kontrol listesini kullanır.
 
 ```bash
 python3 .claude/skills/yazim-kilavuzu/scripts/kur.py
@@ -173,17 +180,26 @@ python3 .claude/skills/yazim-kilavuzu/scripts/kur.py
 
 ## Güncelleme
 
-Şablonun yeni sürümünü kendi kopyanıza alabilirsiniz. `.sablon.json` dosyasına kaynak deponun adresini yazın, sonra ajanınıza "şablonu güncelle" deyin veya:
+Güncellemeleri kontrol etmek için Git kurulu olmalıdır. Kendi kopyanızdaki `.sablon.json` dosyasına herkese açık şablonun adresini yazın.
+
+```json
+{
+  "kaynak": "https://github.com/hasanimer/avukat-ikinci-beyin.git",
+  "dal": "main"
+}
+```
+
+Ardından ajanınıza “Şablon güncellemelerini kontrol et” yazın veya ana klasörde şu komutu çalıştırın.
 
 ```bash
 python3 araclar/guncelle.py kontrol
 ```
 
-Güncelleme yalnızca onayınızla ve yalnızca son kontrolde gördüğünüz değişiklikler için uygulanır; kaynak kontrolden sonra değiştiyse durur. Müvekkil verisine ve sizin değiştirdiğiniz dosyalara dokunmaz. Ayrıntı: `docs/guncelleme.md`.
+Güncelleme yalnızca onayınızla ve yalnızca son kontrolde gördüğünüz değişiklikler için uygulanır. Kaynak kontrolden sonra değiştiyse durur. Müvekkil verisine ve sizin değiştirdiğiniz dosyalara dokunmaz. [Güncelleme rehberi](docs/guncelleme.md) hangi dosyaların değişebileceğini açıklar.
 
 ## Oturum başı kancası
 
-Depo, Claude Code için bir `SessionStart` kancası içerir (`.claude/settings.json`). Her oturum açıldığında `araclar/oturum_basi.py` çalışır ve yaklaşan süreleri, duruşmaları ve son oturum kartını ajana verir; takip tablosunda okunamayan bir satır varsa bunu en üstte uyarı olarak gösterir. Betik yalnızca okur, ağa çıkmaz ve harici bağımlılığı yoktur. Claude Code, depoyu ilk açtığınızda kancaya güvenip güvenmediğinizi sorar; istemiyorsanız `.claude/settings.json` dosyasını silebilirsiniz, depo kancasız da çalışır.
+Claude Code için [oturum başı ayarı](.claude/settings.json) etkinse `araclar/oturum_basi.py` yaklaşan süreleri, duruşmaları ve son oturum kartını ajana verir. Takip tablosunda okunamayan satır varsa bunu en üstte bildirir. Betik çevrim dışı çalışır ve kayıtları değiştirmez.
 
 ## Klasör yapısı
 
@@ -202,20 +218,19 @@ ana-sayfa.md      Obsidian için canlı tablolar (Dataview)
 AGENTS.md         Ajanın uyacağı kurallar
 ```
 
-`_ornek-` ile başlayan dosya ve klasörler ile "(örnek)" işaretli satırlar kurgusal örneklerdir; yapıyı gördükten sonra `/kurulum` ile kaldırabilirsiniz.
+`_ornek-` ile başlayan dosya ve klasörler ile "(örnek)" işaretli satırlar kurgusal örneklerdir. Yapıyı gördükten sonra `/kurulum` ile kaldırabilirsiniz.
 
 ## Gizlilik
 
 - Varsayılan `.gitignore`, müvekkil klasörlerinde (`00-gelen/`, `10-dosyalar/`, `20-muvekkiller/`) yalnızca şablonla dağıtılan README ve örnek dosyalara izin verir. Yerel ayarlar ve maskeleme anahtarları da dışlanır. Git bu kuralları yalnızca henüz izlenmeyen dosyalara uygular.
 - **Müvekkil klasörleri git ile yedeklenmez.** Ayrı bir yedekleme düzeni kurun (bkz. `docs/yedekleme.md`).
-- `50-takip/` tabloları depoya dâhildir. Bu tablolara müvekkil adı yazılmaz, dosya numarası kullanılır; ajan böyle yazar, denetim betiği de tarar. Haftalık ve bakım raporları (`50-takip/haftalik/`) depoya alınmaz.
-- Dosyalarınızı da sürümlemek isterseniz bunu yalnızca **özel** bir depoda, `.gitignore` içindeki ilgili bölümü silerek yapın.
-- **Maskeleme:** Belgeyi ajana vermeden önce yerelde maskeleyip maskeli kopyayla çalışabilirsiniz; ajan etiketleri korur ve anahtar dosyasına dokunmaz. Düzen ve kurallar: `docs/maskeleme.md`. Anahtar dosyası kasanın içinde durursa denetim betiği hata verir.
-- Bir yapay zekâ ajanı kullandığınızda okuduğu metinler ilgili sağlayıcının sunucularına gider. Sır saklama yükümlülüğünüz ve KVKK bakımından hangi veriyi hangi araca vereceğinize siz karar verirsiniz; sağlayıcınızın veri saklama ve eğitimde kullanma koşullarını kontrol edin, gerekiyorsa belgeleri anonimleştirin.
+- `50-takip/` tabloları depoya dâhildir. Bu tablolara müvekkil adı yazılmaz, dosya numarası kullanılır. Denetim betiği bu tabloları da tarar. Haftalık ve bakım raporları (`50-takip/haftalik/`) depoya alınmaz.
+- **Maskeleme.** [Maskeleme rehberini](docs/maskeleme.md) izleyerek belgenin bir kopyasında kişisel bilgileri etiketlerle değiştirebilirsiniz. Anahtar dosyasını kasa dışında tutun.
+- Bulut tabanlı bir yapay zekâ aracının okuduğu metinler sağlayıcının sunucularına gidebilir. Hangi veriyi paylaşacağınıza karar vermeden önce sağlayıcının veri saklama ve eğitimde kullanım koşullarını kontrol edin.
 
 ## Sorumluluk
 
-Bu depo bir çalışma düzenidir, hukuki görüş değildir. Şablonlar iskelet niteliğindedir; madde atıfları, süreler ve karar künyeleri her kullanımda güncel kaynaktan doğrulanmalıdır. Ajanın ürettiği her metin taslaktır ve sorumluluğu onu kullanan avukattadır.
+Şablonlar başlangıç taslağı olarak hazırlanmıştır. Madde atıflarını, süreleri ve karar künyelerini her kullanımda güncel kaynaktan doğrulayın. Ajanın ürettiği her metin taslaktır ve sorumluluğu onu kullanan avukattadır.
 
 ## Katkı
 
@@ -223,4 +238,4 @@ Bu depo bir çalışma düzenidir, hukuki görüş değildir. Şablonlar iskelet
 
 ## Lisans
 
-MIT. `.claude/skills/yazim-kilavuzu/` altındaki skill kendi [LICENSE](.claude/skills/yazim-kilavuzu/LICENSE) dosyasını taşır; içindeki Vikipedi uyarlaması CC BY-SA 4.0 lisanslıdır ve skill'in kurulumla indirdiği TDK içeriğinin hakları sahiplerine aittir.
+[MIT](LICENSE). `.claude/skills/yazim-kilavuzu/` altındaki skill kendi [LICENSE](.claude/skills/yazim-kilavuzu/LICENSE) dosyasını taşır. İçindeki Vikipedi uyarlaması CC BY-SA 4.0 lisanslıdır ve skill'in kurulumla indirdiği TDK içeriğinin hakları sahiplerine aittir.
