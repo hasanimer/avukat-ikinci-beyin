@@ -2,6 +2,11 @@
 
 Her sürüm bir başlıktır; en yeni en üstte. `araclar/guncelle.py kontrol` kurulu sürümden yeni olan başlıkları gösterir.
 
+## 0.16.0
+- **`/emsal-bul`** dosya, konu veya yayımlanmış karar künyesiyle arama yapar. Lehe, aleyhe ve karma sonuçları dosyayla karşılaştırır. Tam metnine erişilemeyen veya künyesi çelişen kararları ayrı gösterir.
+- **Yerel tarama** için `araclar/emsal_bul.py` eklendi. Benzer kayıtları bir araya getirir, farklı daireleri ayırır ve çelişkileri bildirir. Dosyalara yazmaz.
+- Arama ile kalıcı kayıt istekleri ayrıldı. Dosya analizi ihtiyaç hâlinde emsal arama akışını kullanır. Mevcut notları dönüştürmek gerekmez.
+
 ## 0.15.0
 - **`/dosya-analiz`** dosyayı talep ve savunma bazında değerlendirir. Güçlü ve zayıf yönleri, olası karşı görüşleri ve delil boşluklarını kaynaklarıyla gösterir. Öncelikli işleri ve incelenemeyen hususları ayrı bildirir.
 - **`araclar/dosya_analiz.py`** delil tablosu ile kronolojideki ortak kaynak yollarını ve eksik kayıtları tarar. Görev tarihlerini, açık süreleri ve duruşmaları ayırır. Dosya içeriklerini değiştirmez.

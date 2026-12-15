@@ -157,6 +157,7 @@ Her iş akışının adımları `.claude/skills/<ad>/SKILL.md` dosyasındadır. 
 | Gelen belgeyi işleme | `gelen-isle` |
 | Çıkar çatışması taraması | `cikar-catismasi` |
 | Hukuki araştırma, konu sayfası | `konu-arastir` |
+| Dosya veya konu için lehe ve aleyhe emsal bulma, künye kontrolü | `emsal-bul` |
 | Emsal kaydetme | `emsal-kaydet` |
 | Dilekçe ve sözleşme taslağı | `dilekce-taslak` |
 | Mevcut dilekçenin sunum öncesi kontrolü ve risk raporu | `dilekce-kontrol` |
