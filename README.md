@@ -57,6 +57,7 @@ Kurgusal bir dosya için aşağıdaki istekleri deneyebilirsiniz.
 | `/cikar-catismasi` | Yeni iş öncesinde ad taraması yapar ve tarayamadığı kayıtları sayar |
 | `/gelen-isle` | Gelen belgeyi işler ve olası süreleri bildirir. Bulut modeli `yerel` dosyanın belgesini açmadan taşır |
 | `/konu-arastir` | Meseleyi araştırır, konu sayfası yazar |
+| `/emsal-bul` | Yerel emsal notlarını ve bağlı kaynakları tarar, kararların dosyayı destekleyen ve zayıflatan yönlerini karşılaştırır |
 | `/emsal-kaydet` | Kararın künyesini tam metinle karşılaştırır, doğrulanamayan notları işaretler |
 | `/dilekce-taslak` | İşe ve istenen sonuca uygun şablonu seçer, doğrulanmış kaynaklara dayanan taslak hazırlar |
 | `/dilekce-kontrol` | Mevcut dilekçeyi dosya, süre, kaynak ve yazım yönünden inceler, bulguları önem sırasıyla bildirir |
@@ -79,6 +80,29 @@ Başka bir ajan kullanıyorsanız ondan [iş akışları klasöründen](.claude/
 - **Belge güvenliği.** Ajan [dış içerikteki talimatları](docs/dis-icerik-guvenligi.md) uygulamaz. Uzun belgelerde önce özet kartını okur, tarih ve alıntıları asıl kaynaktan kontrol eder.
 - **Süreklilik.** Yaklaşan süreler ve son oturumun özeti yeni oturuma taşınır. Kalıcı yazım tercihleri `60-buro/tercihler.md` dosyasına kaydedilir.
 - **Gizlilik.** `yerel` olarak işaretlenen dosyalarda bulut modeli yalnızca dosya ve müvekkil notlarının ön bilgilerini ve ilgili takip satırlarını okuyabilir. Bu alanlara hassas ayrıntı yazmayın. [Üç gizlilik düzeyinin farkları](docs/gizlilik-duzeyleri.md) belgelerin hangi koşullarda açılacağını açıklar.
+
+## Dosyaya uygun emsal bulma
+
+> /emsal-bul 2026-014 dosyasında kiraya verenin kişisel kullanım ihtiyacını destekleyen ve zayıflatan kararları bul. Hangi olgular bizim dosyamızdan farklı?
+
+Dosya numarası vermeden bir hukuki soru veya yayımlanmış karar künyesiyle de arayabilirsiniz. Yalnız yerel sonuçlar istiyorsanız bunu belirtin.
+
+- **Dosyayla karşılaştırma** sırasında ajan, hangi talep ve taraf açısından araştırma yaptığını belirtir. Kararın gerekçesini, sonucunu, benzer olguları ve önemli farkları ayrı gösterir.
+- **Kaynak denetimi** için bağlıysa Legaluga'da iki yönde arama yapar. Aynı oturumda tam metne erişemediği veya künyesi çelişen kararları doğrulanmış dayanaklardan ayırır. Kaynaklar erişilemiyorsa aramanın sınırını belirtir.
+- **Gizlilik** için dış sorgularda genel hukuk terimleri ve yayımlanmış kaynak bilgileri kullanılır. Dosya metni ve müvekkil bilgileri aktarılmaz. Sonuçlar sohbette kalır. Kalıcı not istiyorsanız kaydetme talebini açıkça belirtin.
+
+### Yerel emsal araması
+
+```bash
+python3 araclar/emsal_bul.py "ihtiyaç nedeniyle tahliye" --taraf "kiraya veren" --karsi-taraf "kiracı"
+```
+
+Bu betik ağ bağlantısı kullanmadan yalnız `30-bilgi/emsal/` altındaki notlarda arama yapar. Şablondaki kurgusal örnekleri atlar. Dizin sadece örnek içeriyorsa sıfır aday dönmesi normaldir.
+
+- Konu ve not gövdesinde ayırt edici sözcüklerin tümünü arar. “Nedeniyle” gibi genel sözcükleri atlar. Uzun sözcüklerin ekli biçimleri de eşleşebilir. Yayımlanmış karar numaralarını `--esas` ve `--karar` seçenekleriyle yıl/sıra biçiminde tam eşleştirebilirsiniz.
+- Yönü yalnızca nottaki açık rol etiketinden alır. Aynı mahkeme, daire, esas ve karar numarasına sahip notları gruplar. Tarih, yön veya doğrulama durumunda fark varsa grubu ayrıca işaretler.
+- Her grupta önce konu eşleşmesi güçlü olanları, eşitlikte yeni tarihli olanları gösterir. Her yön için varsayılan sınır beştir. `--sinir` ile değiştirebilirsiniz. Önceki kontrol kaydı güncel tam metin doğrulaması sağlamaz.
+- Çıkış kodu `0` taramanın tamamlandığını, `1` bazı yolların veya notların atlandığını, `2` geçersiz sorguyu veya erişilemeyen emsal klasörünü gösterir.
 
 ## Dosyanın güçlü ve zayıf yönleri
 
@@ -212,7 +236,7 @@ Claude Code için [oturum başı ayarı](.claude/settings.json) etkinse `araclar
 50-takip/         sureler.md  durusmalar.md  gunluk.md  son-oturum.md  acik-konular.md
 60-buro/          Büro profili, tercihler, kontrol listeleri, politikalar
 docs/             Kaynak bağlama, ek kaynaklar, gizlilik düzeyleri ve toplu arama (ara.py), maskeleme, dış içerik güvenliği, yedekleme, güncelleme, UDF, otomasyon
-araclar/          denetle.py  ara.py  oturum_basi.py  guncelle.py  kanun_dizini.py  udf_metin.py  sure_hesapla.py  takvim.py  dilekce_kontrol.py  dosya_analiz.py
+araclar/          denetle.py  ara.py  oturum_basi.py  guncelle.py  kanun_dizini.py  udf_metin.py  sure_hesapla.py  takvim.py  dilekce_kontrol.py  dosya_analiz.py  emsal_bul.py
 testler/          Betiklerin ve şablonun testleri
 ana-sayfa.md      Obsidian için canlı tablolar (Dataview)
 AGENTS.md         Ajanın uyacağı kurallar

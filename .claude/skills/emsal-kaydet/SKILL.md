@@ -1,6 +1,6 @@
 ---
 name: emsal-kaydet
-description: Bir kararı künyesini doğrulayarak emsal notu olarak kaydeder ve ilgili konu sayfasına bağlar. Kullanıcı "emsal kaydet", "bu kararı kaydet", "emsal ara ve kaydet", bir karar künyesi veya karar metni verdiğinde kullan.
+description: Bir kararı künyesini doğrulayarak emsal notu olarak kaydeder ve ilgili konu sayfasına bağlar. Açıkça kayıt veya güncelleme istendiğinde kullan. Arama da istenmişse önce emsal-bul ile adayları incele. Yalnızca arama ve künye kontrolü için emsal-bul kullan.
 ---
 
 # Emsal kaydetme

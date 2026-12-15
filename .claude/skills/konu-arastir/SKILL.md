@@ -1,6 +1,6 @@
 ---
 name: konu-arastir
-description: Bir hukuki meseleyi araştırıp konu sayfası oluşturur veya günceller; bulunan kararları emsal notu olarak kaydeder. Kullanıcı "araştır", "bu konuda emsal var mı", "konu sayfası oluştur", "hukuki araştırma yap" dediğinde kullan.
+description: Bir hukuki meseleyi araştırıp konu sayfası oluşturur veya günceller; bulunan kararları emsal notu olarak kaydeder. Konu sayfası oluşturan veya güncelleyen araştırmalarda kullan. Yalnızca emsal araması ve karar karşılaştırması için emsal-bul kullan.
 ---
 
 # Konu araştırması
