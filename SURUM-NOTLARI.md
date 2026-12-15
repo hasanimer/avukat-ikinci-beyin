@@ -2,6 +2,10 @@
 
 Her sürüm bir başlıktır; en yeni en üstte. `araclar/guncelle.py kontrol` kurulu sürümden yeni olan başlıkları gösterir.
 
+## 0.17.0
+- **[Bağımsız inceleme](docs/bagimsiz-inceleme.md)** seçilen belgelerin ilk okumasını eski itirazlarla karşılaştırmadan ayırır. Kasa dışındaki ilk oturumun nasıl hazırlanacağı açıklandı.
+- **`araclar/bagimsiz_inceleme.py`** yalnızca seçilen maskeli metinleri işler. İlk belgenin veya eklerinin metni, seçimi ya da sırası değiştiğinde karşılaştırmayı durdurur.
+
 ## 0.16.0
 - **`/emsal-bul`** dosya, konu veya yayımlanmış karar künyesiyle arama yapar. Lehe, aleyhe ve karma sonuçları dosyayla karşılaştırır. Tam metnine erişilemeyen veya künyesi çelişen kararları ayrı gösterir.
 - **Yerel tarama** için `araclar/emsal_bul.py` eklendi. Benzer kayıtları bir araya getirir, farklı daireleri ayırır ve çelişkileri bildirir. Dosyalara yazmaz.
