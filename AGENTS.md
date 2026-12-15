@@ -49,6 +49,12 @@ Kullanıcının o işlem için açıkça verdiği talimat ("2026-014'ü kapat", 
 
 Okuma, arama, not ve taslak yazma, `00-gelen/` içindeki öğeyi yerine taşıma onay gerektirmez.
 
+## Bağımsız ilk okuma
+
+Kullanıcı “bağımsız incele”, “eski notlardan etkilenmeden bak” veya “kör okuma” dediğinde dosya özetini okuma adımından önce dur. Proje oturumuna daha önce bilgi girmiş olabilir. Yeni sohbetin tek başına geçmişi kapattığını varsayma. Dosya notlarını ve eski yorumları açma. [Bağımsız inceleme rehberindeki](docs/bagimsiz-inceleme.md) ilk adımı anlat. İlk incelemeyi, kasaya ve geçmişe erişimi olmayan ayrı bir oturumda yaptır. Aynı oturumda unutma sözü vererek bağımsızlık iddia etme. Gizlilik ve süre uyarıları geçerlidir.
+
+Kullanıcı ilk yanıtı sakladıktan sonra isterse karşılaştırmaya geç. Kapsamı ve belge sürümlerini yeniden kontrol et. İlk yanıtı koru, değişen bulguların dayanaklarını ayrıca göster. Seçilmeyen veya okunamayan belgeleri incelenmiş sayma.
+
 ## Bağlam bütçesi
 
 Depo büyüdükçe her şeyi okumak hem pahalı hem hataya açıktır. Ajan az okuyup doğru okur:

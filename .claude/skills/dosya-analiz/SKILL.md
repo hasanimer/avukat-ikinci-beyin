@@ -7,6 +7,8 @@ description: Mevcut dosyanın güçlü ve zayıf yönlerini, karşı tarafın ol
 
 Avukata iç değerlendirme sun. Hangi sonucun hangi bilgiye dayandığını ve hangi yeni belgenin değerlendirmeyi değiştirebileceğini göster. Kazanma yüzdesi, puan veya sonuç garantisi verme.
 
+**Bağımsız inceleme istenirse** aşağıdaki olağan akışa başlamadan dur. Eski notları açma. `AGENTS.md` içindeki “Bağımsız ilk okuma” kuralını ve `docs/bagimsiz-inceleme.md` rehberini uygula.
+
 ## Kapsam ve erişim
 
 1. Büro dosya numarasını veya klasörü kesinleştir. Benzer adlardan seçim yapma. Birden çok eşleşmede ayırt edici dosya numarasını sor. Yalnız paylaşılan bir metin varsa onunla sınırlı çalış. Analizin tarihini ve varsa kullanıcının özel sorusunu belirt.

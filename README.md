@@ -10,6 +10,7 @@ Notlar Markdown biçiminde düz metin dosyalarıdır. Bir metin düzenleyiciyle 
 
 | İhtiyacınız | Nereden başlayabilirsiniz? |
 |---|---|
+| Eski yorumların ilk okumayı yönlendirmesini önlemek | [Bağımsız incelemeyle](docs/bagimsiz-inceleme.md) önce seçilen belgeleri okuyun. İlk yanıtı saklayıp eski itirazları sonradan karşılaştırın. |
 | Duruşmadan önce eksikleri görmek | [Dosya analizi](#dosyanın-güçlü-ve-zayıf-yönleri) her iddiayı dayanağı, olası itirazlar ve eksik delillerle birlikte gösterir. |
 | Dilekçeyi sunmadan önce incelemek | [Dilekçe kontrolü](#dilekçeyi-sunmadan-önce) taslağı değiştirmeden süre, merci, ek ve atıf sorunlarını önem sırasına koyar. |
 | Haftayı planlamak | [Süre ve takvim araçları](#süre-hesabı-ve-takvime-aktarma) aday son günleri hesaplar, süreleri ve duruşmaları takvim dosyasına aktarır. |
@@ -105,6 +106,8 @@ Bu betik ağ bağlantısı kullanmadan yalnız `30-bilgi/emsal/` altındaki notl
 - Çıkış kodu `0` taramanın tamamlandığını, `1` bazı yolların veya notların atlandığını, `2` geçersiz sorguyu veya erişilemeyen emsal klasörünü gösterir.
 
 ## Dosyanın güçlü ve zayıf yönleri
+
+**Bağımsız görüş istiyorsanız** ilk incelemeyi kasa dışında, önceki notlara erişimi olmayan bir oturumda yapın. [İki aşamalı örnek](docs/bagimsiz-inceleme.md) ek rapordaki bir hesabı önce dayanaklarıyla, sonra eski itirazla sınar. `araclar/bagimsiz_inceleme.py` seçtiğiniz maskeli metinlerden bu iki adım için ayrı girdi hazırlar. Normal dosya analizi aşağıdaki gibi çalışmaya devam eder.
 
 > /dosya-analiz 2026-014 dosyasında hangi iddiamız hangi belgeye dayanıyor? Karşı taraf neye itiraz edebilir? Önce hangi belgeyi istemeliyim?
 
@@ -236,7 +239,7 @@ Claude Code için [oturum başı ayarı](.claude/settings.json) etkinse `araclar
 50-takip/         sureler.md  durusmalar.md  gunluk.md  son-oturum.md  acik-konular.md
 60-buro/          Büro profili, tercihler, kontrol listeleri, politikalar
 docs/             Kaynak bağlama, ek kaynaklar, gizlilik düzeyleri ve toplu arama (ara.py), maskeleme, dış içerik güvenliği, yedekleme, güncelleme, UDF, otomasyon
-araclar/          denetle.py  ara.py  oturum_basi.py  guncelle.py  kanun_dizini.py  udf_metin.py  sure_hesapla.py  takvim.py  dilekce_kontrol.py  dosya_analiz.py  emsal_bul.py
+araclar/          denetle.py  ara.py  oturum_basi.py  guncelle.py  kanun_dizini.py  udf_metin.py  sure_hesapla.py  takvim.py  dilekce_kontrol.py  dosya_analiz.py  bagimsiz_inceleme.py  emsal_bul.py
 testler/          Betiklerin ve şablonun testleri
 ana-sayfa.md      Obsidian için canlı tablolar (Dataview)
 AGENTS.md         Ajanın uyacağı kurallar
