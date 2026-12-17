@@ -8,6 +8,7 @@ description: Doğrulanmış kaynaklara dayanarak dilekçe, ihtarname veya sözle
 1. Dosyanın `dosya.md`, `kronoloji.md`, son duruşma notu ve cevap verilecek belgeyi (karşı taraf dilekçesi, karar) oku.
 2. `60-buro/tercihler.md` ve `60-buro/buro-profili.md` dosyalarını oku; üslup, başlık ve imza bloğu buradan gelir.
 3. `40-sablonlar/` altından uygun şablonu seç. Büronun kendi şablonu varsa onu tercih et. Uygun şablon yoksa en yakın iskeleti uyarlayıp bunu belirt.
+   - Sözleşmeyi kullanıcıyla soru sorarak hazırlamak daha uygunsa `sozlesme-sihirbazi` akışını öner.
    - Ceza işlerinde (eski kayıtlarda `is_turu: dava` olabilir) `40-sablonlar/README.md` içindeki seçim tablosunu kullan. Evreyi, sıfatı, varsa kararın türünü ve istenen sonucu kontrol et. Ceza istinafı ve temyizinde hukuk dairesine hitap eden şablonları kullanma.
    - Şikâyette fiil tarihini, fiilin ve failin kimliğinin öğrenildiği tarihleri ayrı kaydet. Bilinmeyen tarihi tahmin etme. Şikâyete bağlı hakarette üst sınırı ve geçiş hükmünü incele.
    - Savunmada iddianameyi, duruşma tutanağını ve varsa mütalaayı karşılaştır. CMK m. 226 söz konusuysa bildirimleri, süre talebini ve ara kararı denetle. Gerekmiyorsa ek savunma bölümünü çıkar.

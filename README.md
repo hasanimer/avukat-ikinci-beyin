@@ -62,6 +62,7 @@ Kurgusal bir dosya için aşağıdaki istekleri deneyebilirsiniz.
 | `/emsal-bul` | Yerel emsal notlarını ve bağlı kaynakları tarar, kararların dosyayı destekleyen ve zayıflatan yönlerini karşılaştırır |
 | `/emsal-kaydet` | Kararın künyesini tam metinle karşılaştırır, doğrulanamayan notları işaretler |
 | `/dilekce-taslak` | İşe ve istenen sonuca uygun şablonu seçer, doğrulanmış kaynaklara dayanan taslak hazırlar |
+| `/sozlesme-sihirbazi` | Sözleşmeyi soru sorarak hazırlar, boş kalan bölümleri açık soru olarak gösteren bir taslak üretir |
 | `/dilekce-kontrol` | Mevcut dilekçeyi dosya, süre, kaynak ve yazım yönünden inceler, bulguları önem sırasıyla bildirir |
 | `/dosya-analiz` | Her talep veya savunmayı dayanakları, olası itirazlar ve eksik delillerle birlikte değerlendirir |
 | `/dosya-ozet` | Dosya durumu ve müvekkil bilgilendirme taslağı |
@@ -145,6 +146,23 @@ python3 araclar/dilekce_kontrol.py "10-dosyalar/<dosya>/taslaklar/<ad>.md"
 Betik tek bir Markdown taslağını okur. Boş alanları, açık soruları, geçersiz tarihleri, esas numarası farkını, ceza dosyasında hukuk merciine hitabı ve açık süre kayıtlarını tarar. Aynı dosyada birden çok işlem varsa tarih seçmez. Aynı satırdaki E. ve K. numaralarını anonim emsal notlarıyla eşleştirir. TDK dizini varsa sık karışan beş sözcük ve ifadenin yalın biçimlerini kontrol eder.
 
 Betik ağa çıkmaz, dosyaları değiştirmez ve rapora taslak metnini yazmaz. Yerel veya gizliliği belirsiz dosyaları ve simgesel bağları açmaz. Çıkış kodu `0` otomatik bulgu olmadığını, `1` inceleme gerektiğini, `2` ise kontrolün başlatılamadığını gösterir. Belgenin içeriğini ve kaynakların doğruluğunu incelemek için tam iş akışını kullanın. Son karar avukata aittir.
+
+## Sözleşme sihirbazı
+
+> /sozlesme-sihirbazi 2026-014 dosyası için konut kira sözleşmesi hazırlayalım.
+
+Ajan uygun şablonu seçer ve soru formunu dosyanın `taslaklar/` klasörüne kaydeder. Soruları birkaç bölüm hâlinde sorar. Dosyada bulduğu bilgiyi kaynağıyla önerir, siz onaylamadan forma yazmaz. Sonunda boş kalan bölümleri ve doğrulanacak hükümleri en üstte gösteren bir taslak kaydeder.
+
+```bash
+python3 araclar/sozlesme_sihirbazi.py --liste
+python3 araclar/sozlesme_sihirbazi.py --form kira-sozlesmesi
+```
+
+- `--form` şablonun soru formunu, `--taslak` ise doldurulmuş formdan üretilen taslağı ekrana yazar. Büronun `40-sablonlar/sozlesmeler/` altına eklediği şablonlar da kullanılabilir.
+- Araç tarih ve tutar biçimini, bitiş tarihinin başlangıçtan sonra olup olmadığını ve cevapta yer tutucu kalıp kalmadığını kontrol eder. Yasal sınırları hesaplamaz ve hüküm metni uydurmaz.
+- Ağa çıkmaz, dosyalara yazmaz ve `yerel` dosyaların formunu açmaz. Çıkış kodu `0` taslağın eksiksiz olduğunu, `1` açık soru veya uyarı bulunduğunu, `2` formun okunamadığını gösterir.
+
+Form biçimi ve kendi şablonunuzu uyarlama yolu [sözleşme sihirbazı rehberinde](docs/sozlesme-sihirbazi.md) anlatılır.
 
 ## Süre hesabı ve takvime aktarma
 
@@ -257,7 +275,7 @@ Claude Code için [oturum başı ayarı](.claude/settings.json) etkinse `araclar
 50-takip/         sureler.md  durusmalar.md  gunluk.md  son-oturum.md  acik-konular.md
 60-buro/          Büro profili, tercihler, kontrol listeleri, politikalar
 docs/             Kaynak bağlama, ek kaynaklar, gizlilik düzeyleri ve toplu arama (ara.py), maskeleme, dış içerik güvenliği, yedekleme, güncelleme, UDF, otomasyon
-araclar/          denetle.py  ara.py  oturum_basi.py  guncelle.py  kanun_dizini.py  udf_metin.py  sure_hesapla.py  masraf.py  takvim.py  dilekce_kontrol.py  dosya_analiz.py  bagimsiz_inceleme.py  inceleme_degerlendirme.py  emsal_bul.py
+araclar/          denetle.py  ara.py  oturum_basi.py  guncelle.py  kanun_dizini.py  udf_metin.py  sure_hesapla.py  masraf.py  sozlesme_sihirbazi.py  takvim.py  dilekce_kontrol.py  dosya_analiz.py  bagimsiz_inceleme.py  inceleme_degerlendirme.py  emsal_bul.py
 testler/          Betiklerin ve şablonun testleri
 ana-sayfa.md      Obsidian için canlı tablolar (Dataview)
 AGENTS.md         Ajanın uyacağı kurallar

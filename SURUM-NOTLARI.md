@@ -2,7 +2,14 @@
 
 Her sürüm bir başlıktır; en yeni en üstte. `araclar/guncelle.py kontrol` kurulu sürümden yeni olan başlıkları gösterir.
 
+## 0.19.0
+
+- **`/sozlesme-sihirbazi`** sözleşmeyi soru sorarak hazırlar. Şablonu seçer, soru formunu dosyanın `taslaklar/` klasörüne kaydeder, cevapları kullanıcının onayıyla toplar. Boş kalan bölümleri ve doğrulanacak hükümleri taslağın başında gösterir.
+- **`araclar/sozlesme_sihirbazi.py`** şablondan soru formu ve doldurulan formdan taslak üretir. Tarih ve tutar biçimini, tarih sırasını ve kalan yer tutucuları denetler. Hüküm metni yazmaz, dosyalara yazmaz ve `yerel` dosyaları açmaz.
+- Mevcut şablonlar değişmedi. Büronun kendi sözleşme şablonları da sihirbazda listelenir.
+
 ## 0.18.0
+
 - **`/masraf`** dosyanın masraf avansını, harcamalarını ve iadelerini `masraflar.md` defterine yazar. Bakiyeyi ve müvekkil hesap dökümü taslağını çıkarır, taslağı göndermez.
 - **`araclar/masraf.py`** bakiyeyi hesaplar. Okunamayan satırı, eksiye düşen bakiyeyi ve kapalı dosyada kalan parayı bildirir. `--tum` bütün dosyaları dosya numarasıyla özetler. Defteri değiştirmez ve `yerel` dosyaları açmaz.
 - `/dosya-kapat` ve `/haftalik-ozet` masraf bakiyesini kontrol eder. Masraf defteri isteğe bağlıdır; mevcut dosyaları dönüştürmek gerekmez.
