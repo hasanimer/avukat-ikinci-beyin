@@ -12,6 +12,7 @@ description: Haftalık gözden geçirme raporu hazırlar - geçen haftanın işl
    - 30 gündür hareketsiz olanlar (ölçüt: dosyanın `kronoloji.md` dosyasındaki ve `50-takip/gunluk.md` içindeki son kayıt tarihi; dosyanın diskteki değişiklik tarihi değil)
    - `yapilacaklar.md` içinde son günü geçmiş maddeler
    - Müvekkilden belge bekleyenler
+   - Bu hafta duruşması olup hazırlık notu eksik ya da boş olanlar: `python3 araclar/durusma_hazirlik.py --liste --gun 7`
    - Masraf bakiyesi eksiye düşen veya okunamayan satırı olan dosyalar: `python3 araclar/masraf.py --tum` (eşik yalnızca `60-buro/tercihler.md` içinde yazılıysa `--esik` ile verilir; raporda tutarı değil dosya numarasını ve uyarıyı yaz)
 4. `00-gelen/` içinde bekleyen öğe sayısını ver.
 5. Raporu şu sırayla sun: önce süreler ve duruşmalar, sonra bu hafta yapılacaklar (dosya dosya), sonra tıkananlar, en sonda geçen hafta tamamlananlar.

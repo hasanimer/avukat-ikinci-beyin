@@ -67,6 +67,7 @@ Kurgusal bir dosya için aşağıdaki istekleri deneyebilirsiniz.
 | `/dosya-analiz` | Her talep veya savunmayı dayanakları, olası itirazlar ve eksik delillerle birlikte değerlendirir |
 | `/dosya-ozet` | Dosya durumu ve müvekkil bilgilendirme taslağı |
 | `/sure-kontrol` | Süreleri ve duruşmaları raporlar, istek üzerine aday son gün hesaplar veya takvim dosyası oluşturur |
+| `/durusma-hazirlik` | Yaklaşan duruşmaların hazırlık notu durumunu gösterir, tek duruşma için önceki ara kararları, açık süreleri ve yapılacakları özetler |
 | `/haftalik-ozet` | Haftalık gözden geçirme raporu |
 | `/masraf` | Masraf avansını, harcamaları ve iadeleri dosyanın defterine yazar, bakiyeyi ve müvekkil hesap dökümü taslağını çıkarır |
 | `/dosya-kapat` | Kapanış kontrolü, öğrenilenlerin bilgi bölümüne aktarımı |
@@ -179,6 +180,23 @@ Araç 01.01.2027 tarihini **aday** olarak işaretler. Tatil uyarısıyla birlikt
 
 İki araç da çevrim dışı çalışır. [Kullanım rehberi](docs/sure-ve-takvim.md) ve [kaynaklı tatil tablosu](docs/resmi-tatiller.md) hesap sınırlarını ve uyarıları açıklar.
 
+## Duruşma hazırlığı
+
+Yaklaşan duruşmaların hazırlık notu olup olmadığını ve tek bir duruşma için dosyadaki kayıtlardan çıkan hazırlık özetini görün. Kurgusal örnekle deneyin:
+
+```bash
+python3 araclar/durusma_hazirlik.py --liste
+python3 araclar/durusma_hazirlik.py --dosya 2026-001 --bugun 2026-03-01
+```
+
+Özet önceki duruşmanın ara kararlarını ve not edilen işleri, açık süreleri, açık yapılacakları ve son olayları bir araya getirir. Duruşmadan önce dolan süreyi ve son günü geçmiş işi öncelikli olarak işaretler.
+
+- `--liste` önümüzdeki 14 gün içindeki planlı duruşmaları ve hazırlık notlarının durumunu gösterir. `--gun` aralığı değiştirir.
+- `--tarih GG.AA.YYYY` sıradaki duruşma yerine belirli bir duruşmayı seçer.
+- Araç ağa çıkmaz, dosyalara yazmaz ve `yerel` dosyaları açmaz. Hazırlık notunu `/durusma-hazirlik` iş akışı şablondan açar ve doldurur. Çıkış kodu `0` bulgu olmadığını, `1` incelenecek kayıt olduğunu, `2` aracın başlatılamadığını gösterir.
+
+Ayrıntılar [duruşma hazırlığı rehberindedir](docs/durusma-hazirlik.md).
+
 ## Masraf defteri
 
 Her dosyanın masraf avansı, harcamaları ve iadeleri dosya klasöründeki `masraflar.md` tablosunda tutulur. Kurgusal örnekte bakiyeyi görün.
@@ -275,7 +293,7 @@ Claude Code için [oturum başı ayarı](.claude/settings.json) etkinse `araclar
 50-takip/         sureler.md  durusmalar.md  gunluk.md  son-oturum.md  acik-konular.md
 60-buro/          Büro profili, tercihler, kontrol listeleri, politikalar
 docs/             Kaynak bağlama, ek kaynaklar, gizlilik düzeyleri ve toplu arama (ara.py), maskeleme, dış içerik güvenliği, yedekleme, güncelleme, UDF, otomasyon
-araclar/          denetle.py  ara.py  oturum_basi.py  guncelle.py  kanun_dizini.py  udf_metin.py  sure_hesapla.py  masraf.py  sozlesme_sihirbazi.py  takvim.py  dilekce_kontrol.py  dosya_analiz.py  bagimsiz_inceleme.py  inceleme_degerlendirme.py  emsal_bul.py
+araclar/          denetle.py  ara.py  oturum_basi.py  guncelle.py  kanun_dizini.py  udf_metin.py  sure_hesapla.py  durusma_hazirlik.py  masraf.py  sozlesme_sihirbazi.py  takvim.py  dilekce_kontrol.py  dosya_analiz.py  bagimsiz_inceleme.py  inceleme_degerlendirme.py  emsal_bul.py
 testler/          Betiklerin ve şablonun testleri
 ana-sayfa.md      Obsidian için canlı tablolar (Dataview)
 AGENTS.md         Ajanın uyacağı kurallar

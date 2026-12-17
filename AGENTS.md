@@ -122,7 +122,7 @@ UYAP belgeleri çoğunlukla `.udf` biçimindedir (ayrıntı: `docs/udf.md`).
 | `50-takip/` | Süreler, duruşmalar, işlem günlüğü, son oturum, açık konular; `haftalik/` altında haftalık ve bakım raporları |
 | `60-buro/` | Büro profili, tercihler, kontrol listeleri ve politikalar |
 | `docs/` | Bu deponun kullanımına ilişkin belgeler |
-| `araclar/` | Denetim, toplu arama, süre hesabı, masraf defteri, sözleşme sihirbazı, takvim, oturum başı, güncelleme, kanun dizini ve UDF okuma betikleri |
+| `araclar/` | Denetim, toplu arama, süre hesabı, duruşma hazırlığı, masraf defteri, sözleşme sihirbazı, takvim, oturum başı, güncelleme, kanun dizini ve UDF okuma betikleri |
 | `testler/` | Betiklerin ve şablonun iç tutarlılık testleri |
 
 ## Adlandırma
@@ -171,6 +171,7 @@ Her iş akışının adımları `.claude/skills/<ad>/SKILL.md` dosyasındadır. 
 | Dosyanın güçlü ve zayıf yönleri, karşı görüş ve delil eksikleri | `dosya-analiz` |
 | Dosya durumu, müvekkil bilgilendirmesi | `dosya-ozet` |
 | Süre ve duruşma kontrolü, aday tarih hesabı, takvim dosyası | `sure-kontrol` |
+| Yaklaşan duruşmaların hazırlık durumu, duruşma hazırlık özeti ve notu | `durusma-hazirlik` |
 | Haftalık gözden geçirme | `haftalik-ozet` |
 | Masraf avansı ve harcama kaydı, bakiye, müvekkil hesap dökümü | `masraf` |
 | Dosya kapatma | `dosya-kapat` |
