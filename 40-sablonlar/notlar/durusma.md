@@ -9,6 +9,8 @@ celse: [No]
 # Duruşma, [gg.aa.yyyy], [celse no]. celse
 
 ## Hazırlık (duruşmadan önce)
+> Önceki ara kararlar, açık süreler ve yapılacaklar için `/durusma-hazirlik` özetini kullanın.
+
 - Bu celsede beklenen işlem:
 - Sunulacak beyan ve belgeler:
 - Karşı tarafın muhtemel talepleri ve cevabımız:

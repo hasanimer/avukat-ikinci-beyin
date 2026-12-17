@@ -2,6 +2,12 @@
 
 Her sürüm bir başlıktır; en yeni en üstte. `araclar/guncelle.py kontrol` kurulu sürümden yeni olan başlıkları gösterir.
 
+## 0.20.0
+
+- **`/durusma-hazirlik`** yaklaşan duruşmaların hazırlık durumunu gösterir. Tek duruşma için önceki ara kararları, açık süreleri, yapılacakları ve son olayları özetler; hazırlık notunu şablondan açıp doldurmaya yardım eder.
+- **`araclar/durusma_hazirlik.py`** duruşmadan önce dolan süreyi, son günü geçmiş işi ve tarihi geçmiş planlı duruşmayı öncelikli olarak işaretler. Dosyalara yazmaz ve `yerel` dosyaları açmaz.
+- `/sure-kontrol` ve `/haftalik-ozet` hazırlık notu eksik duruşmaları bu araçla bildirir. Duruşma şablonuna yönlendirme satırı eklendi; mevcut notları dönüştürmek gerekmez.
+
 ## 0.19.0
 
 - **`/sozlesme-sihirbazi`** sözleşmeyi soru sorarak hazırlar. Şablonu seçer, soru formunu dosyanın `taslaklar/` klasörüne kaydeder, cevapları kullanıcının onayıyla toplar. Boş kalan bölümleri ve doğrulanacak hükümleri taslağın başında gösterir.

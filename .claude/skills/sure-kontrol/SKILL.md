@@ -25,7 +25,7 @@ Yalnızca hesap veya takvim dosyası istendiyse ilgili işlemi yap. Tam rapor i�
    - **3 gün içinde**
    - **14 gün içinde**
    - **Daha sonra** (yalnızca sayısını ver)
-4. Önümüzdeki 14 gün içindeki `planli` duruşmaları tarih sırasıyla listele; hazırlık notu olmayanları belirt. Tarihi geçmiş `planli` duruşmaları ayrıca bildir.
+4. Önümüzdeki 14 gün içindeki `planli` duruşmaları tarih sırasıyla listele; hazırlık notu olmayanları belirt. Tarihi geçmiş `planli` duruşmaları ayrıca bildir. Hazırlık notu durumunu `python3 araclar/durusma_hazirlik.py --liste` ile al; notu eksik duruşma için `durusma-hazirlik` iş akışını öner.
    - Kullanıcı isterse ya da duruşma 3 gün içindeyse, mahkemenin izinli/mazeretli hakim listesinde olup olmadığına bak: kaynaklar ve okuma yolu `30-bilgi/konular/izinli-hakim-listeleri.md` notundadır. Bulguyu kaynağı ve listenin tarihiyle ver; duruşma kaydını bu listeye göre değiştirme. Not yoksa ya da mahkemenin adliyesi için notta kaynak yoksa "bu adliye için kaynak bilinmiyor" de; adres tahmin etme.
 5. `Doğrulama` hücresi `dogrulandi` sözcüğüyle başlamayan veya `Son gün` hücresi boş olan her açık kaydı ayrı bir başlık altında listele. Bunları kesin tarih gibi sunma. Dayanağı `[teyit edilecek]` olan satırlar için "süre ve dayanağı avukat teyit edecek" de.
 6. Açık dosyalardan (`durum: acik`) `sonraki_islem_tarihi` geçmiş olanları bildir.
