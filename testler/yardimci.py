@@ -48,7 +48,7 @@ MUVEKKIL_SABLON_YOLLARI = tuple(map(Path, (
     *(f"{bolum}/README.md" for bolum in MUVEKKIL),
     "20-muvekkiller/_ornek-muvekkil.md",
     *(f"{ORNEK_DOSYA}/{ad}" for ad in (
-        "belgeler/.gitkeep", "dosya.md", "kronoloji.md", "notlar/2026-01-15-muvekkil-gorusmesi.md",
+        "belgeler/.gitkeep", "dosya.md", "kronoloji.md", "masraflar.md", "notlar/2026-01-15-muvekkil-gorusmesi.md",
         "taslaklar/.gitkeep", "yapilacaklar.md",
     )),
 )))

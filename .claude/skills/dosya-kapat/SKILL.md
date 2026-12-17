@@ -11,6 +11,8 @@ description: Biten bir dosyayı kapatır; açık süre ve işleri kontrol eder, 
    - `yapilacaklar.md` içindeki açık maddeler
    - Kapanıştan önce bitmesi gereken, henüz yapılmamış işler (örneğin kesinleşme şerhinin alınması)
 
+   Dosyanın `masraflar.md` defteri varsa `python3 araclar/masraf.py 10-dosyalar/<dosya>` çalıştır ve bakiyeyi göster. Okunamayan satırı kullanıcıya bildir. Kalan avansın iadesi veya eksik masrafın tahsili engel değildir; kapanış sonrası iş olarak yazılır.
+
    Harç ve teminat iadesi, tahsilat, belge iadesi gibi kapanıştan sonra da yürüyebilen işler engel değildir; kapanış notunun "Kapanış sonrası işler" bölümüne yazılır.
 2. Engel varsa her biri için ne yapılacağını sor; cevap gelmeden hiçbir kaydın durumunu değiştirme.
    - Kullanıcının bu dosya için açıkça "kapat" demesi `kapali` işaretlemesinin onayıdır, ama engelleri kendiliğinden düşürme yetkisi vermez.

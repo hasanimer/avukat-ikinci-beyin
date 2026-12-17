@@ -338,7 +338,7 @@ def onbilgi_denetle(p: Path, metin: str, turler: set[str] | None = None, bugun: 
         elif (
             parcalar[0] in ("10-dosyalar", "20-muvekkiller")
             and not ({"belgeler", "taslaklar"} & set(parcalar[:-1]))
-            and p.name not in ("kronoloji.md", "yapilacaklar.md")
+            and p.name not in ("kronoloji.md", "yapilacaklar.md", "masraflar.md")
         ):
             uyarilar.append(f"{yol}: ön bilgi yok")
         return
