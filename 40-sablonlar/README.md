@@ -2,7 +2,7 @@
 
 - `notlar/`: Depodaki not türlerinin boş hâlleri (dosya, kronoloji, yapılacaklar, masraf defteri, müvekkil, emsal, mevzuat, konu, görüşme, duruşma, araştırma, belge özeti, kapanış, müvekkil bilgilendirmesi).
 - `dilekceler/`: Dilekçe iskeletleri. Bölüm başlıklarını, doldurulacak alanları ve kullanımdan önce doğrulanacak mevzuat notlarını içerir.
-- `sozlesmeler/`: Sözleşme iskeletleri.
+- `sozlesmeler/`: Sözleşme iskeletleri. `/sozlesme-sihirbazi` bu şablonları soru formuna çevirir; kendi şablonunuzu eklerken [sihirbaz rehberindeki](../docs/sozlesme-sihirbazi.md) başlık düzenine uyun.
 
 Doldurulacak alanlar `[köşeli parantez]` içindedir; nota çevrilirken bilinmeyen alan boş bırakılır, yer tutucu notta kalmaz. Şablonların başındaki `tur: sablon` ön bilgisi şablonun kendisine aittir; üretilen belgeye taşınmaz. Şablonlardaki madde atıflarını kullanmadan önce güncel mevzuattan doğrulayın. Büronuzun kendi metinlerini bu klasöre ekleyin; ajan taslak hazırlarken önce buraya bakar.
 
