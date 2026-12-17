@@ -2,6 +2,11 @@
 
 Her sürüm bir başlıktır; en yeni en üstte. `araclar/guncelle.py kontrol` kurulu sürümden yeni olan başlıkları gösterir.
 
+## 0.18.0
+- **`/masraf`** dosyanın masraf avansını, harcamalarını ve iadelerini `masraflar.md` defterine yazar. Bakiyeyi ve müvekkil hesap dökümü taslağını çıkarır, taslağı göndermez.
+- **`araclar/masraf.py`** bakiyeyi hesaplar. Okunamayan satırı, eksiye düşen bakiyeyi ve kapalı dosyada kalan parayı bildirir. `--tum` bütün dosyaları dosya numarasıyla özetler. Defteri değiştirmez ve `yerel` dosyaları açmaz.
+- `/dosya-kapat` ve `/haftalik-ozet` masraf bakiyesini kontrol eder. Masraf defteri isteğe bağlıdır; mevcut dosyaları dönüştürmek gerekmez.
+
 ## 0.17.0
 - **[Bağımsız inceleme](docs/bagimsiz-inceleme.md)** seçilen belgelerin ilk okumasını eski itirazlarla karşılaştırmadan ayırır. Kasa dışındaki ilk oturumun nasıl hazırlanacağı açıklandı.
 - **`araclar/bagimsiz_inceleme.py`** yalnızca seçilen maskeli metinleri işler. İlk belgenin veya eklerinin metni, seçimi ya da sırası değiştiğinde karşılaştırmayı durdurur.

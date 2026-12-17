@@ -10,7 +10,7 @@ description: Yeni bir dava veya iş dosyası açar. Kullanıcı "yeni dosya aç"
    - **Eşleşme yok:** devam et.
    - **Eşleşme var** ya da **belirsiz** (taranamayan tek bir dosya bile varsa sonuç belirsizdir): dosyayı **açmadan dur**. Eşleşmeleri ve taranamayan dosyaları tek tek göster, kullanıcının "yine de aç" anlamına gelen açık onayını bekle. Soramıyorsan dosyayı açma; sonucu bildir ve bitir.
 3. `10-dosyalar/` altındaki bu yıla ait en büyük numarayı bul; bir sonrakiyle `YYYY-NNN-kisa-ad` klasörünü oluştur.
-4. Dosyanın notlarını şablonlardan yaz: `40-sablonlar/notlar/dosya.md` ile `dosya.md`, `40-sablonlar/notlar/kronoloji.md` ile `kronoloji.md`, `40-sablonlar/notlar/yapilacaklar.md` ile `yapilacaklar.md` (son ikisi ön bilgisizdir). `notlar/`, `belgeler/`, `taslaklar/` klasörlerini oluştur.
+4. Dosyanın notlarını şablonlardan yaz: `40-sablonlar/notlar/dosya.md` ile `dosya.md`, `40-sablonlar/notlar/kronoloji.md` ile `kronoloji.md`, `40-sablonlar/notlar/yapilacaklar.md` ile `yapilacaklar.md` (son ikisi ön bilgisizdir). `notlar/`, `belgeler/`, `taslaklar/` klasörlerini oluştur. Kullanıcı masraf avansı aldığını söylediyse `40-sablonlar/notlar/masraflar.md` ile ön bilgisiz `masraflar.md` aç ve yalnızca bildirilen tutarı `masraf` iş akışının kurallarıyla yaz.
    - Bilinmeyen isteğe bağlı alanı boş bırak (`esas_no: ""`, `sonraki_islem_tarihi:`); köşeli parantezli yer tutucuyu notta bırakma, tahmini değer yazma.
    - Taraflar tablosuna müvekkilin sıfatını yaz; bilinmiyorsa `bilinmiyor` yaz ve 9. adımda sor.
    - Ceza işinde `is_turu: ceza` yaz. Özette evreyi, Taraflar tablosunda güncel sıfatı ve müdafi veya vekil bilgisini belirt. Soruşturma numarasını özette kendi adıyla göster. Mahkeme esas numarası yoksa `esas_no` alanını boş bırak.

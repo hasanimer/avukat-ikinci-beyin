@@ -67,6 +67,7 @@ Kurgusal bir dosya için aşağıdaki istekleri deneyebilirsiniz.
 | `/dosya-ozet` | Dosya durumu ve müvekkil bilgilendirme taslağı |
 | `/sure-kontrol` | Süreleri ve duruşmaları raporlar, istek üzerine aday son gün hesaplar veya takvim dosyası oluşturur |
 | `/haftalik-ozet` | Haftalık gözden geçirme raporu |
+| `/masraf` | Masraf avansını, harcamaları ve iadeleri dosyanın defterine yazar, bakiyeyi ve müvekkil hesap dökümü taslağını çıkarır |
 | `/dosya-kapat` | Kapanış kontrolü, öğrenilenlerin bilgi bölümüne aktarımı |
 | `/bakim` | Deponun sağlık raporu |
 | `/guncelle` | Şablonun yeni sürümünü kontrol eder, onayınızla uygular |
@@ -160,6 +161,22 @@ Araç 01.01.2027 tarihini **aday** olarak işaretler. Tatil uyarısıyla birlikt
 
 İki araç da çevrim dışı çalışır. [Kullanım rehberi](docs/sure-ve-takvim.md) ve [kaynaklı tatil tablosu](docs/resmi-tatiller.md) hesap sınırlarını ve uyarıları açıklar.
 
+## Masraf defteri
+
+Her dosyanın masraf avansı, harcamaları ve iadeleri dosya klasöründeki `masraflar.md` tablosunda tutulur. Kurgusal örnekte bakiyeyi görün.
+
+```bash
+python3 araclar/masraf.py 10-dosyalar/_ornek-2026-001-kira-tahliye
+```
+
+Araç alınan avansı, harcamayı, iadeyi ve kalan bakiyeyi yazar. Okunamayan satırı hesaba katmaz ve bildirir. Bakiye eksiye düşerse veya kapalı dosyada para kalırsa öncelikli uyarı verir.
+
+- `--dokum` müvekkile gönderilebilecek hesap dökümü taslağını ekrana yazar. Belge yollarını dökümde göstermez. Taslağı `/masraf` iş akışı kaydeder, göndermez.
+- `python3 araclar/masraf.py --tum --esik 500` defteri olan bütün dosyaları dosya numarasıyla özetler ve kalan avansı eşiğin altına düşenleri işaretler.
+- Araç ağa çıkmaz, defteri değiştirmez ve `yerel` dosyaların defterini açmaz. Harç tarifesi, avukatlık ücreti ve vergi hesaplamaz. Çıkış kodu `0` bulgu olmadığını, `1` incelenecek kayıt olduğunu, `2` defterin okunamadığını gösterir.
+
+Tablo biçimi ve tutar yazımı [masraf defteri rehberinde](docs/masraf-defteri.md) anlatılır.
+
 ## Denetim, arama ve testler
 
 ```bash
@@ -240,7 +257,7 @@ Claude Code için [oturum başı ayarı](.claude/settings.json) etkinse `araclar
 50-takip/         sureler.md  durusmalar.md  gunluk.md  son-oturum.md  acik-konular.md
 60-buro/          Büro profili, tercihler, kontrol listeleri, politikalar
 docs/             Kaynak bağlama, ek kaynaklar, gizlilik düzeyleri ve toplu arama (ara.py), maskeleme, dış içerik güvenliği, yedekleme, güncelleme, UDF, otomasyon
-araclar/          denetle.py  ara.py  oturum_basi.py  guncelle.py  kanun_dizini.py  udf_metin.py  sure_hesapla.py  takvim.py  dilekce_kontrol.py  dosya_analiz.py  bagimsiz_inceleme.py  inceleme_degerlendirme.py  emsal_bul.py
+araclar/          denetle.py  ara.py  oturum_basi.py  guncelle.py  kanun_dizini.py  udf_metin.py  sure_hesapla.py  masraf.py  takvim.py  dilekce_kontrol.py  dosya_analiz.py  bagimsiz_inceleme.py  inceleme_degerlendirme.py  emsal_bul.py
 testler/          Betiklerin ve şablonun testleri
 ana-sayfa.md      Obsidian için canlı tablolar (Dataview)
 AGENTS.md         Ajanın uyacağı kurallar

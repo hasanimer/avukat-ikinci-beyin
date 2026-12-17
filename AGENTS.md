@@ -122,7 +122,7 @@ UYAP belgeleri çoğunlukla `.udf` biçimindedir (ayrıntı: `docs/udf.md`).
 | `50-takip/` | Süreler, duruşmalar, işlem günlüğü, son oturum, açık konular; `haftalik/` altında haftalık ve bakım raporları |
 | `60-buro/` | Büro profili, tercihler, kontrol listeleri ve politikalar |
 | `docs/` | Bu deponun kullanımına ilişkin belgeler |
-| `araclar/` | Denetim, toplu arama, süre hesabı, takvim, oturum başı, güncelleme, kanun dizini ve UDF okuma betikleri |
+| `araclar/` | Denetim, toplu arama, süre hesabı, masraf defteri, takvim, oturum başı, güncelleme, kanun dizini ve UDF okuma betikleri |
 | `testler/` | Betiklerin ve şablonun iç tutarlılık testleri |
 
 ## Adlandırma
@@ -138,7 +138,7 @@ UYAP belgeleri çoğunlukla `.udf` biçimindedir (ayrıntı: `docs/udf.md`).
 
 ## Ön bilgi (frontmatter)
 
-Dosya, müvekkil ve bilgi notlarının başında YAML ön bilgisi bulunur. `kronoloji.md`, `yapilacaklar.md`, `belgeler/` ile `taslaklar/` altındaki dosyalar, takip tabloları (`50-takip/`), `30-bilgi/dizin.md`, büro belgeleri (`60-buro/`) ve README'ler ön bilgisizdir. Alan adları sabittir; şablonlar `40-sablonlar/notlar/` altındadır. Şablondan not açarken bilinmeyen isteğe bağlı alanı boş bırak (`esas_no: ""`); köşeli parantezli yer tutucuyu notta bırakma, tahmini değer ya da bugünün tarihini yazma. Zorunlu alan bilinmiyorsa sor.
+Dosya, müvekkil ve bilgi notlarının başında YAML ön bilgisi bulunur. `kronoloji.md`, `yapilacaklar.md`, `masraflar.md`, `belgeler/` ile `taslaklar/` altındaki dosyalar, takip tabloları (`50-takip/`), `30-bilgi/dizin.md`, büro belgeleri (`60-buro/`) ve README'ler ön bilgisizdir. Alan adları sabittir; şablonlar `40-sablonlar/notlar/` altındadır. Şablondan not açarken bilinmeyen isteğe bağlı alanı boş bırak (`esas_no: ""`); köşeli parantezli yer tutucuyu notta bırakma, tahmini değer ya da bugünün tarihini yazma. Zorunlu alan bilinmiyorsa sor.
 
 Zorunlu alanları ve takip tablolarını `araclar/denetle.py` denetler. Kullanıcı "depoyu denetle" dediğinde ya da bir iş akışının sonunda emin olmak istediğinde `python3 araclar/denetle.py` çalıştır; uyarı ve hataları yorumla. Kendi yazdığın notlardaki eksik alanı ve takip tablosundaki biçim hatasını (hücre sayısı, tarih biçimi, durum sözcüğünün yazımı) düzelt. Geçmiş süre, kapanmamış kayıt gibi içerik sorunlarını, satırı sen açmış olsan bile, durum ya da tarih değiştirerek giderme; kullanıcıya bildir (onay kapısı). Doğrulanmamış aday son günün geçmiş olması uyarıdır, doğrulanmış sürenin geçmiş olması hatadır; ikisini de cevabın başında söyle.
 
@@ -171,6 +171,7 @@ Her iş akışının adımları `.claude/skills/<ad>/SKILL.md` dosyasındadır. 
 | Dosya durumu, müvekkil bilgilendirmesi | `dosya-ozet` |
 | Süre ve duruşma kontrolü, aday tarih hesabı, takvim dosyası | `sure-kontrol` |
 | Haftalık gözden geçirme | `haftalik-ozet` |
+| Masraf avansı ve harcama kaydı, bakiye, müvekkil hesap dökümü | `masraf` |
 | Dosya kapatma | `dosya-kapat` |
 | Depo bakımı | `bakim` |
 | Şablon güncelleme | `guncelle` |

@@ -17,6 +17,8 @@ vekaletname: "[Noter, tarih, yevmiye no]"
 -
 
 ## Ücret ve masraf
+Dosya masraf avansı ve harcamaları her dosyanın `masraflar.md` defterinde tutulur.
+
 | Tarih | Açıklama | Tutar | Durum |
 |---|---|---|---|
 

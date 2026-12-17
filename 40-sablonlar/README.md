@@ -1,6 +1,6 @@
 # Şablonlar
 
-- `notlar/`: Depodaki not türlerinin boş hâlleri (dosya, kronoloji, yapılacaklar, müvekkil, emsal, mevzuat, konu, görüşme, duruşma, araştırma, belge özeti, kapanış, müvekkil bilgilendirmesi).
+- `notlar/`: Depodaki not türlerinin boş hâlleri (dosya, kronoloji, yapılacaklar, masraf defteri, müvekkil, emsal, mevzuat, konu, görüşme, duruşma, araştırma, belge özeti, kapanış, müvekkil bilgilendirmesi).
 - `dilekceler/`: Dilekçe iskeletleri. Bölüm başlıklarını, doldurulacak alanları ve kullanımdan önce doğrulanacak mevzuat notlarını içerir.
 - `sozlesmeler/`: Sözleşme iskeletleri.
 
