@@ -64,6 +64,7 @@ Kurgusal bir dosya için aşağıdaki istekleri deneyebilirsiniz.
 | `/dilekce-taslak` | İşe ve istenen sonuca uygun şablonu seçer, doğrulanmış kaynaklara dayanan taslak hazırlar |
 | `/sozlesme-sihirbazi` | Sözleşmeyi soru sorarak hazırlar, boş kalan bölümleri açık soru olarak gösteren bir taslak üretir |
 | `/dilekce-kontrol` | Mevcut dilekçeyi dosya, süre, kaynak ve yazım yönünden inceler, bulguları önem sırasıyla bildirir |
+| `/celiski-avcisi` | Tek bir maskeli belge içinde veya belgeler arasında tarih, saat, tutar ve ifade farklarını kaynak satırlarıyla gösterir |
 | `/dosya-analiz` | Her talep veya savunmayı dayanakları, olası itirazlar ve eksik delillerle birlikte değerlendirir |
 | `/dosya-ozet` | Dosya durumu ve müvekkil bilgilendirme taslağı |
 | `/sure-kontrol` | Süreleri ve duruşmaları raporlar, istek üzerine aday son gün hesaplar veya takvim dosyası oluşturur |
@@ -112,6 +113,12 @@ Bu betik ağ bağlantısı kullanmadan yalnız `30-bilgi/emsal/` altındaki notl
 ## Dosyanın güçlü ve zayıf yönleri
 
 **Bağımsız görüş istiyorsanız** ilk incelemeyi kasa dışında, önceki notlara erişimi olmayan bir oturumda yapın. [İki aşamalı örnek](docs/bagimsiz-inceleme.md) ek rapordaki bir hesabı önce dayanaklarıyla, sonra eski itirazla sınar. `araclar/bagimsiz_inceleme.py` seçtiğiniz maskeli metinlerden bu iki adım için ayrı girdi hazırlar. Normal dosya analizi aşağıdaki gibi çalışmaya devam eder.
+
+Aynı olayı anlatan belgeleri karşılaştırmak için **[Çelişki Avcısı](docs/celiski-avcisi.md)** ile başlayabilirsiniz. Kurgusal örnekte dilekçe, tanık beyanı ve makbuz arasında üç fark bulunur. Çıkış kodu `1` bu örnekte beklenir.
+
+```bash
+python3 araclar/celiski_avcisi.py --ornek
+```
 
 > /dosya-analiz 2026-014 dosyasında hangi iddiamız hangi belgeye dayanıyor? Karşı taraf neye itiraz edebilir? Önce hangi belgeyi istemeliyim?
 
@@ -293,7 +300,7 @@ Claude Code için [oturum başı ayarı](.claude/settings.json) etkinse `araclar
 50-takip/         sureler.md  durusmalar.md  gunluk.md  son-oturum.md  acik-konular.md
 60-buro/          Büro profili, tercihler, kontrol listeleri, politikalar
 docs/             Kaynak bağlama, ek kaynaklar, gizlilik düzeyleri ve toplu arama (ara.py), maskeleme, dış içerik güvenliği, yedekleme, güncelleme, UDF, otomasyon
-araclar/          denetle.py  ara.py  oturum_basi.py  guncelle.py  kanun_dizini.py  udf_metin.py  sure_hesapla.py  durusma_hazirlik.py  masraf.py  sozlesme_sihirbazi.py  takvim.py  dilekce_kontrol.py  dosya_analiz.py  bagimsiz_inceleme.py  inceleme_degerlendirme.py  emsal_bul.py
+araclar/          denetle.py  ara.py  oturum_basi.py  guncelle.py  kanun_dizini.py  udf_metin.py  sure_hesapla.py  durusma_hazirlik.py  masraf.py  sozlesme_sihirbazi.py  takvim.py  dilekce_kontrol.py  dosya_analiz.py  celiski_avcisi.py  bagimsiz_inceleme.py  inceleme_degerlendirme.py  emsal_bul.py
 testler/          Betiklerin ve şablonun testleri
 ana-sayfa.md      Obsidian için canlı tablolar (Dataview)
 AGENTS.md         Ajanın uyacağı kurallar

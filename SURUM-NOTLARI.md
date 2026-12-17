@@ -2,6 +2,12 @@
 
 Her sürüm bir başlıktır; en yeni en üstte. `araclar/guncelle.py kontrol` kurulu sürümden yeni olan başlıkları gösterir.
 
+## 0.21.0
+
+- **`/celiski-avcisi`** seçilen maskeli dilekçeleri, tanık beyanlarını ve belgeleri karşılaştırır. Tarih, saat, TL tutarı ve olumlu/olumsuz ifade farklarını kaynak satırları ve kontrol sorularıyla gösterir. Belirli dolaylı anlatımları işaretler. Aynı ayın kirası veya aynı taksit için birden fazla alan değiştiğinde değerleri yan yana gösterir.
+- **`--belge-ici`** tek bir maskeli belgedeki farklı kayıtları bulur. Çoklu taramada da belge içindeki ayrılıklar ayrı gösterilir.
+- **`araclar/celiski_avcisi.py`** yerelde çalışır. `--ornek` ile kurgusal belgeler üzerinde denenebilir. Dosya analizi bu sonuçları karşı incelemede kullanır.
+
 ## 0.20.0
 
 - **`/durusma-hazirlik`** yaklaşan duruşmaların hazırlık durumunu gösterir. Tek duruşma için önceki ara kararları, açık süreleri, yapılacakları ve son olayları özetler; hazırlık notunu şablondan açıp doldurmaya yardım eder.
